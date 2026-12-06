@@ -1,15 +1,15 @@
 {
  "location": "goa",
- "fetched_at": "2026-11-29T13:17:29+00:00",
+ "fetched_at": "2026-12-06T13:21:01+00:00",
  "stats": {
-  "listed": 1491,
+  "listed": 1487,
   "candidates": 150,
   "probed": 18,
-  "in_budget": 107,
-  "stretch": 11,
+  "in_budget": 110,
+  "stretch": 9,
   "too_cheap": 0,
-  "too_pricey": 16,
-  "never_priced": 16
+  "too_pricey": 18,
+  "never_priced": 13
  },
  "hotels": [
   {
@@ -17,7 +17,7 @@
    "name": "Seashell Suites and Villas",
    "type": "Hotel",
    "rating": 5.0,
-   "reviews": 1451,
+   "reviews": 1457,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d8744366-Reviews-Seashell_Suites_and_Villas-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2d/c6/6f/4f/pool-3.jpg",
    "lat": 15.519508,
@@ -25,26 +25,7 @@
    "labels": [],
    "probe_nightly": 10438,
    "probed_at": "2026-11-14T12:46:44+00:00",
-   "estimate_nightly": 12325,
-   "estimate_source": "observed",
-   "band": "in_budget"
-  },
-  {
-   "key": "g297604-d12288904",
-   "name": "Sterling Goa Varca",
-   "type": "Hotel",
-   "rating": 4.9,
-   "reviews": 3082,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g1096236-d12288904-Reviews-Sterling_Goa_Varca-Varca_Salcette_South_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/3b/a5/f7/caption.jpg",
-   "lat": 15.22626,
-   "lng": 73.93432,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 10623,
-   "probed_at": "2026-11-14T12:46:50+00:00",
-   "estimate_nightly": 6306,
+   "estimate_nightly": 13485,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -53,7 +34,7 @@
    "name": "Sobit Sarovar Portico",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 2155,
+   "reviews": 2171,
    "url": "https://www.tripadvisor.com/Hotel_Review-g2334950-d18933679-Reviews-Sobit_Sarovar_Portico-Palolem_Canacona_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1a/43/d4/14/sobit-sarovar-portico.jpg",
    "lat": 15.010493,
@@ -61,7 +42,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 11430,
+   "estimate_nightly": 11641,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -78,27 +59,8 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 13617,
+   "estimate_nightly": 10399,
    "estimate_source": "observed",
-   "band": "in_budget"
-  },
-  {
-   "key": "g297604-d23752255",
-   "name": "De Mandarin Goa",
-   "type": "Small Hotel",
-   "rating": 4.9,
-   "reviews": 1562,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d23752255-Reviews-De_Mandarin_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/22/bd/a7/50/de-mandarin.jpg",
-   "lat": 15.511362,
-   "lng": 73.77014,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 10335,
-   "probed_at": "2026-11-29T13:15:26+00:00",
-   "estimate_nightly": 10335,
-   "estimate_source": "probe",
    "band": "in_budget"
   },
   {
@@ -106,7 +68,7 @@
    "name": "The Astor - All Suites Hotel Candolim Goa",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 1511,
+   "reviews": 1528,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d26517340-Reviews-The_Astor_All_Suites_Hotel_Candolim_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/31/ef/b3/37/caption.jpg",
    "lat": 15.509945,
@@ -116,7 +78,7 @@
    ],
    "probe_nightly": 8636,
    "probed_at": "2026-11-14T12:46:45+00:00",
-   "estimate_nightly": 8784,
+   "estimate_nightly": 8613,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -125,7 +87,7 @@
    "name": "Radisson Resort Goa Baga",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 1348,
+   "reviews": 1350,
    "url": "https://www.tripadvisor.com/Hotel_Review-g312680-d23811679-Reviews-Radisson_Resort_Goa_Baga-Arpora_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/21/bf/da/2d/radisson-resort-goa-baga.jpg",
    "lat": 15.570423,
@@ -136,7 +98,7 @@
    ],
    "probe_nightly": 11832,
    "probed_at": "2026-11-14T12:46:47+00:00",
-   "estimate_nightly": 9020,
+   "estimate_nightly": 9031,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -145,7 +107,7 @@
    "name": "Summit Calangute Resort And Spa",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 1031,
+   "reviews": 1036,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306995-d25109982-Reviews-Summit_Calangute_Resort_And_Spa-Calangute_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/28/55/90/84/summit-calangute-resort.jpg",
    "lat": 15.544096,
@@ -155,7 +117,43 @@
    ],
    "probe_nightly": 5306,
    "probed_at": "2026-11-14T12:46:48+00:00",
-   "estimate_nightly": 3570,
+   "estimate_nightly": 3533,
+   "estimate_source": "observed",
+   "band": "in_budget"
+  },
+  {
+   "key": "g297604-d12288904",
+   "name": "Sterling Goa Varca",
+   "type": "Hotel",
+   "rating": 4.8,
+   "reviews": 3089,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g1096236-d12288904-Reviews-Sterling_Goa_Varca-Varca_Salcette_South_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/3b/a5/f7/caption.jpg",
+   "lat": 15.22626,
+   "lng": 73.93432,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": 10623,
+   "probed_at": "2026-11-14T12:46:50+00:00",
+   "estimate_nightly": 7020,
+   "estimate_source": "observed",
+   "band": "in_budget"
+  },
+  {
+   "key": "g297604-d25082314",
+   "name": "Regenta Central Imperial, Candolim, North Goa",
+   "type": "Hotel",
+   "rating": 4.9,
+   "reviews": 939,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d25082314-Reviews-Regenta_Central_Imperial_Candolim_North_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/51/ad/e6/lobby.jpg",
+   "lat": 15.529091,
+   "lng": 73.76479,
+   "labels": [
+    "Breakfast included"
+   ],
+   "estimate_nightly": 5793,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -164,7 +162,7 @@
    "name": "Azora By Ayatana Goa",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 929,
+   "reviews": 938,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1936425-d34024662-Reviews-Azora_By_Ayatana_Goa-Morjim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/32/37/d0/ea/aerial-view.jpg",
    "lat": 15.642001,
@@ -174,24 +172,7 @@
    ],
    "probe_nightly": 9407,
    "probed_at": "2026-11-22T12:30:40+00:00",
-   "estimate_nightly": 8901,
-   "estimate_source": "observed",
-   "band": "in_budget"
-  },
-  {
-   "key": "g297604-d25082314",
-   "name": "Regenta Central Imperial, Candolim, North Goa",
-   "type": "Hotel",
-   "rating": 4.9,
-   "reviews": 927,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d25082314-Reviews-Regenta_Central_Imperial_Candolim_North_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/51/ad/e6/lobby.jpg",
-   "lat": 15.529091,
-   "lng": 73.76479,
-   "labels": [
-    "Breakfast included"
-   ],
-   "estimate_nightly": 5287,
+   "estimate_nightly": 8697,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -200,7 +181,7 @@
    "name": "The Waterfront Resort by Acron",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 2422,
+   "reviews": 2423,
    "url": "https://www.tripadvisor.com/Hotel_Review-g635747-d7289335-Reviews-The_Waterfront_Resort_by_Acron-Baga_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/f2/2d/bd/an-aerial-drone-photo.jpg",
    "lat": 15.564682,
@@ -208,7 +189,7 @@
    "labels": [],
    "probe_nightly": 6377,
    "probed_at": "2026-11-14T12:46:58+00:00",
-   "estimate_nightly": 6823,
+   "estimate_nightly": 7160,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -217,7 +198,7 @@
    "name": "Treehouse Blue Hotel & Villas",
    "type": "Small Hotel",
    "rating": 5.0,
-   "reviews": 561,
+   "reviews": 566,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1064392-d23980825-Reviews-Treehouse_Blue_Hotel_Villas-Colva_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/22/e8/4f/1c/treehouse-blue-villas.jpg",
    "lat": 15.291416,
@@ -228,7 +209,7 @@
    ],
    "probe_nightly": 16800,
    "probed_at": "2026-11-14T13:01:21+00:00",
-   "estimate_nightly": 16800,
+   "estimate_nightly": 18900,
    "estimate_source": "observed",
    "band": "stretch"
   },
@@ -237,13 +218,13 @@
    "name": "Club Mahindra Assonora",
    "type": "Resort",
    "rating": 4.8,
-   "reviews": 2194,
+   "reviews": 2195,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306993-d23192692-Reviews-Club_Mahindra_Assonora-Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/b3/98/7d/club-mahindra-assonora.jpg",
    "lat": 15.629364,
    "lng": 73.90611,
    "labels": [],
-   "estimate_nightly": 10188,
+   "estimate_nightly": 10100,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -252,7 +233,7 @@
    "name": "Gateway Goa, Palolem",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 798,
+   "reviews": 818,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306996-d28988224-Reviews-Gateway_Goa_Palolem-Canacona_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/32/42/3d/79/caption.jpg",
    "lat": 14.995328,
@@ -271,7 +252,7 @@
    "name": "Holiday Inn Goa Candolim by IHG",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 1647,
+   "reviews": 1650,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d23319999-Reviews-Holiday_Inn_Goa_Candolim_by_IHG-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1d/a2/dd/8f/holiday-inn-goa-candolim.jpg",
    "lat": 15.503502,
@@ -279,7 +260,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 10510,
+   "estimate_nightly": 10692,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -288,7 +269,7 @@
    "name": "Avataara Resort & Spa",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 741,
+   "reviews": 743,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306992-d25166296-Reviews-Avataara_Resort_Spa-Anjuna_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/27/a1/e6/fe/avataara-resort-spa.jpg",
    "lat": 15.59331,
@@ -296,7 +277,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 13150,
+   "estimate_nightly": 12895,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -313,7 +294,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 13050,
+   "estimate_nightly": 13000,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -322,15 +303,15 @@
    "name": "Ramada by Wyndham Goa Arpora",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 728,
+   "reviews": 729,
    "url": "https://www.tripadvisor.com/Hotel_Review-g6909628-d2571252-Reviews-Ramada_by_Wyndham_Goa_Arpora-Nagoa_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/31/a2/9d/95/pool.jpg",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/c5/5e/30/exterior-night-view.jpg",
    "lat": 15.561609,
    "lng": 73.781235,
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 6206,
+   "estimate_nightly": 6604,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -339,7 +320,7 @@
    "name": "Sea Queen Beach Resort & Spa, Goa",
    "type": "Resort",
    "rating": 4.8,
-   "reviews": 1461,
+   "reviews": 1462,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1925961-d23792982-Reviews-Sea_Queen_Beach_Resort_Spa_Goa-Betalbatim_Salcette_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/21/f9/d1/7b/sea-queen-beach-resort.jpg",
    "lat": 15.287896,
@@ -347,7 +328,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 9814,
+   "estimate_nightly": 9906,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -356,7 +337,7 @@
    "name": "Hilton Goa Resort",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 1293,
+   "reviews": 1292,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d15236908-Reviews-Hilton_Goa_Resort-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/30/2a/0a/48/pool.jpg",
    "lat": 15.519941,
@@ -366,7 +347,7 @@
    ],
    "probe_nightly": 12776,
    "probed_at": "2026-11-14T13:01:29+00:00",
-   "estimate_nightly": 14798,
+   "estimate_nightly": 14467,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -375,7 +356,7 @@
    "name": "Lemon Tree Hotel, Candolim, Goa",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 1247,
+   "reviews": 1250,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d9701943-Reviews-Lemon_Tree_Hotel_Candolim_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/2b/66/d1/lemon-tree-hotel-candolim.jpg",
    "lat": 15.517092,
@@ -404,7 +385,7 @@
    ],
    "probe_nightly": 3073,
    "probed_at": "2026-11-14T12:47:13+00:00",
-   "estimate_nightly": 3480,
+   "estimate_nightly": 4324,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -423,7 +404,7 @@
    ],
    "probe_nightly": 7088,
    "probed_at": "2026-11-14T12:47:11+00:00",
-   "estimate_nightly": 7390,
+   "estimate_nightly": 8278,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -442,16 +423,16 @@
    ],
    "probe_nightly": 17249,
    "probed_at": "2026-11-29T13:15:29+00:00",
-   "estimate_nightly": 17249,
-   "estimate_source": "probe",
-   "band": "stretch"
+   "estimate_nightly": 7499,
+   "estimate_source": "observed",
+   "band": "in_budget"
   },
   {
    "key": "g297604-d1220372",
    "name": "Om Sai Beach Resort",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 1122,
+   "reviews": 1123,
    "url": "https://www.tripadvisor.com/Hotel_Review-g816969-d1220372-Reviews-Om_Sai_Beach_Resort-Agonda_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/98/5b/d3/om-sai-beach-huts.jpg",
    "lat": 15.049633,
@@ -476,54 +457,37 @@
    ],
    "probe_nightly": 9495,
    "probed_at": "2026-11-22T12:30:43+00:00",
-   "estimate_nightly": 10038,
+   "estimate_nightly": 10164,
    "estimate_source": "observed",
    "band": "in_budget"
   },
   {
-   "key": "g297604-d31105225",
-   "name": "River Deck Baga Resort & Spa.",
-   "type": "Small Hotel",
-   "rating": 4.9,
-   "reviews": 608,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g635747-d31105225-Reviews-River_Deck_Baga_Resort_Spa-Baga_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2e/97/97/f1/caption.jpg",
-   "lat": 15.563591,
-   "lng": 73.74821,
+   "key": "g297604-d27126876",
+   "name": "Ronil Goa",
+   "type": "Hotel",
+   "rating": 4.8,
+   "reviews": 1025,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g635747-d27126876-Reviews-Ronil_Goa-Baga_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2b/6b/bf/e1/caption.jpg",
+   "lat": 15.556483,
+   "lng": 73.75627,
    "labels": [
     "Breakfast included"
    ],
-   "probe_nightly": 5337,
-   "probed_at": "2026-11-14T13:01:47+00:00",
-   "estimate_nightly": 4642,
-   "estimate_source": "observed",
-   "band": "in_budget"
-  },
-  {
-   "key": "g297604-d11977593",
-   "name": "Fortune Miramar",
-   "type": "Hotel",
-   "rating": 4.8,
-   "reviews": 692,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g303877-d11977593-Reviews-Fortune_Miramar-Panjim_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/44/e9/74/swimming-pool.jpg",
-   "lat": 15.484481,
-   "lng": 73.81054,
-   "labels": [],
-   "probe_nightly": 15125,
-   "probed_at": "2026-11-14T12:48:11+00:00",
-   "estimate_nightly": 15125,
+   "probe_nightly": 10384,
+   "probed_at": "2026-11-14T12:47:35+00:00",
+   "estimate_nightly": 10384,
    "estimate_source": "probe",
-   "band": "stretch"
+   "band": "in_budget"
   },
   {
    "key": "g297604-d34056639",
    "name": "Renaissance Goa Hotel",
    "type": "Hotel",
    "rating": 5.0,
-   "reviews": 291,
+   "reviews": 303,
    "url": "https://www.tripadvisor.com/Hotel_Review-g312680-d34056639-Reviews-Renaissance_Goa_Hotel-Arpora_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/35/09/f2/b7/infinity-pool-with-view.jpg",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/35/61/cd/e2/infinity-pool-with-view.jpg",
    "lat": 15.570442,
    "lng": 73.76602,
    "labels": [
@@ -536,22 +500,57 @@
    "band": "stretch"
   },
   {
-   "key": "g297604-d2223100",
-   "name": "Radisson Blu Resort, Goa Cavelossim Beach",
+   "key": "g297604-d307514",
+   "name": "Holiday Inn Resort Goa By IHG",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 5950,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g775971-d2223100-Reviews-Radisson_Blu_Resort_Goa_Cavelossim_Beach-Cavelossim_South_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/10/c5/cc/66/radisson-blu-resort-goa.jpg",
-   "lat": 15.175834,
-   "lng": 73.94708,
+   "reviews": 4905,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g775971-d307514-Reviews-Holiday_Inn_Resort_Goa_By_IHG-Cavelossim_South_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/fb/b0/35/porte-coche.jpg",
+   "lat": 15.158704,
+   "lng": 73.94834,
    "labels": [
-    "All inclusive",
+    "All inclusive"
+   ],
+   "probe_nightly": 18057,
+   "probed_at": "2026-11-14T12:48:55+00:00",
+   "estimate_nightly": 18057,
+   "estimate_source": "probe",
+   "band": "stretch"
+  },
+  {
+   "key": "g297604-d1480400",
+   "name": "Vivanta Goa, Panaji",
+   "type": "Hotel",
+   "rating": 4.6,
+   "reviews": 2663,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g303877-d1480400-Reviews-Vivanta_Goa_Panaji-Panjim_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2f/8b/5a/52/caption.jpg",
+   "lat": 15.493853,
+   "lng": 73.820335,
+   "labels": [
     "Breakfast included"
    ],
-   "probe_nightly": 19120,
-   "probed_at": "2026-11-14T12:48:49+00:00",
-   "estimate_nightly": 19120,
+   "probe_nightly": 15874,
+   "probed_at": "2026-11-14T12:49:48+00:00",
+   "estimate_nightly": 15874,
+   "estimate_source": "probe",
+   "band": "stretch"
+  },
+  {
+   "key": "g297604-d2415831",
+   "name": "La Cabana Beach & Spa",
+   "type": "Hotel",
+   "rating": 4.6,
+   "reviews": 1773,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g1010240-d2415831-Reviews-La_Cabana_Beach_Spa-Mandrem_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2b/21/90/85/aerial-view-of-la-cabana.jpg",
+   "lat": 15.642847,
+   "lng": 73.72038,
+   "labels": [],
+   "probe_nightly": 20000,
+   "probed_at": "2026-11-14T12:50:13+00:00",
+   "estimate_nightly": 20000,
    "estimate_source": "probe",
    "band": "stretch"
   }
@@ -562,7 +561,7 @@
    "name": "Seashell Suites and Villas",
    "type": "Hotel",
    "rating": 5.0,
-   "reviews": 1451,
+   "reviews": 1457,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d8744366-Reviews-Seashell_Suites_and_Villas-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2d/c6/6f/4f/pool-3.jpg",
    "lat": 15.519508,
@@ -570,7 +569,7 @@
    "labels": [],
    "probe_nightly": 10438,
    "probed_at": "2026-11-14T12:46:44+00:00",
-   "estimate_nightly": 12325,
+   "estimate_nightly": 13485,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -579,7 +578,7 @@
    "name": "The Westin Goa",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 3260,
+   "reviews": 3272,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306992-d23127206-Reviews-The_Westin_Goa-Anjuna_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/31/79/b5/14/hotel-facade.jpg",
    "lat": 15.589027,
@@ -594,30 +593,11 @@
    "band": "too_pricey"
   },
   {
-   "key": "g297604-d12288904",
-   "name": "Sterling Goa Varca",
-   "type": "Hotel",
-   "rating": 4.9,
-   "reviews": 3082,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g1096236-d12288904-Reviews-Sterling_Goa_Varca-Varca_Salcette_South_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/3b/a5/f7/caption.jpg",
-   "lat": 15.22626,
-   "lng": 73.93432,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 10623,
-   "probed_at": "2026-11-14T12:46:50+00:00",
-   "estimate_nightly": 6306,
-   "estimate_source": "observed",
-   "band": "in_budget"
-  },
-  {
    "key": "g297604-d18933679",
    "name": "Sobit Sarovar Portico",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 2155,
+   "reviews": 2171,
    "url": "https://www.tripadvisor.com/Hotel_Review-g2334950-d18933679-Reviews-Sobit_Sarovar_Portico-Palolem_Canacona_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1a/43/d4/14/sobit-sarovar-portico.jpg",
    "lat": 15.010493,
@@ -625,7 +605,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 11430,
+   "estimate_nightly": 11641,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -642,27 +622,8 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 13617,
+   "estimate_nightly": 10399,
    "estimate_source": "observed",
-   "band": "in_budget"
-  },
-  {
-   "key": "g297604-d23752255",
-   "name": "De Mandarin Goa",
-   "type": "Small Hotel",
-   "rating": 4.9,
-   "reviews": 1562,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d23752255-Reviews-De_Mandarin_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/22/bd/a7/50/de-mandarin.jpg",
-   "lat": 15.511362,
-   "lng": 73.77014,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 10335,
-   "probed_at": "2026-11-29T13:15:26+00:00",
-   "estimate_nightly": 10335,
-   "estimate_source": "probe",
    "band": "in_budget"
   },
   {
@@ -670,7 +631,7 @@
    "name": "The Astor - All Suites Hotel Candolim Goa",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 1511,
+   "reviews": 1528,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d26517340-Reviews-The_Astor_All_Suites_Hotel_Candolim_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/31/ef/b3/37/caption.jpg",
    "lat": 15.509945,
@@ -680,7 +641,7 @@
    ],
    "probe_nightly": 8636,
    "probed_at": "2026-11-14T12:46:45+00:00",
-   "estimate_nightly": 8784,
+   "estimate_nightly": 8613,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -689,7 +650,7 @@
    "name": "Radisson Resort Goa Baga",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 1348,
+   "reviews": 1350,
    "url": "https://www.tripadvisor.com/Hotel_Review-g312680-d23811679-Reviews-Radisson_Resort_Goa_Baga-Arpora_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/21/bf/da/2d/radisson-resort-goa-baga.jpg",
    "lat": 15.570423,
@@ -700,7 +661,7 @@
    ],
    "probe_nightly": 11832,
    "probed_at": "2026-11-14T12:46:47+00:00",
-   "estimate_nightly": 9020,
+   "estimate_nightly": 9031,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -709,7 +670,7 @@
    "name": "Summit Calangute Resort And Spa",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 1031,
+   "reviews": 1036,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306995-d25109982-Reviews-Summit_Calangute_Resort_And_Spa-Calangute_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/28/55/90/84/summit-calangute-resort.jpg",
    "lat": 15.544096,
@@ -719,7 +680,43 @@
    ],
    "probe_nightly": 5306,
    "probed_at": "2026-11-14T12:46:48+00:00",
-   "estimate_nightly": 3570,
+   "estimate_nightly": 3533,
+   "estimate_source": "observed",
+   "band": "in_budget"
+  },
+  {
+   "key": "g297604-d12288904",
+   "name": "Sterling Goa Varca",
+   "type": "Hotel",
+   "rating": 4.8,
+   "reviews": 3089,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g1096236-d12288904-Reviews-Sterling_Goa_Varca-Varca_Salcette_South_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/3b/a5/f7/caption.jpg",
+   "lat": 15.22626,
+   "lng": 73.93432,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": 10623,
+   "probed_at": "2026-11-14T12:46:50+00:00",
+   "estimate_nightly": 7020,
+   "estimate_source": "observed",
+   "band": "in_budget"
+  },
+  {
+   "key": "g297604-d25082314",
+   "name": "Regenta Central Imperial, Candolim, North Goa",
+   "type": "Hotel",
+   "rating": 4.9,
+   "reviews": 939,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d25082314-Reviews-Regenta_Central_Imperial_Candolim_North_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/51/ad/e6/lobby.jpg",
+   "lat": 15.529091,
+   "lng": 73.76479,
+   "labels": [
+    "Breakfast included"
+   ],
+   "estimate_nightly": 5793,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -728,7 +725,7 @@
    "name": "Azora By Ayatana Goa",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 929,
+   "reviews": 938,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1936425-d34024662-Reviews-Azora_By_Ayatana_Goa-Morjim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/32/37/d0/ea/aerial-view.jpg",
    "lat": 15.642001,
@@ -738,24 +735,7 @@
    ],
    "probe_nightly": 9407,
    "probed_at": "2026-11-22T12:30:40+00:00",
-   "estimate_nightly": 8901,
-   "estimate_source": "observed",
-   "band": "in_budget"
-  },
-  {
-   "key": "g297604-d25082314",
-   "name": "Regenta Central Imperial, Candolim, North Goa",
-   "type": "Hotel",
-   "rating": 4.9,
-   "reviews": 927,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d25082314-Reviews-Regenta_Central_Imperial_Candolim_North_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/51/ad/e6/lobby.jpg",
-   "lat": 15.529091,
-   "lng": 73.76479,
-   "labels": [
-    "Breakfast included"
-   ],
-   "estimate_nightly": 5287,
+   "estimate_nightly": 8697,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -764,7 +744,7 @@
    "name": "Taj Cidade de Goa Horizon, Goa",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 2467,
+   "reviews": 2473,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1087527-d20183615-Reviews-Taj_Cidade_de_Goa_Horizon_Goa-Dona_Paula_Panjim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/1d/96/92/taj-hotel-convention.jpg",
    "lat": 15.457206,
@@ -783,7 +763,7 @@
    "name": "The Waterfront Resort by Acron",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 2422,
+   "reviews": 2423,
    "url": "https://www.tripadvisor.com/Hotel_Review-g635747-d7289335-Reviews-The_Waterfront_Resort_by_Acron-Baga_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/f2/2d/bd/an-aerial-drone-photo.jpg",
    "lat": 15.564682,
@@ -791,7 +771,7 @@
    "labels": [],
    "probe_nightly": 6377,
    "probed_at": "2026-11-14T12:46:58+00:00",
-   "estimate_nightly": 6823,
+   "estimate_nightly": 7160,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -800,7 +780,7 @@
    "name": "Treehouse Blue Hotel & Villas",
    "type": "Small Hotel",
    "rating": 5.0,
-   "reviews": 561,
+   "reviews": 566,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1064392-d23980825-Reviews-Treehouse_Blue_Hotel_Villas-Colva_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/22/e8/4f/1c/treehouse-blue-villas.jpg",
    "lat": 15.291416,
@@ -811,7 +791,7 @@
    ],
    "probe_nightly": 16800,
    "probed_at": "2026-11-14T13:01:21+00:00",
-   "estimate_nightly": 16800,
+   "estimate_nightly": 18900,
    "estimate_source": "observed",
    "band": "stretch"
   },
@@ -820,7 +800,7 @@
    "name": "JW Marriott Goa",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 896,
+   "reviews": 898,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306993-d25269925-Reviews-JW_Marriott_Goa-Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/28/60/3b/a5/jw-marriott-goa-vagator.jpg",
    "lat": 15.59957,
@@ -839,13 +819,13 @@
    "name": "Club Mahindra Assonora",
    "type": "Resort",
    "rating": 4.8,
-   "reviews": 2194,
+   "reviews": 2195,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306993-d23192692-Reviews-Club_Mahindra_Assonora-Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/b3/98/7d/club-mahindra-assonora.jpg",
    "lat": 15.629364,
    "lng": 73.90611,
    "labels": [],
-   "estimate_nightly": 10188,
+   "estimate_nightly": 10100,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -854,14 +834,14 @@
    "name": "Art Resort Goa",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 840,
+   "reviews": 843,
    "url": "https://www.tripadvisor.com/Hotel_Review-g2334950-d2400978-Reviews-Art_Resort_Goa-Palolem_Canacona_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/9a/98/84/art-resort-goa.jpg",
    "lat": 15.006566,
    "lng": 74.02683,
    "labels": [],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:15:38+00:00",
+   "probed_at": "2026-12-06T13:19:13+00:00",
    "band": null
   },
   {
@@ -869,7 +849,7 @@
    "name": "Gateway Goa, Palolem",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 798,
+   "reviews": 818,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306996-d28988224-Reviews-Gateway_Goa_Palolem-Canacona_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/32/42/3d/79/caption.jpg",
    "lat": 14.995328,
@@ -888,7 +868,7 @@
    "name": "Holiday Inn Goa Candolim by IHG",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 1647,
+   "reviews": 1650,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d23319999-Reviews-Holiday_Inn_Goa_Candolim_by_IHG-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1d/a2/dd/8f/holiday-inn-goa-candolim.jpg",
    "lat": 15.503502,
@@ -896,7 +876,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 10510,
+   "estimate_nightly": 10692,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -905,7 +885,7 @@
    "name": "Avataara Resort & Spa",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 741,
+   "reviews": 743,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306992-d25166296-Reviews-Avataara_Resort_Spa-Anjuna_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/27/a1/e6/fe/avataara-resort-spa.jpg",
    "lat": 15.59331,
@@ -913,7 +893,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 13150,
+   "estimate_nightly": 12895,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -930,7 +910,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 13050,
+   "estimate_nightly": 13000,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -939,15 +919,15 @@
    "name": "Ramada by Wyndham Goa Arpora",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 728,
+   "reviews": 729,
    "url": "https://www.tripadvisor.com/Hotel_Review-g6909628-d2571252-Reviews-Ramada_by_Wyndham_Goa_Arpora-Nagoa_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/31/a2/9d/95/pool.jpg",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/c5/5e/30/exterior-night-view.jpg",
    "lat": 15.561609,
    "lng": 73.781235,
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 6206,
+   "estimate_nightly": 6604,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -956,7 +936,7 @@
    "name": "Sea Queen Beach Resort & Spa, Goa",
    "type": "Resort",
    "rating": 4.8,
-   "reviews": 1461,
+   "reviews": 1462,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1925961-d23792982-Reviews-Sea_Queen_Beach_Resort_Spa_Goa-Betalbatim_Salcette_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/21/f9/d1/7b/sea-queen-beach-resort.jpg",
    "lat": 15.287896,
@@ -964,7 +944,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 9814,
+   "estimate_nightly": 9906,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -973,7 +953,7 @@
    "name": "Hilton Goa Resort",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 1293,
+   "reviews": 1292,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d15236908-Reviews-Hilton_Goa_Resort-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/30/2a/0a/48/pool.jpg",
    "lat": 15.519941,
@@ -983,7 +963,7 @@
    ],
    "probe_nightly": 12776,
    "probed_at": "2026-11-14T13:01:29+00:00",
-   "estimate_nightly": 14798,
+   "estimate_nightly": 14467,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -992,7 +972,7 @@
    "name": "Lemon Tree Hotel, Candolim, Goa",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 1247,
+   "reviews": 1250,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d9701943-Reviews-Lemon_Tree_Hotel_Candolim_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/2b/66/d1/lemon-tree-hotel-candolim.jpg",
    "lat": 15.517092,
@@ -1005,6 +985,23 @@
    "estimate_nightly": 9416,
    "estimate_source": "observed",
    "band": "in_budget"
+  },
+  {
+   "key": "g297604-d27821078",
+   "name": "Fortune Select Candolim - Member ITC Hotels' Group",
+   "type": "Hotel",
+   "rating": 4.9,
+   "reviews": 629,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d27821078-Reviews-Fortune_Select_Candolim_Member_ITC_Hotels_Group-Candolim_Bardez_North_Goa_District_Go.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2f/b8/82/8b/fortune-select-candolim.jpg",
+   "lat": 15.51093,
+   "lng": 73.77304,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": null,
+   "probed_at": "2026-12-06T13:19:13+00:00",
+   "band": null
   },
   {
    "key": "g297604-d13393034",
@@ -1021,7 +1018,7 @@
    ],
    "probe_nightly": 3073,
    "probed_at": "2026-11-14T12:47:13+00:00",
-   "estimate_nightly": 3480,
+   "estimate_nightly": 4324,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -1040,7 +1037,7 @@
    ],
    "probe_nightly": 7088,
    "probed_at": "2026-11-14T12:47:11+00:00",
-   "estimate_nightly": 7390,
+   "estimate_nightly": 8278,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -1059,33 +1056,16 @@
    ],
    "probe_nightly": 17249,
    "probed_at": "2026-11-29T13:15:29+00:00",
-   "estimate_nightly": 17249,
-   "estimate_source": "probe",
-   "band": "stretch"
-  },
-  {
-   "key": "g297604-d27821078",
-   "name": "Fortune Select Candolim - Member ITC Hotels' Group",
-   "type": "Hotel",
-   "rating": 4.9,
-   "reviews": 615,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d27821078-Reviews-Fortune_Select_Candolim_Member_ITC_Hotels_Group-Candolim_Bardez_North_Goa_District_Go.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2f/b8/82/8b/fortune-select-candolim.jpg",
-   "lat": 15.51093,
-   "lng": 73.77304,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": null,
-   "probed_at": "2026-11-29T13:15:44+00:00",
-   "band": null
+   "estimate_nightly": 7499,
+   "estimate_source": "observed",
+   "band": "in_budget"
   },
   {
    "key": "g297604-d1220372",
    "name": "Om Sai Beach Resort",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 1122,
+   "reviews": 1123,
    "url": "https://www.tripadvisor.com/Hotel_Review-g816969-d1220372-Reviews-Om_Sai_Beach_Resort-Agonda_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/98/5b/d3/om-sai-beach-huts.jpg",
    "lat": 15.049633,
@@ -1100,7 +1080,7 @@
    "name": "Taj Exotica Resort & Spa, Goa",
    "type": "Hotel",
    "rating": 4.7,
-   "reviews": 6296,
+   "reviews": 6303,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306994-d477574-Reviews-Taj_Exotica_Resort_Spa_Goa-Benaulim_Salcette_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/9c/58/6d/deluxe-sea-view-room.jpg",
    "lat": 15.245237,
@@ -1129,26 +1109,7 @@
    ],
    "probe_nightly": 9495,
    "probed_at": "2026-11-22T12:30:43+00:00",
-   "estimate_nightly": 10038,
-   "estimate_source": "observed",
-   "band": "in_budget"
-  },
-  {
-   "key": "g297604-d31105225",
-   "name": "River Deck Baga Resort & Spa.",
-   "type": "Small Hotel",
-   "rating": 4.9,
-   "reviews": 608,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g635747-d31105225-Reviews-River_Deck_Baga_Resort_Spa-Baga_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2e/97/97/f1/caption.jpg",
-   "lat": 15.563591,
-   "lng": 73.74821,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 5337,
-   "probed_at": "2026-11-14T13:01:47+00:00",
-   "estimate_nightly": 4642,
+   "estimate_nightly": 10164,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -1159,7 +1120,7 @@
    "rating": 4.7,
    "reviews": 5684,
    "url": "https://www.tripadvisor.com/Hotel_Review-g303877-d307517-Reviews-Goa_Marriott_Resort_Spa-Panjim_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/35/0d/25/d3/exterior.jpg",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/35/5f/d2/67/exterior.jpg",
    "lat": 15.48674,
    "lng": 73.80964,
    "labels": [
@@ -1176,7 +1137,7 @@
    "name": "Ronil Goa",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 1018,
+   "reviews": 1025,
    "url": "https://www.tripadvisor.com/Hotel_Review-g635747-d27126876-Reviews-Ronil_Goa-Baga_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2b/6b/bf/e1/caption.jpg",
    "lat": 15.556483,
@@ -1186,8 +1147,8 @@
    ],
    "probe_nightly": 10384,
    "probed_at": "2026-11-14T12:47:35+00:00",
-   "estimate_nightly": 9066,
-   "estimate_source": "observed",
+   "estimate_nightly": 10384,
+   "estimate_source": "probe",
    "band": "in_budget"
   },
   {
@@ -1195,7 +1156,7 @@
    "name": "YU Hotel Candolim",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 567,
+   "reviews": 571,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306995-d19944761-Reviews-YU_Hotel_Candolim-Calangute_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/33/a4/b2/28/caption.jpg",
    "lat": 15.526021,
@@ -1212,7 +1173,7 @@
    "name": "Lemon Tree Hotel Anjuna Goa",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 554,
+   "reviews": 561,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1204883-d33194154-Reviews-Lemon_Tree_Hotel_Anjuna_Goa-Vagator_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2f/fb/89/81/facade.jpg",
    "lat": 15.596214,
@@ -1231,7 +1192,7 @@
    "name": "Planet Hollywood Goa Beach Resort",
    "type": "Hotel",
    "rating": 4.7,
-   "reviews": 3209,
+   "reviews": 3221,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1204863-d7890446-Reviews-Planet_Hollywood_Goa_Beach_Resort-Utorda_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0b/bb/16/9e/planet-hollywood-beach.jpg",
    "lat": 15.316973,
@@ -1289,7 +1250,7 @@
    "name": "The Bay Agonda",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 850,
+   "reviews": 853,
    "url": "https://www.tripadvisor.com/Hotel_Review-g816969-d8821388-Reviews-The_Bay_Agonda-Agonda_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/12/50/d7/8a/sea-villa.jpg",
    "lat": 15.053532,
@@ -1302,11 +1263,28 @@
    "band": "in_budget"
   },
   {
+   "key": "g297604-d17382060",
+   "name": "Regenta Central North Goa, Arpora",
+   "type": "Hotel",
+   "rating": 4.8,
+   "reviews": 852,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g306993-d17382060-Reviews-Regenta_Central_North_Goa_Arpora-Bardez_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/09/6c/dd/caption.jpg",
+   "lat": 15.56324,
+   "lng": 73.76496,
+   "labels": [],
+   "probe_nightly": 6636,
+   "probed_at": "2026-11-22T12:31:11+00:00",
+   "estimate_nightly": 6636,
+   "estimate_source": "probe",
+   "band": "in_budget"
+  },
+  {
    "key": "g297604-d5892286",
    "name": "Storii by ITC Hotels Shanti Morada, Saligao",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 845,
+   "reviews": 847,
    "url": "https://www.tripadvisor.com/Hotel_Review-g3136739-d5892286-Reviews-Storii_by_ITC_Hotels_Shanti_Morada_Saligao-Saligao_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/26/c2/f3/18/storii-by-itc-hotels.jpg",
    "lat": 15.542086,
@@ -1321,30 +1299,13 @@
    "band": "in_budget"
   },
   {
-   "key": "g297604-d17382060",
-   "name": "Regenta Central North Goa, Arpora",
-   "type": "Hotel",
-   "rating": 4.8,
-   "reviews": 842,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g306993-d17382060-Reviews-Regenta_Central_North_Goa_Arpora-Bardez_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/09/6c/dd/caption.jpg",
-   "lat": 15.56324,
-   "lng": 73.76496,
-   "labels": [],
-   "probe_nightly": 6636,
-   "probed_at": "2026-11-22T12:31:11+00:00",
-   "estimate_nightly": 6636,
-   "estimate_source": "probe",
-   "band": "in_budget"
-  },
-  {
    "key": "g297604-d12591809",
    "name": "Le Méridien Goa, Calangute",
    "type": "Hotel",
    "rating": 4.7,
-   "reviews": 2407,
+   "reviews": 2408,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306995-d12591809-Reviews-Le_Meridien_Goa_Calangute-Calangute_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/fe/bf/47/exterior.jpg",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/35/60/94/bf/exterior.jpg",
    "lat": 15.532179,
    "lng": 73.76512,
    "labels": [
@@ -1370,7 +1331,7 @@
     "Breakfast included"
    ],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:15:53+00:00",
+   "probed_at": "2026-12-06T13:19:28+00:00",
    "band": null
   },
   {
@@ -1398,7 +1359,7 @@
    "name": "Ramada By Wyndham Goa Vagator",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 747,
+   "reviews": 748,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1204883-d26950258-Reviews-Ramada_By_Wyndham_Goa_Vagator-Vagator_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2b/18/4d/f2/caption.jpg",
    "lat": 15.597981,
@@ -1417,7 +1378,7 @@
    "name": "The Fern Habitat Goa, Candolim, Series by Marriott",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 463,
+   "reviews": 464,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d25184676-Reviews-The_Fern_Habitat_Goa_Candolim_Series_by_Marriott-Candolim_Bardez_North_Goa_District_G.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2c/60/c0/c2/caption.jpg",
    "lat": 15.524477,
@@ -1436,7 +1397,7 @@
    "name": "Veda5 Wellness Retreat & Spa",
    "type": "Resort",
    "rating": 4.9,
-   "reviews": 449,
+   "reviews": 452,
    "url": "https://www.tripadvisor.com/Hotel_Review-g2307943-d23426153-Reviews-Veda5_Wellness_Retreat_Spa-Arambol_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1d/19/47/65/veda5-wellness-retreat.jpg",
    "lat": 15.677083,
@@ -1455,7 +1416,7 @@
    "name": "Fortune Miramar",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 692,
+   "reviews": 698,
    "url": "https://www.tripadvisor.com/Hotel_Review-g303877-d11977593-Reviews-Fortune_Miramar-Panjim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/44/e9/74/swimming-pool.jpg",
    "lat": 15.484481,
@@ -1463,9 +1424,9 @@
    "labels": [],
    "probe_nightly": 15125,
    "probed_at": "2026-11-14T12:48:11+00:00",
-   "estimate_nightly": 15125,
-   "estimate_source": "probe",
-   "band": "stretch"
+   "estimate_nightly": 10400,
+   "estimate_source": "observed",
+   "band": "in_budget"
   },
   {
    "key": "g297604-d6160815",
@@ -1481,7 +1442,7 @@
     "Breakfast included"
    ],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:15:59+00:00",
+   "probed_at": "2026-12-06T13:19:28+00:00",
    "band": null
   },
   {
@@ -1489,7 +1450,7 @@
    "name": "Varanda do Mar",
    "type": "Hotel",
    "rating": 4.7,
-   "reviews": 1487,
+   "reviews": 1488,
    "url": "https://www.tripadvisor.com/Hotel_Review-g303877-d6416881-Reviews-Varanda_do_Mar-Panjim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/07/e1/b7/4e/varanda-do-mar.jpg",
    "lat": 15.476781,
@@ -1517,7 +1478,7 @@
     "Breakfast included"
    ],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:16:08+00:00",
+   "probed_at": "2026-12-06T13:19:43+00:00",
    "band": null
   },
   {
@@ -1534,6 +1495,25 @@
    "probe_nightly": 5365,
    "probed_at": "2026-11-14T12:48:28+00:00",
    "estimate_nightly": 5365,
+   "estimate_source": "probe",
+   "band": "in_budget"
+  },
+  {
+   "key": "g297604-d28158491",
+   "name": "Meritas Auberge Calangute, Goa",
+   "type": "Hotel",
+   "rating": 4.9,
+   "reviews": 418,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g306995-d28158491-Reviews-Meritas_Auberge_Calangute_Goa-Calangute_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2f/87/7d/46/rooftop-infinity-pool.jpg",
+   "lat": 15.538229,
+   "lng": 73.76802,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": 5471,
+   "probed_at": "2026-11-14T13:02:50+00:00",
+   "estimate_nightly": 5471,
    "estimate_source": "probe",
    "band": "in_budget"
   },
@@ -1561,7 +1541,7 @@
    "name": "The Park Baga River Goa",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 620,
+   "reviews": 622,
    "url": "https://www.tripadvisor.com/Hotel_Review-g635747-d13423151-Reviews-The_Park_Baga_River_Goa-Baga_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1a/ed/bf/57/the-park-baga-river-goa.jpg",
    "lat": 15.568006,
@@ -1580,7 +1560,7 @@
    "name": "Grande Delmon",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 615,
+   "reviews": 617,
    "url": "https://www.tripadvisor.com/Hotel_Review-g303877-d736517-Reviews-Grande_Delmon-Panjim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0d/88/c4/37/grande-delmon.jpg",
    "lat": 15.498414,
@@ -1593,30 +1573,30 @@
    "band": "in_budget"
   },
   {
-   "key": "g297604-d28158491",
-   "name": "Meritas Auberge Calangute, Goa",
+   "key": "g297604-d34056639",
+   "name": "Renaissance Goa Hotel",
    "type": "Hotel",
-   "rating": 4.9,
-   "reviews": 404,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g306995-d28158491-Reviews-Meritas_Auberge_Calangute_Goa-Calangute_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2f/87/7d/46/rooftop-infinity-pool.jpg",
-   "lat": 15.538229,
-   "lng": 73.76802,
+   "rating": 5.0,
+   "reviews": 303,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g312680-d34056639-Reviews-Renaissance_Goa_Hotel-Arpora_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/35/61/cd/e2/infinity-pool-with-view.jpg",
+   "lat": 15.570442,
+   "lng": 73.76602,
    "labels": [
     "Breakfast included"
    ],
-   "probe_nightly": 5471,
-   "probed_at": "2026-11-14T13:02:50+00:00",
-   "estimate_nightly": 5471,
-   "estimate_source": "probe",
-   "band": "in_budget"
+   "probe_nightly": 16063,
+   "probed_at": "2026-11-14T12:49:40+00:00",
+   "estimate_nightly": 20000,
+   "estimate_source": "observed",
+   "band": "stretch"
   },
   {
    "key": "g297604-d15871394",
    "name": "The Beachwalk Resort by Acron",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 593,
+   "reviews": 594,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d15871394-Reviews-The_Beachwalk_Resort_by_Acron-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/47/64/a4/welcome-to-the-beachwalk.jpg",
    "lat": 15.508868,
@@ -1667,25 +1647,6 @@
    "band": "in_budget"
   },
   {
-   "key": "g297604-d34056639",
-   "name": "Renaissance Goa Hotel",
-   "type": "Hotel",
-   "rating": 5.0,
-   "reviews": 291,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g312680-d34056639-Reviews-Renaissance_Goa_Hotel-Arpora_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/35/09/f2/b7/infinity-pool-with-view.jpg",
-   "lat": 15.570442,
-   "lng": 73.76602,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 16063,
-   "probed_at": "2026-11-14T12:49:40+00:00",
-   "estimate_nightly": 20000,
-   "estimate_source": "observed",
-   "band": "stretch"
-  },
-  {
    "key": "g297604-d1540999",
    "name": "Arco Iris Boutique Homestay",
    "type": "Hotel",
@@ -1699,7 +1660,7 @@
     "Breakfast included"
    ],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:16:14+00:00",
+   "probed_at": "2026-12-06T13:19:43+00:00",
    "band": null
   },
   {
@@ -1707,7 +1668,7 @@
    "name": "Caravela Beach Resort",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 8760,
+   "reviews": 8763,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1096236-d306969-Reviews-Caravela_Beach_Resort-Varca_Salcette_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/15/db/57/ea/caravela-beach-resort.jpg",
    "lat": 15.211131,
@@ -1727,7 +1688,7 @@
    "name": "ITC Grand Goa, a Luxury Collection Resort & Spa, Goa",
    "type": "Resort",
    "rating": 4.6,
-   "reviews": 7428,
+   "reviews": 7422,
    "url": "https://www.tripadvisor.com/Hotel_Review-g312681-d307512-Reviews-ITC_Grand_Goa_a_Luxury_Collection_Resort_Spa_Goa-Cansaulim_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/15/ad/62/36/itc-grand-goa-resort.jpg",
    "lat": 15.329414,
@@ -1746,7 +1707,7 @@
    "name": "Fairfield by Marriott Goa Calangute",
    "type": "Hotel",
    "rating": 4.7,
-   "reviews": 998,
+   "reviews": 1007,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306995-d23801106-Reviews-Fairfield_by_Marriott_Goa_Calangute-Calangute_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2c/87/0f/90/caption.jpg",
    "lat": 15.532088,
@@ -1765,7 +1726,7 @@
    "name": "Radisson Blu Resort, Goa Cavelossim Beach",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 5950,
+   "reviews": 5964,
    "url": "https://www.tripadvisor.com/Hotel_Review-g775971-d2223100-Reviews-Radisson_Blu_Resort_Goa_Cavelossim_Beach-Cavelossim_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/10/c5/cc/66/radisson-blu-resort-goa.jpg",
    "lat": 15.175834,
@@ -1776,16 +1737,16 @@
    ],
    "probe_nightly": 19120,
    "probed_at": "2026-11-14T12:48:49+00:00",
-   "estimate_nightly": 19120,
-   "estimate_source": "probe",
-   "band": "stretch"
+   "estimate_nightly": 20674,
+   "estimate_source": "observed",
+   "band": "too_pricey"
   },
   {
    "key": "g297604-d478832",
    "name": "Novotel Goa Dona Sylvia Resort",
    "type": "Resort",
    "rating": 4.6,
-   "reviews": 5723,
+   "reviews": 5748,
    "url": "https://www.tripadvisor.com/Hotel_Review-g775971-d478832-Reviews-Novotel_Goa_Dona_Sylvia_Resort-Cavelossim_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/12/2d/e3/f1/novotel-goa-dona-sylvia.jpg",
    "lat": 15.174705,
@@ -1805,7 +1766,7 @@
    "name": "Holiday Inn Resort Goa By IHG",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 4904,
+   "reviews": 4905,
    "url": "https://www.tripadvisor.com/Hotel_Review-g775971-d307514-Reviews-Holiday_Inn_Resort_Goa_By_IHG-Cavelossim_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/fb/b0/35/porte-coche.jpg",
    "lat": 15.158704,
@@ -1815,16 +1776,35 @@
    ],
    "probe_nightly": 18057,
    "probed_at": "2026-11-14T12:48:55+00:00",
-   "estimate_nightly": 18172,
-   "estimate_source": "observed",
+   "estimate_nightly": 18057,
+   "estimate_source": "probe",
    "band": "stretch"
+  },
+  {
+   "key": "g297604-d11952906",
+   "name": "TreeHouse Nova",
+   "type": "Hotel",
+   "rating": 4.8,
+   "reviews": 511,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g312681-d11952906-Reviews-TreeHouse_Nova-Cansaulim_South_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/23/59/f4/ae/jr-suite.jpg",
+   "lat": 15.339661,
+   "lng": 73.89999,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": 4712,
+   "probed_at": "2026-11-14T12:49:34+00:00",
+   "estimate_nightly": 4712,
+   "estimate_source": "probe",
+   "band": "in_budget"
   },
   {
    "key": "g297604-d4748052",
    "name": "Novotel Goa Candolim Hotel",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 4577,
+   "reviews": 4575,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d4748052-Reviews-Novotel_Goa_Candolim_Hotel-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/51/f6/88/bar-asia.jpg",
    "lat": 15.526619,
@@ -1843,7 +1823,7 @@
    "name": "Royal Orchid Beach Resort & Spa",
    "type": "Resort",
    "rating": 4.6,
-   "reviews": 4559,
+   "reviews": 4570,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1204863-d1174318-Reviews-Royal_Orchid_Beach_Resort_Spa-Utorda_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/27/b3/5f/6e/royal-orchid-beach-resort.jpg",
    "lat": 15.320017,
@@ -1863,7 +1843,7 @@
    "name": "Resort Rio",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 4460,
+   "reviews": 4461,
    "url": "https://www.tripadvisor.com/Hotel_Review-g312680-d1758214-Reviews-Resort_Rio-Arpora_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2e/47/f5/9b/property-overview-2.jpg",
    "lat": 15.564108,
@@ -1882,7 +1862,7 @@
    "name": "Novotel Goa Resort & Spa",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 4316,
+   "reviews": 4318,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d6499143-Reviews-Novotel_Goa_Resort_Spa-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0a/97/e8/5a/novotel-facade.jpg",
    "lat": 15.520588,
@@ -1898,11 +1878,28 @@
    "band": "in_budget"
   },
   {
+   "key": "g297604-d10438908",
+   "name": "The Postcard Ayurveda Retreat - A Sitaram Ayurveda Experience Old Goa",
+   "type": "Hotel",
+   "rating": 5.0,
+   "reviews": 268,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g15420940-d10438908-Reviews-The_Postcard_Ayurveda_Retreat_A_Sitaram_Ayurveda_Experience_Old_Goa-Old_Goa_North_G.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/17/43/16/8d/the-postcard-velha.jpg",
+   "lat": 15.502046,
+   "lng": 73.92003,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": null,
+   "probed_at": "2026-12-06T13:19:58+00:00",
+   "band": null
+  },
+  {
    "key": "g297604-d481825",
    "name": "The St. Regis Goa Resort",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 4091,
+   "reviews": 4096,
    "url": "https://www.tripadvisor.com/Hotel_Review-g775971-d481825-Reviews-The_St_Regis_Goa_Resort-Cavelossim_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2c/c7/87/cb/caption.jpg",
    "lat": 15.15613,
@@ -1915,42 +1912,6 @@
    "estimate_nightly": 75000,
    "estimate_source": "probe",
    "band": "too_pricey"
-  },
-  {
-   "key": "g297604-d10438908",
-   "name": "The Postcard Ayurveda Retreat - A Sitaram Ayurveda Experience Old Goa",
-   "type": "Hotel",
-   "rating": 5.0,
-   "reviews": 267,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g15420940-d10438908-Reviews-The_Postcard_Ayurveda_Retreat_A_Sitaram_Ayurveda_Experience_Old_Goa-Old_Goa_North_G.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/17/43/16/8d/the-postcard-velha.jpg",
-   "lat": 15.502046,
-   "lng": 73.92003,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": null,
-   "probed_at": "2026-11-29T13:16:23+00:00",
-   "band": null
-  },
-  {
-   "key": "g297604-d11952906",
-   "name": "TreeHouse Nova",
-   "type": "Hotel",
-   "rating": 4.8,
-   "reviews": 498,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g312681-d11952906-Reviews-TreeHouse_Nova-Cansaulim_South_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/23/59/f4/ae/jr-suite.jpg",
-   "lat": 15.339661,
-   "lng": 73.89999,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 4712,
-   "probed_at": "2026-11-14T12:49:34+00:00",
-   "estimate_nightly": 4712,
-   "estimate_source": "probe",
-   "band": "in_budget"
   },
   {
    "key": "g297604-d3240619",
@@ -1974,7 +1935,7 @@
    "name": "Karma Royal Haathi Mahal",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 3762,
+   "reviews": 3764,
    "url": "https://www.tripadvisor.com/Hotel_Review-g775971-d477621-Reviews-Karma_Royal_Haathi_Mahal-Cavelossim_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/09/56/dd/20/royal-haathi-mahal.jpg",
    "lat": 15.17545,
@@ -1983,7 +1944,7 @@
     "All inclusive"
    ],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:16:29+00:00",
+   "probed_at": "2026-12-06T13:19:59+00:00",
    "band": null
   },
   {
@@ -1991,7 +1952,7 @@
    "name": "Heritage Village Resort & Spa Goa",
    "type": "Resort (All-Inclusive)",
    "rating": 4.6,
-   "reviews": 3509,
+   "reviews": 3512,
    "url": "https://www.tripadvisor.com/Hotel_Review-g312681-d477582-Reviews-Heritage_Village_Resort_Spa_Goa-Cansaulim_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2f/ab/09/34/poolside.jpg",
    "lat": 15.335695,
@@ -2044,30 +2005,11 @@
    "band": "in_budget"
   },
   {
-   "key": "g297604-d1480400",
-   "name": "Vivanta Goa, Panaji",
-   "type": "Hotel",
-   "rating": 4.6,
-   "reviews": 2662,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g303877-d1480400-Reviews-Vivanta_Goa_Panaji-Panjim_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2f/8b/5a/52/caption.jpg",
-   "lat": 15.493853,
-   "lng": 73.820335,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 15874,
-   "probed_at": "2026-11-14T12:49:48+00:00",
-   "estimate_nightly": 15252,
-   "estimate_source": "observed",
-   "band": "stretch"
-  },
-  {
    "key": "g297604-d34167024",
    "name": "Hilton Garden Inn Goa Calangute",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 326,
+   "reviews": 327,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306995-d34167024-Reviews-Hilton_Garden_Inn_Goa_Calangute-Calangute_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/32/64/7d/e4/caption.jpg",
    "lat": 15.50733,
@@ -2080,6 +2022,25 @@
    "estimate_nightly": 8773,
    "estimate_source": "probe",
    "band": "in_budget"
+  },
+  {
+   "key": "g297604-d1480400",
+   "name": "Vivanta Goa, Panaji",
+   "type": "Hotel",
+   "rating": 4.6,
+   "reviews": 2663,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g303877-d1480400-Reviews-Vivanta_Goa_Panaji-Panjim_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2f/8b/5a/52/caption.jpg",
+   "lat": 15.493853,
+   "lng": 73.820335,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": 15874,
+   "probed_at": "2026-11-14T12:49:48+00:00",
+   "estimate_nightly": 15874,
+   "estimate_source": "probe",
+   "band": "stretch"
   },
   {
    "key": "g297604-d10679217",
@@ -2105,11 +2066,11 @@
    "name": "Trevon Hotels & Resorts, Goa",
    "type": "Hotel",
    "rating": 4.7,
-   "reviews": 771,
+   "reviews": 774,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d15528205-Reviews-Trevon_Hotels_Resorts_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/28/4a/d5/41/aerial-view.jpg",
-   "lat": 15.508335,
-   "lng": 73.7709,
+   "lat": 15.508319,
+   "lng": 73.77096,
    "labels": [
     "Breakfast included"
    ],
@@ -2141,7 +2102,7 @@
    "name": "Hyatt Centric Candolim Goa",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 2206,
+   "reviews": 2209,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d9452306-Reviews-Hyatt_Centric_Candolim_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/17/21/ba/28/hyatt-centric-candolim.jpg",
    "lat": 15.529154,
@@ -2158,7 +2119,7 @@
    "name": "The Acacia Hotel & Spa Goa",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 2138,
+   "reviews": 2139,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d5040374-Reviews-The_Acacia_Hotel_Spa_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/07/c5/aa/45/acacia-goa.jpg",
    "lat": 15.513092,
@@ -2202,16 +2163,18 @@
    "labels": [
     "Breakfast included"
    ],
-   "probe_nightly": null,
-   "probed_at": "2026-11-29T13:16:38+00:00",
-   "band": null
+   "probe_nightly": 6702,
+   "probed_at": "2026-12-06T13:20:09+00:00",
+   "estimate_nightly": 6702,
+   "estimate_source": "probe",
+   "band": "in_budget"
   },
   {
    "key": "g297604-d939049",
    "name": "Lazy Lagoon, Baga – A Lemon Tree Resort, Goa",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 2049,
+   "reviews": 2056,
    "url": "https://www.tripadvisor.com/Hotel_Review-g635747-d939049-Reviews-Lazy_Lagoon_Baga_A_Lemon_Tree_Resort_Goa-Baga_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/54/40/69/lazy-lagoon-baga-a-lemon.jpg",
    "lat": 15.571122,
@@ -2226,45 +2189,11 @@
    "band": "in_budget"
   },
   {
-   "key": "g297604-d2415831",
-   "name": "La Cabana Beach & Spa",
-   "type": "Hotel",
-   "rating": 4.6,
-   "reviews": 1772,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g1010240-d2415831-Reviews-La_Cabana_Beach_Spa-Mandrem_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2b/21/90/85/aerial-view-of-la-cabana.jpg",
-   "lat": 15.642847,
-   "lng": 73.72038,
-   "labels": [],
-   "probe_nightly": 20000,
-   "probed_at": "2026-11-14T12:50:13+00:00",
-   "estimate_nightly": 11396,
-   "estimate_source": "observed",
-   "band": "in_budget"
-  },
-  {
-   "key": "g297604-d10540733",
-   "name": "Fairfield by Marriott Goa Anjuna",
-   "type": "Hotel",
-   "rating": 4.6,
-   "reviews": 1757,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g306992-d10540733-Reviews-Fairfield_by_Marriott_Goa_Anjuna-Anjuna_Bardez_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2e/5f/c4/48/caption.jpg",
-   "lat": 15.576281,
-   "lng": 73.7579,
-   "labels": [],
-   "probe_nightly": 8003,
-   "probed_at": "2026-11-14T12:50:03+00:00",
-   "estimate_nightly": 8003,
-   "estimate_source": "probe",
-   "band": "in_budget"
-  },
-  {
    "key": "g297604-d26860328",
    "name": "Goa Villagio Resort & Spa - A Unit Of IHM",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 410,
+   "reviews": 414,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1925961-d26860328-Reviews-Goa_Villagio_Resort_Spa_A_Unit_Of_IHM-Betalbatim_Salcette_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/f5/db/87/caption.jpg",
    "lat": 15.293479,
@@ -2275,6 +2204,40 @@
    "probe_nightly": 6184,
    "probed_at": "2026-11-14T12:50:16+00:00",
    "estimate_nightly": 6184,
+   "estimate_source": "probe",
+   "band": "in_budget"
+  },
+  {
+   "key": "g297604-d2415831",
+   "name": "La Cabana Beach & Spa",
+   "type": "Hotel",
+   "rating": 4.6,
+   "reviews": 1773,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g1010240-d2415831-Reviews-La_Cabana_Beach_Spa-Mandrem_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2b/21/90/85/aerial-view-of-la-cabana.jpg",
+   "lat": 15.642847,
+   "lng": 73.72038,
+   "labels": [],
+   "probe_nightly": 20000,
+   "probed_at": "2026-11-14T12:50:13+00:00",
+   "estimate_nightly": 20000,
+   "estimate_source": "probe",
+   "band": "stretch"
+  },
+  {
+   "key": "g297604-d10540733",
+   "name": "Fairfield by Marriott Goa Anjuna",
+   "type": "Hotel",
+   "rating": 4.6,
+   "reviews": 1758,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g306992-d10540733-Reviews-Fairfield_by_Marriott_Goa_Anjuna-Anjuna_Bardez_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2e/5f/c4/48/caption.jpg",
+   "lat": 15.576281,
+   "lng": 73.7579,
+   "labels": [],
+   "probe_nightly": 8003,
+   "probed_at": "2026-11-14T12:50:03+00:00",
+   "estimate_nightly": 8003,
    "estimate_source": "probe",
    "band": "in_budget"
   },
@@ -2302,7 +2265,7 @@
    "name": "Vivanta Goa Miramar",
    "type": "Hotel",
    "rating": 4.7,
-   "reviews": 640,
+   "reviews": 641,
    "url": "https://www.tripadvisor.com/Hotel_Review-g303877-d23585317-Reviews-Vivanta_Goa_Miramar-Panjim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1e/0c/3b/df/vivanta-goa-miramar.jpg",
    "lat": 15.470847,
@@ -2317,11 +2280,30 @@
    "band": "in_budget"
   },
   {
+   "key": "g297604-d26886262",
+   "name": "ibis Styles Goa Vagator",
+   "type": "Hotel",
+   "rating": 4.8,
+   "reviews": 394,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g2531348-d26886262-Reviews-Ibis_Styles_Goa_Vagator-Chapora_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2c/a9/94/47/caption.jpg",
+   "lat": 15.599268,
+   "lng": 73.74542,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": 6375,
+   "probed_at": "2026-11-14T12:50:25+00:00",
+   "estimate_nightly": 6375,
+   "estimate_source": "probe",
+   "band": "in_budget"
+  },
+  {
    "key": "g297604-d12805480",
    "name": "Azaya Beach Resort Goa",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 1518,
+   "reviews": 1520,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306994-d12805480-Reviews-Azaya_Beach_Resort_Goa-Benaulim_Salcette_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/12/59/39/f6/swimming-pool-deck.jpg",
    "lat": 15.241044,
@@ -2340,7 +2322,7 @@
    "name": "Renest Calangute Goa",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 388,
+   "reviews": 393,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306995-d25174121-Reviews-Renest_Calangute_Goa-Calangute_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/27/a3/b0/35/vihamo-by-stork.jpg",
    "lat": 15.536839,
@@ -2355,30 +2337,11 @@
    "band": "in_budget"
   },
   {
-   "key": "g297604-d26886262",
-   "name": "ibis Styles Goa Vagator",
-   "type": "Hotel",
-   "rating": 4.8,
-   "reviews": 388,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g2531348-d26886262-Reviews-Ibis_Styles_Goa_Vagator-Chapora_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2c/a9/94/47/caption.jpg",
-   "lat": 15.599268,
-   "lng": 73.74542,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 6375,
-   "probed_at": "2026-11-14T12:50:25+00:00",
-   "estimate_nightly": 6375,
-   "estimate_source": "probe",
-   "band": "in_budget"
-  },
-  {
    "key": "g297604-d15557954",
    "name": "Hotel Citrus Prime",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 387,
+   "reviews": 388,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d15557954-Reviews-Hotel_Citrus_Prime-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2d/a5/4f/c0/caption.jpg",
    "lat": 15.529541,
@@ -2397,7 +2360,7 @@
    "name": "Mayfair On Sea",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 381,
+   "reviews": 386,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1936425-d24905787-Reviews-Mayfair_On_Sea-Morjim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/26/c0/e5/23/caption.jpg",
    "lat": 15.637459,
@@ -2416,7 +2379,7 @@
    "name": "BloomSuites | Calangute",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 1363,
+   "reviews": 1369,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306995-d12857910-Reviews-BloomSuites_Calangute-Calangute_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/28/e0/86/21/bloomsuites-calangute.jpg",
    "lat": 15.539917,
@@ -2450,28 +2413,11 @@
    "band": "in_budget"
   },
   {
-   "key": "g297604-d1992328",
-   "name": "Agonda Villas",
-   "type": "Villa",
-   "rating": 4.8,
-   "reviews": 362,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g816969-d1992328-Reviews-Agonda_Villas-Agonda_South_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0f/e8/38/33/agonda-villas.jpg",
-   "lat": 15.046938,
-   "lng": 73.98529,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": null,
-   "probed_at": "2026-11-29T13:16:44+00:00",
-   "band": null
-  },
-  {
    "key": "g297604-d17479327",
    "name": "Acacia Resort & Spa Morjim Goa",
    "type": "Hotel",
    "rating": 4.7,
-   "reviews": 557,
+   "reviews": 558,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1936425-d17479327-Reviews-Acacia_Resort_Spa_Morjim_Goa-Morjim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1a/0b/76/a5/remove-the-old-photo.jpg",
    "lat": 15.638648,
@@ -2484,6 +2430,63 @@
    "estimate_nightly": 5139,
    "estimate_source": "probe",
    "band": "in_budget"
+  },
+  {
+   "key": "g297604-d1992328",
+   "name": "Agonda Villas",
+   "type": "Villa",
+   "rating": 4.8,
+   "reviews": 362,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g816969-d1992328-Reviews-Agonda_Villas-Agonda_South_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0f/e8/38/33/agonda-villas.jpg",
+   "lat": 15.046938,
+   "lng": 73.98529,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": 11000,
+   "probed_at": "2026-12-06T13:20:10+00:00",
+   "estimate_nightly": 11000,
+   "estimate_source": "probe",
+   "band": "in_budget"
+  },
+  {
+   "key": "g297604-d32768279",
+   "name": "Ginger Goa Candolim",
+   "type": "Hotel",
+   "rating": 4.7,
+   "reviews": 557,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d32768279-Reviews-Ginger_Goa_Candolim-Candolim_Bardez_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2e/68/b3/80/caption.jpg",
+   "lat": 15.524407,
+   "lng": 73.76693,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": 5090,
+   "probed_at": "2026-11-14T12:50:37+00:00",
+   "estimate_nightly": 5090,
+   "estimate_source": "probe",
+   "band": "in_budget"
+  },
+  {
+   "key": "g297604-d26799652",
+   "name": "Grand Mercure Goa Candolim",
+   "type": "Hotel",
+   "rating": 4.7,
+   "reviews": 553,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d26799652-Reviews-Grand_Mercure_Goa_Candolim-Candolim_Bardez_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2e/1a/92/cf/caption.jpg",
+   "lat": 15.520886,
+   "lng": 73.7956,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": 16801,
+   "probed_at": "2026-11-14T13:02:56+00:00",
+   "estimate_nightly": 16801,
+   "estimate_source": "probe",
+   "band": "stretch"
   },
   {
    "key": "g297604-d15347138",
@@ -2501,44 +2504,6 @@
    "probe_nightly": 5813,
    "probed_at": "2026-11-22T12:32:06+00:00",
    "estimate_nightly": 5813,
-   "estimate_source": "probe",
-   "band": "in_budget"
-  },
-  {
-   "key": "g297604-d26799652",
-   "name": "Grand Mercure Goa Candolim",
-   "type": "Hotel",
-   "rating": 4.7,
-   "reviews": 551,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d26799652-Reviews-Grand_Mercure_Goa_Candolim-Candolim_Bardez_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2e/1a/92/cf/caption.jpg",
-   "lat": 15.520886,
-   "lng": 73.7956,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 16801,
-   "probed_at": "2026-11-14T13:02:56+00:00",
-   "estimate_nightly": 16801,
-   "estimate_source": "probe",
-   "band": "stretch"
-  },
-  {
-   "key": "g297604-d32768279",
-   "name": "Ginger Goa Candolim",
-   "type": "Hotel",
-   "rating": 4.7,
-   "reviews": 550,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d32768279-Reviews-Ginger_Goa_Candolim-Candolim_Bardez_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2e/68/b3/80/caption.jpg",
-   "lat": 15.524407,
-   "lng": 73.76693,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 5090,
-   "probed_at": "2026-11-14T12:50:37+00:00",
-   "estimate_nightly": 5090,
    "estimate_source": "probe",
    "band": "in_budget"
   },
@@ -2566,7 +2531,7 @@
    "name": "Jasminn Hotel Goa, a member of Radisson Individuals Boutique",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 1162,
+   "reviews": 1163,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1925961-d1150049-Reviews-Jasminn_Hotel_Goa_a_member_of_Radisson_Individuals_Boutique-Betalbatim_Salcette_South.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1d/01/85/35/our-property-from-high.jpg",
    "lat": 15.295983,
@@ -2583,7 +2548,7 @@
    "name": "Golden Tulip Goa ,Mandrem Beach",
    "type": "Hotel",
    "rating": 4.7,
-   "reviews": 511,
+   "reviews": 514,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1010240-d12130301-Reviews-Golden_Tulip_Goa_Mandrem_Beach-Mandrem_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/21/5c/40/53/amritara-aura-spa-retreat.jpg",
    "lat": 15.662941,
@@ -2617,6 +2582,25 @@
    "band": "in_budget"
   },
   {
+   "key": "g297604-d25446287",
+   "name": "Storii By ITC Hotels Moira Riviera",
+   "type": "Small Hotel",
+   "rating": 4.8,
+   "reviews": 328,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g2204498-d25446287-Reviews-Storii_By_ITC_Hotels_Moira_Riviera-Moira_Bardez_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/29/55/7f/bf/storii-by-itc-hotels.jpg",
+   "lat": 15.599394,
+   "lng": 73.83889,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": 10400,
+   "probed_at": "2026-11-14T13:03:52+00:00",
+   "estimate_nightly": 10400,
+   "estimate_source": "probe",
+   "band": "in_budget"
+  },
+  {
    "key": "g297604-d12824660",
    "name": "Emperor Resort & Spa",
    "type": "Hotel",
@@ -2630,27 +2614,27 @@
     "Breakfast included"
    ],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:16:53+00:00",
+   "probed_at": "2026-12-06T13:20:24+00:00",
    "band": null
   },
   {
-   "key": "g297604-d25446287",
-   "name": "Storii By ITC Hotels Moira Riviera",
-   "type": "Small Hotel",
-   "rating": 4.8,
-   "reviews": 327,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g2204498-d25446287-Reviews-Storii_By_ITC_Hotels_Moira_Riviera-Moira_Bardez_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/29/55/7f/bf/storii-by-itc-hotels.jpg",
-   "lat": 15.599394,
-   "lng": 73.83889,
+   "key": "g297604-d8731676",
+   "name": "Ahilya By The Sea",
+   "type": "Hotel",
+   "rating": 4.9,
+   "reviews": 244,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g7644835-d8731676-Reviews-Ahilya_By_The_Sea-Nerul_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/80/49/06/ahilya-by-the-sea.jpg",
+   "lat": 15.499294,
+   "lng": 73.79381,
    "labels": [
     "Breakfast included"
    ],
-   "probe_nightly": 10400,
-   "probed_at": "2026-11-14T13:03:52+00:00",
-   "estimate_nightly": 10400,
+   "probe_nightly": 38378,
+   "probed_at": "2026-11-22T12:32:18+00:00",
+   "estimate_nightly": 38378,
    "estimate_source": "probe",
-   "band": "in_budget"
+   "band": "too_pricey"
   },
   {
    "key": "g297604-d1585276",
@@ -2672,25 +2656,6 @@
    "band": "in_budget"
   },
   {
-   "key": "g297604-d8731676",
-   "name": "Ahilya By The Sea",
-   "type": "Hotel",
-   "rating": 4.9,
-   "reviews": 243,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g7644835-d8731676-Reviews-Ahilya_By_The_Sea-Nerul_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/80/49/06/ahilya-by-the-sea.jpg",
-   "lat": 15.499294,
-   "lng": 73.79381,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 38378,
-   "probed_at": "2026-11-22T12:32:18+00:00",
-   "estimate_nightly": 38378,
-   "estimate_source": "probe",
-   "band": "too_pricey"
-  },
-  {
    "key": "g297604-d15518194",
    "name": "Amara Grand Baga , Goa",
    "type": "Hotel",
@@ -2704,8 +2669,27 @@
     "Breakfast included"
    ],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:16:59+00:00",
+   "probed_at": "2026-12-06T13:20:26+00:00",
    "band": null
+  },
+  {
+   "key": "g297604-d3177447",
+   "name": "TreeHouse Blue Hotel & Serviced Apartments",
+   "type": "Hotel",
+   "rating": 4.6,
+   "reviews": 873,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g1199433-d3177447-Reviews-TreeHouse_Blue_Hotel_Serviced_Apartments-Majorda_South_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2c/2e/cc/68/facade.jpg",
+   "lat": 15.320135,
+   "lng": 73.91827,
+   "labels": [
+    "All inclusive"
+   ],
+   "probe_nightly": 3651,
+   "probed_at": "2026-11-14T12:51:16+00:00",
+   "estimate_nightly": 3651,
+   "estimate_source": "probe",
+   "band": "in_budget"
   },
   {
    "key": "g297604-d22889424",
@@ -2727,30 +2711,11 @@
    "band": "in_budget"
   },
   {
-   "key": "g297604-d3177447",
-   "name": "TreeHouse Blue Hotel & Serviced Apartments",
-   "type": "Hotel",
-   "rating": 4.6,
-   "reviews": 870,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g1199433-d3177447-Reviews-TreeHouse_Blue_Hotel_Serviced_Apartments-Majorda_South_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2c/2e/cc/68/facade.jpg",
-   "lat": 15.320135,
-   "lng": 73.91827,
-   "labels": [
-    "All inclusive"
-   ],
-   "probe_nightly": 3651,
-   "probed_at": "2026-11-14T12:51:16+00:00",
-   "estimate_nightly": 3651,
-   "estimate_source": "probe",
-   "band": "in_budget"
-  },
-  {
    "key": "g297604-d1154544",
    "name": "Ginger Goa",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 848,
+   "reviews": 851,
    "url": "https://www.tripadvisor.com/Hotel_Review-g303877-d1154544-Reviews-Ginger_Goa-Panjim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/15/c3/fe/64/facade.jpg",
    "lat": 15.494802,
@@ -2767,7 +2732,7 @@
    "name": "The LaLiT Golf & Spa Resort Goa",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 6429,
+   "reviews": 6439,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306996-d299125-Reviews-The_LaLiT_Golf_Spa_Resort_Goa-Canacona_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/06/20/29/1b/the-lalit-golf-spa-resort.jpg",
    "lat": 14.991011,
@@ -2786,7 +2751,7 @@
    "name": "Club Mahindra Varca Beach",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 5556,
+   "reviews": 5562,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1096236-d317829-Reviews-Club_Mahindra_Varca_Beach-Varca_Salcette_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/1d/a0/6a/1st-pool-area-and-lawn.jpg",
    "lat": 15.223693,
@@ -2795,7 +2760,7 @@
     "All inclusive"
    ],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:17:08+00:00",
+   "probed_at": "2026-12-06T13:20:40+00:00",
    "band": null
   },
   {
@@ -2820,7 +2785,7 @@
    "name": "Taj Fort Aguada Resort & Spa, Goa",
    "type": "Resort",
    "rating": 4.5,
-   "reviews": 5092,
+   "reviews": 5093,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1165042-d304837-Reviews-Taj_Fort_Aguada_Resort_Spa_Goa-Sinquerim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/19/de/65/35/taj-fort-aguada-resort.jpg",
    "lat": 15.497556,
@@ -2840,7 +2805,7 @@
    "name": "Taj Holiday Village Resort & Spa, Goa",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 4883,
+   "reviews": 4885,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1165042-d304835-Reviews-Taj_Holiday_Village_Resort_Spa_Goa-Sinquerim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/19/de/5e/f2/taj-holiday-village-resort.jpg",
    "lat": 15.499568,
@@ -2855,11 +2820,65 @@
    "band": "too_pricey"
   },
   {
+   "key": "g297604-d34014484",
+   "name": "Trishvam Palolem Beach Resort",
+   "type": "Resort",
+   "rating": 4.9,
+   "reviews": 228,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g2334950-d34014484-Reviews-Trishvam_Palolem_Beach_Resort-Palolem_Canacona_South_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/32/11/85/d0/caption.jpg",
+   "lat": 15.012105,
+   "lng": 74.02115,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": null,
+   "probed_at": "2026-12-06T13:20:41+00:00",
+   "band": null
+  },
+  {
+   "key": "g297604-d7900055",
+   "name": "Hotel Park Prime Goa",
+   "type": "Hotel",
+   "rating": 4.7,
+   "reviews": 430,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g303877-d7900055-Reviews-Hotel_Park_Prime_Goa-Panjim_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/19/a2/ce/f9/hotel-park-prime.jpg",
+   "lat": 15.498268,
+   "lng": 73.834785,
+   "labels": [],
+   "probe_nightly": 6263,
+   "probed_at": "2026-12-06T13:20:51+00:00",
+   "estimate_nightly": 6263,
+   "estimate_source": "probe",
+   "band": "in_budget"
+  },
+  {
+   "key": "g297604-d315595",
+   "name": "Whispering Palms Beach Resort",
+   "type": "Hotel",
+   "rating": 4.5,
+   "reviews": 4168,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d315595-Reviews-Whispering_Palms_Beach_Resort-Candolim_Bardez_North_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/32/8e/f4/4c/the-best-swimming-pool.jpg",
+   "lat": 15.51026,
+   "lng": 73.76803,
+   "labels": [
+    "All inclusive",
+    "Breakfast included"
+   ],
+   "probe_nightly": 27675,
+   "probed_at": "2026-12-06T13:20:44+00:00",
+   "estimate_nightly": 27675,
+   "estimate_source": "probe",
+   "band": "too_pricey"
+  },
+  {
    "key": "g297604-d622715",
    "name": "Lemon Tree Amarante Beach Resort, Goa",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 4156,
+   "reviews": 4160,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d622715-Reviews-Lemon_Tree_Amarante_Beach_Resort_Goa-Candolim_Bardez_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0b/3f/a4/99/adult-pool--v12341534.jpg",
    "lat": 15.514512,
@@ -2878,7 +2897,7 @@
    "name": "Alila Diwa Goa",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 4151,
+   "reviews": 4154,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1199433-d1553491-Reviews-Alila_Diwa_Goa-Majorda_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/c6/b6/b0/exterior.jpg",
    "lat": 15.306422,
@@ -2932,21 +2951,23 @@
    "band": "too_pricey"
   },
   {
-   "key": "g297604-d34014484",
-   "name": "Trishvam Palolem Beach Resort",
-   "type": "Resort",
-   "rating": 4.9,
-   "reviews": 223,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g2334950-d34014484-Reviews-Trishvam_Palolem_Beach_Resort-Palolem_Canacona_South_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/32/11/85/d0/caption.jpg",
-   "lat": 15.012105,
-   "lng": 74.02115,
+   "key": "g297604-d19077434",
+   "name": "Ginger Goa, Madgaon",
+   "type": "Hotel",
+   "rating": 4.8,
+   "reviews": 289,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g1152662-d19077434-Reviews-Ginger_Goa_Madgaon-Margao_South_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/19/8a/86/f8/ginger-hotel-madgaon.jpg",
+   "lat": 15.268699,
+   "lng": 73.968666,
    "labels": [
     "Breakfast included"
    ],
-   "probe_nightly": null,
-   "probed_at": "2026-11-29T13:17:14+00:00",
-   "band": null
+   "probe_nightly": 4063,
+   "probed_at": "2026-11-14T12:51:50+00:00",
+   "estimate_nightly": 4063,
+   "estimate_source": "probe",
+   "band": "in_budget"
   },
   {
    "key": "g297604-d306825",
@@ -2960,27 +2981,8 @@
    "lng": 73.927345,
    "labels": [],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:17:23+00:00",
+   "probed_at": "2026-12-06T13:21:00+00:00",
    "band": null
-  },
-  {
-   "key": "g297604-d19077434",
-   "name": "Ginger Goa, Madgaon",
-   "type": "Hotel",
-   "rating": 4.8,
-   "reviews": 287,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g1152662-d19077434-Reviews-Ginger_Goa_Madgaon-Margao_South_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/19/8a/86/f8/ginger-hotel-madgaon.jpg",
-   "lat": 15.268699,
-   "lng": 73.968666,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": 4063,
-   "probed_at": "2026-11-14T12:51:50+00:00",
-   "estimate_nightly": 4063,
-   "estimate_source": "probe",
-   "band": "in_budget"
   },
   {
    "key": "g297604-d8846598",
@@ -3006,7 +3008,7 @@
    "name": "Radisson Goa Candolim",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 3257,
+   "reviews": 3259,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297604-d34755224-Reviews-Radisson_Goa_Candolim-Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/07/6e/e6/75/radisson-goa-candolim.jpg",
    "lat": 15.509481,
@@ -3025,7 +3027,7 @@
    "name": "Kenilworth Resort & Spa",
    "type": "Resort",
    "rating": 4.5,
-   "reviews": 3122,
+   "reviews": 3124,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1204863-d424404-Reviews-Kenilworth_Resort_Spa-Utorda_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/ed/5c/57/kenilworth-resort-spa.jpg",
    "lat": 15.318946,
@@ -3044,7 +3046,7 @@
    "name": "Beleza by the Beach",
    "type": "Resort",
    "rating": 4.5,
-   "reviews": 2377,
+   "reviews": 2378,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1925961-d1380347-Reviews-Beleza_by_the_Beach-Betalbatim_Salcette_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/13/17/90/18/swimming-pool.jpg",
    "lat": 15.29089,
@@ -3120,7 +3122,7 @@
    "name": "Mandrem Beach Resort, a member of Radisson Individuals Retreats",
    "type": "Hotel",
    "rating": 4.7,
-   "reviews": 372,
+   "reviews": 373,
    "url": "https://www.tripadvisor.com/Hotel_Review-g1010240-d667316-Reviews-Mandrem_Beach_Resort_a_member_of_Radisson_Individuals_Retreats-Mandrem_North_Goa_Distr.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2d/73/78/20/caption.jpg",
    "lat": 15.662085,
@@ -3139,7 +3141,7 @@
    "name": "Fortune Resort Benaulim",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 1817,
+   "reviews": 1821,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306994-d1601250-Reviews-Fortune_Resort_Benaulim-Benaulim_Salcette_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/8e/7b/7b/fortune-resort-benaulim.jpg",
    "lat": 15.246021,
@@ -3159,9 +3161,9 @@
    "name": "Golden Tulip Goa Candolim",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 1629,
+   "reviews": 1638,
    "url": "https://www.tripadvisor.com/Hotel_Review-g297605-d3915602-Reviews-Golden_Tulip_Goa_Candolim-Candolim_Bardez_North_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/03/bf/b7/e4/golden-tulip-goa-candolim.jpg",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2b/91/76/3c/caption.jpg",
    "lat": 15.511432,
    "lng": 73.77376,
    "labels": [
@@ -3198,7 +3200,7 @@
    "name": "Treehouse Mars Beach Cottages & Villas",
    "type": "Resort",
    "rating": 4.8,
-   "reviews": 243,
+   "reviews": 246,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306995-d23831561-Reviews-Treehouse_Mars_Beach_Cottages_Villas-Calangute_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2c/2e/d4/35/facade.jpg",
    "lat": 15.536786,
@@ -3232,28 +3234,11 @@
    "band": "in_budget"
   },
   {
-   "key": "g297604-d8693257",
-   "name": "Majestic Beach Comforts - Beachfront",
-   "type": "Small Hotel",
-   "rating": 4.6,
-   "reviews": 492,
-   "url": "https://www.tripadvisor.com/Hotel_Review-g1096236-d8693257-Reviews-Majestic_Beach_Comforts_Beachfront-Varca_Salcette_South_Goa_District_Goa.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/16/73/9f/f3/majestic-beach-comforts.jpg",
-   "lat": 15.236154,
-   "lng": 73.9277,
-   "labels": [
-    "Breakfast included"
-   ],
-   "probe_nightly": null,
-   "probed_at": "2026-11-29T13:17:29+00:00",
-   "band": null
-  },
-  {
    "key": "g297604-d33235056",
    "name": "Effotel By Sayaji Calangute Goa",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 228,
+   "reviews": 231,
    "url": "https://www.tripadvisor.com/Hotel_Review-g306995-d33235056-Reviews-Effotel_By_Sayaji_Calangute_Goa-Calangute_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/32/2c/b8/e8/caption.jpg",
    "lat": 15.550803,
@@ -3272,7 +3257,7 @@
    "name": "Kesarval The Fern Goa, Verna, Series by Marriott",
    "type": "Specialty Hotel",
    "rating": 4.6,
-   "reviews": 489,
+   "reviews": 493,
    "url": "https://www.tripadvisor.com/Hotel_Review-g18927821-d1195346-Reviews-Kesarval_The_Fern_Goa_Verna_Series_by_Marriott-Quelossim_South_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/16/9c/62/16/getlstd-property-photo.jpg",
    "lat": 15.381273,
@@ -3287,11 +3272,30 @@
    "band": "in_budget"
   },
   {
+   "key": "g297604-d8693257",
+   "name": "Majestic Beach Comforts - Beachfront",
+   "type": "Small Hotel",
+   "rating": 4.6,
+   "reviews": 492,
+   "url": "https://www.tripadvisor.com/Hotel_Review-g1096236-d8693257-Reviews-Majestic_Beach_Comforts_Beachfront-Varca_Salcette_South_Goa_District_Goa.html",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/16/73/9f/f3/majestic-beach-comforts.jpg",
+   "lat": 15.236154,
+   "lng": 73.9277,
+   "labels": [
+    "Breakfast included"
+   ],
+   "probe_nightly": 5904,
+   "probed_at": "2026-12-06T13:21:01+00:00",
+   "estimate_nightly": 5904,
+   "estimate_source": "probe",
+   "band": "in_budget"
+  },
+  {
    "key": "g297604-d1797775",
    "name": "The Crown Goa",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 1107,
+   "reviews": 1115,
    "url": "https://www.tripadvisor.com/Hotel_Review-g303877-d1797775-Reviews-The_Crown_Goa-Panjim_North_Goa_District_Goa.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0b/a0/a3/70/front-view.jpg",
    "lat": 15.499456,

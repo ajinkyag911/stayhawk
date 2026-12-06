@@ -1,12 +1,12 @@
 {
  "location": "langkawi",
- "fetched_at": "2026-11-29T13:15:48+00:00",
+ "fetched_at": "2026-12-06T13:19:21+00:00",
  "stats": {
-  "listed": 972,
+  "listed": 973,
   "candidates": 22,
   "probed": 3,
-  "in_budget": 8,
-  "stretch": 3,
+  "in_budget": 9,
+  "stretch": 2,
   "too_cheap": 0,
   "too_pricey": 8,
   "never_priced": 3
@@ -25,7 +25,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 9152,
+   "estimate_nightly": 9484,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -34,15 +34,15 @@
    "name": "Aloft by Marriott Langkawi Pantai Tengah",
    "type": "Hotel",
    "rating": 4.7,
-   "reviews": 1341,
+   "reviews": 1343,
    "url": "https://www.tripadvisor.com/Hotel_Review-g298283-d15213191-Reviews-Aloft_by_Marriott_Langkawi_Pantai_Tengah-Langkawi_Langkawi_District_Kedah.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/fe/2a/70/porte-cochere.jpg",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/35/5c/77/12/porte-cochere.jpg",
    "lat": 6.272734,
    "lng": 99.73409,
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 15428,
+   "estimate_nightly": 15448,
    "estimate_source": "observed",
    "band": "stretch"
   },
@@ -51,7 +51,7 @@
    "name": "Tanjung Rhu Resort Langkawi",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 2301,
+   "reviews": 2306,
    "url": "https://www.tripadvisor.com/Hotel_Review-g3239580-d315644-Reviews-Tanjung_Rhu_Resort_Langkawi-Ayer_Hangat_Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/7d/60/6c/tanjung-rhu-resort.jpg",
    "lat": 6.454509,
@@ -60,7 +60,7 @@
     "All inclusive",
     "Breakfast included"
    ],
-   "estimate_nightly": 17539,
+   "estimate_nightly": 18614,
    "estimate_source": "observed",
    "band": "stretch"
   },
@@ -77,7 +77,7 @@
    "labels": [],
    "probe_nightly": 7290,
    "probed_at": "2026-11-14T13:01:20+00:00",
-   "estimate_nightly": 7427,
+   "estimate_nightly": 7518,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -94,7 +94,7 @@
    "labels": [],
    "probe_nightly": 9080,
    "probed_at": "2026-11-14T13:01:20+00:00",
-   "estimate_nightly": 9318,
+   "estimate_nightly": 9314,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -103,7 +103,7 @@
    "name": "Wings by Croske Resort Langkawi",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 632,
+   "reviews": 636,
    "url": "https://www.tripadvisor.com/Hotel_Review-g298283-d6395353-Reviews-Wings_by_Croske_Resort_Langkawi-Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/29/96/3c/2a/wings-by-croske-resort.jpg",
    "lat": 6.340403,
@@ -111,7 +111,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 6097,
+   "estimate_nightly": 5962,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -120,7 +120,7 @@
    "name": "The Smith House",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 323,
+   "reviews": 324,
    "url": "https://www.tripadvisor.com/Hotel_Review-g2699668-d10788510-Reviews-The_Smith_House-Padang_Mat_Sirat_Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/cd/b6/4a/junior-smith-suite.jpg",
    "lat": 6.350211,
@@ -128,7 +128,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 6946,
+   "estimate_nightly": 6926,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -145,22 +145,22 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 15602,
+   "estimate_nightly": 12320,
    "estimate_source": "observed",
-   "band": "stretch"
+   "band": "in_budget"
   },
   {
    "key": "g298283-d557775",
    "name": "Rebak Island Resort & Marina",
    "type": "Resort",
    "rating": 4.3,
-   "reviews": 2811,
+   "reviews": 2815,
    "url": "https://www.tripadvisor.com/Hotel_Review-g298283-d557775-Reviews-Rebak_Island_Resort_Marina-Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/7d/c1/54/rebak-island-resort-marina.jpg",
    "lat": 6.294135,
    "lng": 99.70044,
    "labels": [],
-   "estimate_nightly": 9345,
+   "estimate_nightly": 9497,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -177,7 +177,7 @@
    "labels": [],
    "probe_nightly": 6704,
    "probed_at": "2026-11-14T13:01:33+00:00",
-   "estimate_nightly": 4983,
+   "estimate_nightly": 5164,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -194,7 +194,7 @@
    "labels": [],
    "probe_nightly": 4239,
    "probed_at": "2026-11-14T13:01:36+00:00",
-   "estimate_nightly": 4555,
+   "estimate_nightly": 4703,
    "estimate_source": "observed",
    "band": "in_budget"
   }
@@ -205,7 +205,7 @@
    "name": "Ambong Pool Villas Langkawi",
    "type": "Hotel",
    "rating": 5.0,
-   "reviews": 827,
+   "reviews": 831,
    "url": "https://www.tripadvisor.com/Hotel_Review-g2053325-d13004862-Reviews-Ambong_Pool_Villas_Langkawi-Pantai_Tengah_Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/33/41/c2/01/caption.jpg",
    "lat": 6.268353,
@@ -224,7 +224,7 @@
    "name": "Ambong-Ambong",
    "type": "Hotel",
    "rating": 4.9,
-   "reviews": 1520,
+   "reviews": 1523,
    "url": "https://www.tripadvisor.com/Hotel_Review-g2053325-d2626211-Reviews-Ambong_Ambong-Pantai_Tengah_Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/7b/1b/4d/caption.jpg",
    "lat": 6.270037,
@@ -233,7 +233,7 @@
     "Breakfast included"
    ],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:15:33+00:00",
+   "probed_at": "2026-12-06T13:19:05+00:00",
    "band": null
   },
   {
@@ -241,7 +241,7 @@
    "name": "The Danna Langkawi Resort & Beach Villas",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 5654,
+   "reviews": 5658,
    "url": "https://www.tripadvisor.com/Hotel_Review-g6384767-d1878415-Reviews-The_Danna_Langkawi_Resort_Beach_Villas-Pantai_Kok_Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/27/67/28/d1/the-danna-langkawi-a.jpg",
    "lat": 6.367748,
@@ -269,7 +269,7 @@
     "Breakfast included"
    ],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:15:33+00:00",
+   "probed_at": "2026-12-06T13:19:06+00:00",
    "band": null
   },
   {
@@ -277,7 +277,7 @@
    "name": "The Datai Langkawi",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 3397,
+   "reviews": 3400,
    "url": "https://www.tripadvisor.com/Hotel_Review-g10838083-d302014-Reviews-The_Datai_Langkawi-Datai_Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/16/35/81/f6/the-datai-langkawi-aerial.jpg",
    "lat": 6.422406,
@@ -294,9 +294,9 @@
    "name": "The Ritz-Carlton, Langkawi",
    "type": "Hotel",
    "rating": 4.8,
-   "reviews": 1676,
+   "reviews": 1678,
    "url": "https://www.tripadvisor.com/Hotel_Review-g298283-d12445137-Reviews-The_Ritz_Carlton_Langkawi-Langkawi_Langkawi_District_Kedah.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/5a/83/3f/cocoon-shaped-pods.jpg",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/35/64/37/b8/cocoon-shaped-pods.jpg",
    "lat": 6.358956,
    "lng": 99.69528,
    "labels": [
@@ -338,7 +338,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 9152,
+   "estimate_nightly": 9484,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -347,15 +347,15 @@
    "name": "Aloft by Marriott Langkawi Pantai Tengah",
    "type": "Hotel",
    "rating": 4.7,
-   "reviews": 1341,
+   "reviews": 1343,
    "url": "https://www.tripadvisor.com/Hotel_Review-g298283-d15213191-Reviews-Aloft_by_Marriott_Langkawi_Pantai_Tengah-Langkawi_Langkawi_District_Kedah.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/fe/2a/70/porte-cochere.jpg",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/35/5c/77/12/porte-cochere.jpg",
    "lat": 6.272734,
    "lng": 99.73409,
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 15428,
+   "estimate_nightly": 15448,
    "estimate_source": "observed",
    "band": "stretch"
   },
@@ -366,7 +366,7 @@
    "rating": 4.6,
    "reviews": 1259,
    "url": "https://www.tripadvisor.com/Hotel_Review-g298283-d8523437-Reviews-The_St_Regis_Langkawi-Langkawi_Langkawi_District_Kedah.html",
-   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/34/fd/67/6c/exterior-day-time.jpg",
+   "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/35/64/6e/10/exterior-day-time.jpg",
    "lat": 6.296172,
    "lng": 99.86257,
    "labels": [
@@ -383,7 +383,7 @@
    "name": "Tanjung Rhu Resort Langkawi",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 2301,
+   "reviews": 2306,
    "url": "https://www.tripadvisor.com/Hotel_Review-g3239580-d315644-Reviews-Tanjung_Rhu_Resort_Langkawi-Ayer_Hangat_Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/7d/60/6c/tanjung-rhu-resort.jpg",
    "lat": 6.454509,
@@ -392,7 +392,7 @@
     "All inclusive",
     "Breakfast included"
    ],
-   "estimate_nightly": 17539,
+   "estimate_nightly": 18614,
    "estimate_source": "observed",
    "band": "stretch"
   },
@@ -409,7 +409,7 @@
    "labels": [],
    "probe_nightly": 7290,
    "probed_at": "2026-11-14T13:01:20+00:00",
-   "estimate_nightly": 7427,
+   "estimate_nightly": 7518,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -426,7 +426,7 @@
    "labels": [],
    "probe_nightly": 9080,
    "probed_at": "2026-11-14T13:01:20+00:00",
-   "estimate_nightly": 9318,
+   "estimate_nightly": 9314,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -435,7 +435,7 @@
    "name": "The Westin Langkawi Resort & Spa",
    "type": "Resort",
    "rating": 4.4,
-   "reviews": 4490,
+   "reviews": 4492,
    "url": "https://www.tripadvisor.com/Hotel_Review-g298283-d301798-Reviews-The_Westin_Langkawi_Resort_Spa-Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/19/86/a6/9a/the-westin-langkawi-resort.jpg",
    "lat": 6.300108,
@@ -452,7 +452,7 @@
    "name": "Wings by Croske Resort Langkawi",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 632,
+   "reviews": 636,
    "url": "https://www.tripadvisor.com/Hotel_Review-g298283-d6395353-Reviews-Wings_by_Croske_Resort_Langkawi-Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/29/96/3c/2a/wings-by-croske-resort.jpg",
    "lat": 6.340403,
@@ -460,7 +460,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 6097,
+   "estimate_nightly": 5962,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -469,7 +469,7 @@
    "name": "The Smith House",
    "type": "Hotel",
    "rating": 4.6,
-   "reviews": 323,
+   "reviews": 324,
    "url": "https://www.tripadvisor.com/Hotel_Review-g2699668-d10788510-Reviews-The_Smith_House-Padang_Mat_Sirat_Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/cd/b6/4a/junior-smith-suite.jpg",
    "lat": 6.350211,
@@ -477,7 +477,7 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 6946,
+   "estimate_nightly": 6926,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -493,7 +493,7 @@
    "lng": 99.73329,
    "labels": [],
    "probe_nightly": null,
-   "probed_at": "2026-11-29T13:15:48+00:00",
+   "probed_at": "2026-12-06T13:19:21+00:00",
    "band": null
   },
   {
@@ -501,7 +501,7 @@
    "name": "PARKROYAL Langkawi Resort",
    "type": "Hotel",
    "rating": 4.5,
-   "reviews": 534,
+   "reviews": 535,
    "url": "https://www.tripadvisor.com/Hotel_Review-g298283-d25110008-Reviews-PARKROYAL_Langkawi_Resort-Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/29/0d/2d/24/parkroyal-langkawi-resort.jpg",
    "lat": 6.282772,
@@ -528,22 +528,22 @@
    "labels": [
     "Breakfast included"
    ],
-   "estimate_nightly": 15602,
+   "estimate_nightly": 12320,
    "estimate_source": "observed",
-   "band": "stretch"
+   "band": "in_budget"
   },
   {
    "key": "g298283-d557775",
    "name": "Rebak Island Resort & Marina",
    "type": "Resort",
    "rating": 4.3,
-   "reviews": 2811,
+   "reviews": 2815,
    "url": "https://www.tripadvisor.com/Hotel_Review-g298283-d557775-Reviews-Rebak_Island_Resort_Marina-Langkawi_Langkawi_District_Kedah.html",
    "image": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/7d/c1/54/rebak-island-resort-marina.jpg",
    "lat": 6.294135,
    "lng": 99.70044,
    "labels": [],
-   "estimate_nightly": 9345,
+   "estimate_nightly": 9497,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -560,7 +560,7 @@
    "labels": [],
    "probe_nightly": 6704,
    "probed_at": "2026-11-14T13:01:33+00:00",
-   "estimate_nightly": 4983,
+   "estimate_nightly": 5164,
    "estimate_source": "observed",
    "band": "in_budget"
   },
@@ -577,7 +577,7 @@
    "labels": [],
    "probe_nightly": 4239,
    "probed_at": "2026-11-14T13:01:36+00:00",
-   "estimate_nightly": 4555,
+   "estimate_nightly": 4703,
    "estimate_source": "observed",
    "band": "in_budget"
   }
