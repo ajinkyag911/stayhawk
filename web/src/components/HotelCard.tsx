@@ -14,7 +14,7 @@ export function HotelRow({ row, place, nights }: { row: StayRow; place?: Place; 
   const href = stayHref(h, row.date ?? row.month);
   const age = row.isBest && h.best ? ageNote(h.best) : null;
   return (
-    <li className="hotel-row">
+    <li className="hotel-row" data-move={h.key}>
       <a className="hotel-photo" href={href} tabIndex={-1} aria-hidden="true">
         <Photo src={h.image} width={500} />
       </a>

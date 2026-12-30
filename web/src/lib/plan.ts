@@ -61,8 +61,15 @@ const MIN_HOTELS = 5;
  *  them, where we follow fewer). */
 const enough = (priced: number, followed: number) => priced > 0 && priced >= Math.min(MIN_HOTELS, followed);
 
+const coveredBy = new WeakMap<FinderData, string[]>(); // asked for on every change, and the same each time
+
 /** Months in which at least one place has enough hotels priced, soonest first. */
 export function monthsCovered(data: FinderData): string[] {
+  if (!coveredBy.has(data)) coveredBy.set(data, findCovered(data));
+  return coveredBy.get(data)!;
+}
+
+function findCovered(data: FinderData): string[] {
   const followed = new Map<string, number>();
   const priced = new Map<string, number>();
   for (const h of data.hotels) {
@@ -365,6 +372,20 @@ export function rankPlaces(data: FinderData, trip: Trip, over: Overrides, today:
   out.close.sort((a, b) => a.option.total - b.option.total);
   out.over.sort((a, b) => a.option.total - b.option.total);
   return out;
+}
+
+/** The least each place could cost: it fits any budget from there up. Holds to the hotel or month
+ *  someone settled on, as the ranking does. */
+export function cheapestTotals(data: FinderData, trip: Trip, over: Overrides, today: string, picks: Record<string, Choice> = {}): number[] {
+  const covered = monthsCovered(data);
+  const poor = { ...trip, budget: 1 }; // nothing fits, so the cheapest hotels are the ones suggested
+  return data.places.flatMap((place) => {
+    const pick = picks[place.id] ?? {};
+    const all = (trip.month === "any" ? covered : [trip.month]).map((m) => planMonth(data, place, poor, m, over, today, pick.hotel)).filter((p) => p != null);
+    const held = trip.month === "any" ? all.filter((p) => p.month === pick.month) : [];
+    const totals = (held.length ? held : all).flatMap((p) => (p.option.hotel.key === pick.hotel ? p.option : p.options)).map((o) => o.total);
+    return totals.length ? [Math.min(...totals)] : [];
+  });
 }
 
 /** The same places in the order they were in before, for while someone is typing in one of them. */

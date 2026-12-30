@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { FinderData, FinderHotel, Stay } from "../lib/types";
 import { addDays, ago, fmtDate, fmtShortDay, inr, isoDay, localDate, monthName, plural, stayRange } from "../lib/format";
 import { replaceHash } from "../lib/history";
+import { useRefresh } from "../lib/motion";
 import { HAS_WATCHLIST, trackUrl } from "../lib/data";
 import { priceOption, priceTrip, usualRange } from "../lib/plan";
 import { isDeal, isLow, isNew, moveText, noReliablePrice, perNight, siteNotes, trustText, verdict, where } from "../lib/stays";
@@ -26,7 +27,7 @@ function DayPrices({ stay, day, nights, usual, thin }: { stay: Stay | undefined;
     </>
   );
   return (
-    <aside className="day" aria-live="polite">
+    <aside className="day" aria-live="polite" ref={useRefresh<HTMLElement>(day)}>
       <h3>
         {fmtShortDay.format(localDate(day))} to {fmtShortDay.format(localDate(addDays(day, nights)))}
       </h3>
@@ -201,7 +202,7 @@ function HotelView({ data, hotel, when }: { data: FinderData; hotel: FinderHotel
         {failed ? (
           <Empty title="Couldn't load the dates">Check your connection and open the page again.</Empty>
         ) : !detail ? (
-          <div className="skeleton" style={{ height: 420 }} />
+          <div className="skeleton dates-wait" />
         ) : days.size === 0 ? (
           <Empty title="No prices yet">This hotel was added recently. Its first prices arrive with the next daily check.</Empty>
         ) : (

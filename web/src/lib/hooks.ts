@@ -110,8 +110,13 @@ export function useTheme(): [Theme, (t: Theme) => void, boolean] {
     return () => mq.removeEventListener("change", on);
   }, []);
   useEffect(() => {
-    if (theme === "system") delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = theme;
+    const root = document.documentElement;
+    root.dataset.switching = ""; // everything changes colour at once, not each at its own pace
+    if (theme === "system") delete root.dataset.theme;
+    else root.dataset.theme = theme;
+    void root.offsetHeight;
+    const frame = requestAnimationFrame(() => delete root.dataset.switching);
+    return () => cancelAnimationFrame(frame);
   }, [theme]);
   const dark = theme === "dark" || (theme === "system" && systemDark);
   return [theme as Theme, setTheme as (t: Theme) => void, dark];

@@ -1,38 +1,40 @@
 import type { MouseEvent } from "react";
 import type { FinderData, Place } from "../lib/types";
-import { inr, plural } from "../lib/format";
-import { fareEstimate, fareKey, visaFor, type Option, type Trip } from "../lib/plan";
+import { inr, inrCompact, plural } from "../lib/format";
+import { COST_STEPS } from "../lib/money";
+import { fareEstimate, fareKey, visaFor, type CostLine, type Option, type Trip } from "../lib/plan";
 import { useTrip } from "../lib/trip";
-import { MoneyInput } from "./ui";
+import { MoneyInput } from "./Money";
+import { Amount } from "./Motion";
 import { Out } from "./MapLinks";
 
-/** The four parts of a trip as one bar, in the same order everywhere. Shades of ink, not colours:
- *  green is kept for savings. */
+const SHORT: Record<CostLine["id"], string> = { flights: "Flights", stay: "Hotel", spending: "Spending", entry: "Visa" };
+
+/** The parts of a trip as one bar, named and priced underneath, in the same order everywhere. Shades of
+ *  ink, not colours: green is kept for savings. Each part is a full-length strip slid into place, so
+ *  moving to a new total costs the browser nothing but a shift. */
 export function CostBar({ option, budget }: { option: Option; budget: number }) {
   const full = Math.max(option.total, budget);
+  let end = 0;
+  const parts = option.lines.map((l) => ({ ...l, end: (end += l.total) / full }));
   return (
-    <div className="cost-bar" role="img" aria-label={option.lines.filter((l) => l.total > 0).map((l) => `${l.label} ${inr(l.total)}`).join(", ")}>
-      {option.lines.map((l) => l.total > 0 && <span key={l.id} className={`c-${l.id}`} style={{ width: `${(l.total / full) * 100}%` }} title={`${l.label}: ${inr(l.total)}`} />)}
+    <div className="cost-split">
+      <div className="cost-bar" aria-hidden="true">
+        {parts.map((l) => (
+          <span key={l.id} className={`c-${l.id}`} style={{ transform: `translateX(${(l.end - 1) * 100}%)` }} title={`${l.label}: ${inr(l.total)}`} />
+        ))}
+      </div>
+      <ul className="cost-parts">
+        {parts.map(
+          (l) =>
+            l.total > 0 && (
+              <li key={l.id}>
+                <i className={`c-${l.id}`} /> {l.id === "entry" ? l.label.replace(" and airport transfer", ", transfer") : SHORT[l.id]} <span>{inrCompact(l.total)}</span>
+              </li>
+            ),
+        )}
+      </ul>
     </div>
-  );
-}
-
-export function CostKey() {
-  return (
-    <p className="cost-key hide-sm">
-      <span>
-        <i className="c-flights" /> Flights
-      </span>
-      <span>
-        <i className="c-stay" /> Hotel
-      </span>
-      <span>
-        <i className="c-spending" /> Food and getting around
-      </span>
-      <span>
-        <i className="c-entry" /> Visa and transfer
-      </span>
-    </p>
   );
 }
 
@@ -65,7 +67,7 @@ export function CostTable({ data, place, option, trip, month }: { data: FinderDa
               </span>
               {l.id === "flights" && (
                 <span className="cost-edit">
-                  <MoneyInput label={`Return fare per person to ${place.name}`} hideLabel value={fare} min={0} max={1000000} onChange={(v) => setOverride("fare", key, v)} />
+                  <MoneyInput label={`Return fare per person to ${place.name}`} hideLabel noun="fare" steps={COST_STEPS} value={fare} min={0} max={1000000} own={fareOwn != null} onChange={(v) => setOverride("fare", key, v)} onClear={() => setOverride("fare", key, null)} />
                   <span>{fareOwn != null ? "each, your figure" : "each, our estimate"}</span>
                   {fareOwn != null && (
                     <button type="button" className="link" onClick={(e) => undo(e, () => setOverride("fare", key, null))}>
@@ -76,7 +78,7 @@ export function CostTable({ data, place, option, trip, month }: { data: FinderDa
               )}
               {l.id === "spending" && (
                 <span className="cost-edit">
-                  <MoneyInput label={`Spending per person per day in ${place.name}`} hideLabel value={daily} min={0} max={100000} onChange={(v) => setOverride("daily", place.id, v)} />
+                  <MoneyInput label={`Spending per person per day in ${place.name}`} hideLabel noun="daily spending" steps={COST_STEPS} value={daily} min={0} max={100000} own={dailyOwn != null} onChange={(v) => setOverride("daily", place.id, v)} onClear={() => setOverride("daily", place.id, null)} />
                   <span>{dailyOwn != null ? "each a day, your figure" : "each a day, our estimate"}</span>
                   {dailyOwn != null && (
                     <button type="button" className="link" onClick={(e) => undo(e, () => setOverride("daily", place.id, null))}>
@@ -98,7 +100,7 @@ export function CostTable({ data, place, option, trip, month }: { data: FinderDa
                 </span>
               )}
             </th>
-            <td>{l.total ? inr(l.total) : "Nothing"}</td>
+            <td>{l.total ? <Amount value={l.total} /> : "Nothing"}</td>
           </tr>
         ))}
       </tbody>
@@ -107,7 +109,9 @@ export function CostTable({ data, place, option, trip, month }: { data: FinderDa
           <th scope="row">
             Total for {plural(trip.people, "person", "people")}, {plural(trip.nights, "night")}
           </th>
-          <td>{inr(option.total)}</td>
+          <td>
+            <Amount value={option.total} />
+          </td>
         </tr>
       </tfoot>
     </table>
