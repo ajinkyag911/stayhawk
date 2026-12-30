@@ -76,7 +76,7 @@ if it gets dearer, so trends always compare the same hotels (`catalog.py`).
 **Which dates.** Requests are the scarce resource, so each has a job (`sampling.py`): a fixed
 schedule of check-ins, one in eight, priced from 364 to 7 days ahead; a daily recheck of the
 hotel's cheapest date; one date a day that looks cheap but hasn't been priced lately; and, weekly,
-the same dates for 2 and 7 nights. That is about 1,650 requests a day for some 360 hotels. A run
+the same dates for 2 and 7 nights. That is about 1,950 requests a day for some 430 hotels. A run
 that is slow, or finds the API down, stops early and keeps what it has; missed dates are caught up
 over the following days.
 
@@ -141,9 +141,9 @@ counted at the hotel's usual price on those dates, less any long-stay discount w
 The rest are estimates, and visitors can type in their own fare and daily spending:
 
 * **Flights** are our own estimate from distance, not live fares: ₹5,500 plus ₹8.50 for each
-  kilometre between the two cities, for a return ticket, adjusted for busy months. Bali and
-  Singapore are cheaper to reach than their distance suggests, so they are scaled down. Against about
-  130 typical fares the median error was 9%, and one in ten was more than 22% out; a single month's fare
+  kilometre between the two cities, for a return ticket, adjusted for busy months. Eight
+  places cost more or less to reach than their distance suggests (Bali 13% less, Oslo 10% more), so
+  theirs are scaled. Against about 150 typical fares the median error was 9%, and one in ten was more than 22% out; a single month's fare
   can be further off. The page links to live fares.
 * **Hotel taxes** add 16.5%, because most sites quote before tax.
 * **Visas** are for Indian passports, with a link to the official page for each country.
