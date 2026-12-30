@@ -45,6 +45,12 @@ export const IconCalendar = (p: P) => (
 export const IconFilter = (p: P) => (
   <svg {...base(p)}><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.6" /><circle cx="8" cy="17" r="2.6" /></svg>
 );
+export const IconSearch = (p: P) => (
+  <svg {...base(p)}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+);
+export const IconClose = (p: P) => (
+  <svg {...base(p)}><path d="m7 7 10 10M17 7 7 17" /></svg>
+);
 export const IconPlus = (p: P) => (
   <svg {...base(p)}><path d="M12 5v14M5 12h14" /></svg>
 );

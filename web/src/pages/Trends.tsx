@@ -1,11 +1,12 @@
 import { useMemo } from "react";
 import type { FinderData } from "../lib/types";
-import { ago, fmtDateYear, fmtShortDay, inr, localDate, monthShort, plural, todayIso } from "../lib/format";
+import { ago, fmtDateYear, inr, localDate, monthShort, plural, shortDay, stretch, todayIso } from "../lib/format";
+import { monthsAhead } from "../lib/months";
 import { useKept } from "../lib/history";
 import { MapLinks } from "../components/MapLinks";
 import { Reorder } from "../components/Motion";
 import { stayHref } from "../components/HotelCard";
-import { Delta, SectionHead, Select } from "../components/ui";
+import { Delta, Move, SectionHead, Select, isSteady } from "../components/ui";
 
 const DROPS_SHOWN = 10;
 const level = (l: number) => {
@@ -18,13 +19,15 @@ export function TrendsPage({ data }: { data: FinderData }) {
   const [where, setWhere] = useKept("where", "all");
   const [all, setAll] = useKept("all", false);
   const places = data.places.filter((p) => Object.keys(p.months).length > 0);
-  const months = useMemo(() => [...new Set(places.flatMap((p) => Object.keys(p.months)))].sort().slice(0, 12), [places]);
+  const months = useMemo(() => monthsAhead(data).filter((m) => data.places.some((p) => p.months[m])), [data]);
   const names = new Map(data.places.map((p) => [p.id, p]));
   const hotels = new Map(data.hotels.map((h) => [h.key, h]));
   const ahead = data.drops.filter((d) => hotels.has(d.key) && d.check_in > todayIso()); // the data can be a day old
   const drops = ahead.filter((d) => where === "all" || hotels.get(d.key)!.loc === where);
   const dropPlaces = data.places.filter((p) => ahead.some((d) => hotels.get(d.key)!.loc === p.id));
-  const moved = places.filter((p) => p.week).sort((a, b) => a.week!.pct - b.week!.pct);
+  // Falls first, rises last. Places that hardly moved stay in their usual order between them.
+  const size = (pct: number) => (isSteady(pct) ? 0 : pct);
+  const moved = places.flatMap((p) => (p.recent ? [{ ...p, recent: p.recent }] : [])).sort((a, b) => size(a.recent.pct) - size(b.recent.pct));
   const w = data.waiting;
 
   return (
@@ -101,7 +104,7 @@ export function TrendsPage({ data }: { data: FinderData }) {
                     <div>
                       <a href={stayHref(h, d.check_in)}>{h.name}</a>
                       <span className="muted small">
-                        {names.get(h.loc)?.name}, {plural(data.nights, "night")} from {fmtShortDay.format(localDate(d.check_in))}
+                        {names.get(h.loc)?.name}, {plural(data.nights, "night")} from {shortDay(d.check_in)}
                       </span>
                     </div>
                     <MapLinks hotel={h} place={names.get(h.loc)} />
@@ -133,8 +136,8 @@ export function TrendsPage({ data }: { data: FinderData }) {
               <thead>
                 <tr>
                   <th scope="col">Place</th>
-                  <th scope="col" className="num">Past 7 days</th>
-                  <th scope="col" className="num">Past 28 days</th>
+                  <th scope="col" className="num">Past {stretch(moved[0].recent.days)}</th>
+                  <th scope="col" className="num">Past {stretch(moved.find((p) => p.month)?.month?.days ?? 28)}</th>
                   <th scope="col" className="num">Stays compared</th>
                 </tr>
               </thead>
@@ -144,9 +147,9 @@ export function TrendsPage({ data }: { data: FinderData }) {
                     <th scope="row">
                       <a href={`#/place/${p.id}`}>{p.name}</a>
                     </th>
-                    <td className="num">{Math.abs(p.week!.pct) < 0.05 ? "No change" : <Delta pct={p.week!.pct} />}</td>
-                    <td className="num">{p.month ? Math.abs(p.month.pct) < 0.05 ? "No change" : <Delta pct={p.month.pct} /> : <span className="muted">Not yet</span>}</td>
-                    <td className="num">{p.week!.stays.toLocaleString("en-IN")}</td>
+                    <td className="num"><Move pct={p.recent.pct} /></td>
+                    <td className="num">{p.month ? <Move pct={p.month.pct} /> : <span className="muted">Not yet</span>}</td>
+                    <td className="num">{p.recent.stays.toLocaleString("en-IN")}</td>
                   </tr>
                 ))}
               </tbody>
@@ -198,7 +201,7 @@ export function TrendsPage({ data }: { data: FinderData }) {
                   <tr key={r.from}>
                     <th scope="row">
                       {r.from} to {r.to}
-                      <span className="muted">, over {r.days === 7 ? "a week" : `${r.days} days`}</span>
+                      <span className="muted">, over {r.days === 7 ? "a week" : stretch(r.days)}</span>
                     </th>
                     <td className="num">{r.down}%</td>
                     <td className="num">{r.up}%</td>

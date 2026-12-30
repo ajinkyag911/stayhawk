@@ -1,10 +1,11 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal, flushSync } from "react-dom";
 import type { FinderData } from "../lib/types";
-import { monthYear, plural, todayIso } from "../lib/format";
+import { inr, monthYear, plural } from "../lib/format";
 import { BUDGET_STEPS } from "../lib/money";
 import { isStill } from "../lib/motion";
-import { LIMITS, cheapestTotals, monthsAhead, type Choice, type Style } from "../lib/plan";
+import { monthsAhead } from "../lib/months";
+import { LIMITS, cheapestTotals, readTrip, type Choice, type Style } from "../lib/plan";
 import { useTrip } from "../lib/trip";
 import { BudgetSlider, MoneyInput } from "./Money";
 import { Amount } from "./Motion";
@@ -14,11 +15,17 @@ const [MIN, MAX] = LIMITS.budget;
 
 /** The question the page answers, and everything that changes the answer. The amount shown here follows
  *  the hand; the list below follows once it rests. */
+/** The planner's heading before the prices are here, with the budget it will open with. */
+export function PlanTitle({ query }: { query: URLSearchParams }) {
+  const { trip } = useTrip();
+  return <>Where can {inr(readTrip({ ...trip, ...Object.fromEntries(query) }).budget)} take you?</>;
+}
+
 export function PlanHead({ data, picks }: { data: FinderData; picks: Record<string, Choice> }) {
   const { trip, setTrip, overrides } = useTrip();
   // The least each place could cost, for the slider. The list comes first; this may follow a moment later.
   const asked = useDeferredValue(useMemo(() => ({ trip, overrides, picks }), [trip.from, trip.people, trip.nights, trip.month, trip.style, overrides, picks]));
-  const marks = useMemo(() => cheapestTotals(data, asked.trip, asked.overrides, todayIso(), asked.picks), [data, asked]);
+  const marks = useMemo(() => cheapestTotals(data, asked.trip, asked.overrides, asked.picks), [data, asked]);
   const months = useMemo(() => monthsAhead(data), [data]);
   const [open, setOpen] = useState(false); // on phones the rest of the form folds away under one line
   const [live, setLive] = useState<number | null>(null);

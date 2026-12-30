@@ -1,33 +1,9 @@
 // How a stay's price is described in words.
 
-import type { BestStay, FewSites, FinderHotel, Place, Stay } from "./types";
-import { DAY, ago, inr, plural } from "./format";
-
-// TripAdvisor writes a locality with every district and region above it, sometimes cut short.
-const REGIONS = [
-  / North Holland.*$/, / Eastern Norway.*$/, / Cochin.*$/, / (Idukki|Alappuzha) Dis.*$/,
-  / (North|South) Goa Dis.*$/, / \S+ Pref.*$/, / Langkawi Dis.*$/, / (Quang Nam|\S+) Prov.*$/, / Wilayah.*$/, /(^| )(Greater )?London England.*$/,
-  / Ile.de.France.*$/i, / Lazio.*$/, / Bohemia.*$/, / Attica.*$/, /(^| )Penang Island.*$/, /(^| )Phu Quoc Island.*$/, / Krabi Town.*$/,
-  / Nusa Dua Peninsula.*$/, / (Gianyar|Badung|Karangasem|Tabanan|Buleleng|Klungkung|Bangli|Jembrana)( Reg.*| Bali)?$/,
-];
-const DISTRICTS = /\b(Kathu|Bardez|Salcette|Canacona|Mueang|Kien Giang)\b/g;
-
-/** "Calangute, Goa": the locality and the place, without the districts and without repeats. */
-export function where(h: Pick<FinderHotel, "area">, place?: Pick<Place, "name">): string {
-  let area = h.area;
-  for (const r of REGIONS) area = area.replace(r, "");
-  area = area.replace(DISTRICTS, "").replace(/\s+/g, " ").trim();
-  area = area.replace("Fort Kochi", "Fort\u00a0Kochi"); // one name, not a fort in Kochi
-  if (!place) return area;
-  const names = place.name.split(" & ");
-  if (names.length > 1 && names.includes(area)) return area; // "Hoi An" says more than the pair
-  let town = place.name;
-  for (const n of names) while (area === n || area.endsWith(` ${n}`)) [area, town] = [area.slice(0, -n.length).trim(), n];
-  const words = area.split(" ");
-  if (words.length > 1 && words.indexOf(words[words.length - 1]) < words.length - 1) area = words.slice(0, -1).join(" ");
-  if (area.length > 26 || place.name.startsWith(area)) area = "";
-  return [area, town].filter(Boolean).join(", ");
-}
+import type { Abouts, BestStay, FewSites, FinderData, FinderHotel, LowRule, Place, Stay } from "./types";
+import { DAY, ago, inr, monthName, plural } from "./format";
+import { hotelsIn, isRough, monthPrice } from "./months";
+import { isSearch, matcher } from "./search";
 
 export const STALE_DAYS = 7;
 export const ageDays = (seen: string) => (Date.now() - Date.parse(seen)) / DAY;
@@ -38,15 +14,43 @@ export function saving(b: BestStay): number {
 }
 
 /** The one test for calling a price low, and for showing it in green: under the range the hotel
- *  normally moves in, by enough to matter. */
-export const isLow = (price: number, usual: { mid: number; lo: number } | null) => usual != null && price < usual.lo && price <= usual.mid * 0.95;
+ *  normally moves in, by enough to matter, with enough dates behind that range. */
+export const isLow = (price: number, usual: { mid: number; lo: number } | null, dates: number | null, rule: LowRule) =>
+  usual != null && price < usual.lo && price <= usual.mid * (1 - rule.pct / 100) && (dates == null || dates >= rule.dates);
 
-export const isDeal = (b: BestStay) => !b.few && !b.thin && b.trust !== "low" && ageDays(b.seen) <= STALE_DAYS && b.usual != null && b.lo != null && isLow(b.p, { mid: b.usual, lo: b.lo });
+export const isDeal = (b: BestStay) => b.deal && ageDays(b.seen) <= STALE_DAYS;
+
+/** With fewer priced dates than this, a usual price is a first estimate and says how many it has. */
+export const FEW_DATES = 8;
+export const isEarly = (dates: number | null): dates is number => dates != null && dates < FEW_DATES;
+
+const near = (v: number) => inr(Math.round(v / 100) * 100);
+export const between = (lo: number, hi: number) => (near(lo) === near(hi) ? `about ${near(lo)}` : `${near(lo)} to ${near(hi)}`);
+const checks = (dates: number | null) => (dates == null ? "" : `, from ${plural(dates, "check")}`);
+
+/** "Usually ₹6,200 to ₹9,800 a night, from 3 checks". `level` is how dear the month is there. */
+export function usualText(h: Pick<FinderHotel, "usual" | "range" | "dates">, level = 1): string | null {
+  if (!h.usual) return null;
+  const mid = h.usual * level;
+  return `Usually ${between(mid * (h.range?.[0] ?? 1), mid * (h.range?.[1] ?? 1))} a night${checks(h.dates)}`;
+}
 
 /** Often a members-only price or another room, so never called a saving. */
-export const fewNote = ([some, all]: FewSites) => `Only ${some} of ${all} sites have this price. Check the room and terms before booking.`;
+export const fewNote = ([some, all]: FewSites) =>
+  `${all === 1 ? "Only one site lists it" : `Only ${some} of ${all} sites ${some === 1 ? "has" : "have"} this price`}. Check the room and terms before booking.`;
 
-export function verdict(b: BestStay): { text: string; save: boolean } {
+/** Said of a price worked out from what the hotel usually charges. There may have been one that no
+ *  second site came near, so it never says that we saw none. A null `level` means we don't know how
+ *  dear the month is, and then the price is only a guess. */
+export function estimateText(h: Pick<FinderHotel, "usual" | "range" | "dates">, month: string | null, level: number | null = 1): string {
+  const usual = usualText(h, level ?? 1);
+  return `No reliable price ${month ? `for ${monthName(month)} yet` : "lately"}.${usual ? ` ${usual}${level == null ? ", but a busy month can cost far more" : ""}.` : ""}`;
+}
+
+/** Percent below usual from which a price would be called low, if enough checks stood behind it. */
+const LOOKS_LOW = 25;
+
+export function verdict(b: BestStay, dates: number | null, nights: number): { text: string; save: boolean } {
   if (b.few) return { text: fewNote(b.few), save: false };
   if (isDeal(b)) {
     const pct = Math.round(saving(b));
@@ -54,10 +58,14 @@ export function verdict(b: BestStay): { text: string; save: boolean } {
       ? { text: `${pct}% below earlier checks of this stay`, save: true }
       : { text: `${pct}% below its usual price for these dates`, save: true };
   }
-  if (ageDays(b.seen) > STALE_DAYS) return { text: `Not checked again since ${ago(b.seen)}`, save: false };
+  if (ageDays(b.seen) > STALE_DAYS) return { text: "Seen over a week ago, so it may have changed", save: false };
   if (b.thin) return { text: "Too few hotels checked around these dates to say what’s usual", save: false };
-  if (b.label === "typical" || b.label === "good" || b.label === "great") return { text: "About its usual price for these dates", save: false };
+  if (isEarly(dates) && !b.label && b.trust !== "low" && (b.under ?? 0) >= LOOKS_LOW) return { text: `Looks low, but ${plural(dates!, "check")} ${dates === 1 ? "is" : "are"} too few to be sure`, save: false };
+  if (isEarly(dates) && b.lo != null && b.hi != null) return { text: `Usually ${between(b.lo / nights, b.hi / nights)} a night${checks(dates)}`, save: false };
   if (b.label === "high") return { text: "Dearer than usual for these dates", save: false };
+  if (b.label && b.lo != null && b.p < b.lo) return { text: "Somewhat below its usual price for these dates", save: false };
+  if (b.label && (b.under ?? 0) >= 10) return { text: "Within its usual range for these dates", save: false };
+  if (b.label) return { text: "About its usual price for these dates", save: false };
   return { text: "Not enough to judge this price yet", save: false };
 }
 
@@ -112,22 +120,26 @@ export const perNight = (total: number, nights: number) => Math.round(total / ni
 export interface StayFilter {
   place: string;
   month: string;
+  /** Part of a hotel's name or area. */
+  search: string;
   max: number | null;
   rating: number;
   belowUsual: boolean;
-  sort: "deal" | "price" | "rating";
+  sort: "deal" | "price" | "rating" | "reviews";
 }
 
-const SORTS = ["deal", "price", "rating"] as const;
+const SORTS = ["deal", "price", "rating", "reviews"] as const;
 
 /** Filters live in the address, so a link to all hotels in a place really shows all of them. */
 export function readFilter(query: URLSearchParams, place: string | null, months: string[]): StayFilter {
   const max = Number(query.get("max"));
   const rating = Number(query.get("rating"));
   const month = query.get("month") ?? "";
+  const search = (query.get("q") ?? "").trim();
   return {
     place: place ?? "all",
     month: months.includes(month) ? month : "any",
+    search: isSearch(search) ? search : "",
     max: max > 0 ? max : null,
     rating: rating > 0 && rating <= 5 ? rating : 0,
     belowUsual: query.get("low") === "1",
@@ -137,6 +149,7 @@ export function readFilter(query: URLSearchParams, place: string | null, months:
 
 export function filterHash(f: StayFilter): string {
   const q = new URLSearchParams();
+  if (isSearch(f.search)) q.set("q", f.search.trim());
   if (f.month !== "any") q.set("month", f.month);
   if (f.max != null) q.set("max", String(f.max));
   if (f.rating > 0) q.set("rating", String(f.rating));
@@ -145,7 +158,7 @@ export function filterHash(f: StayFilter): string {
   return `#/stays${f.place === "all" ? "" : `/${f.place}`}${q.size ? `?${q}` : ""}`;
 }
 
-export const NO_FILTER: StayFilter = { place: "all", month: "any", max: null, rating: 0, belowUsual: false, sort: "deal" };
+export const NO_FILTER: StayFilter = { place: "all", month: "any", search: "", max: null, rating: 0, belowUsual: false, sort: "deal" };
 
 export interface StayRow {
   hotel: FinderHotel;
@@ -154,33 +167,49 @@ export interface StayRow {
   date: string | null;
   /** The month asked for, if one was. */
   month: string | null;
-  /** False when the month's price is worked out from the season, not seen on a site. */
+  /** How dear that month is in this place, 1 being typical; null when we don't know. */
+  level: number | null;
+  /** False when no site was seen with a price, so the total is worked out from what the hotel usually charges. */
   seen: boolean;
   few?: FewSites;
   /** True when this is the hotel's overall best stay, so its verdict applies. */
   isBest: boolean;
 }
 
-export function filterStays(hotels: FinderHotel[], f: StayFilter, nights: number): StayRow[] {
-  const rows: StayRow[] = [];
-  for (const h of hotels) {
-    if (f.place !== "all" && h.loc !== f.place) continue;
-    if (h.rating < f.rating) continue;
-    let row: StayRow | null = null;
-    if (f.month === "any") {
-      if (h.best) row = { hotel: h, total: h.best.p, date: h.best.d, month: null, seen: true, few: h.best.few, isBest: true };
-    } else {
-      const m = h.months[f.month];
-      if (m) row = { hotel: h, total: m[0], date: m[1], month: f.month, seen: m[2] === 1, few: m[3], isBest: m[1] != null && m[1] === h.best?.d };
-    }
-    if (!row || (f.max != null && row.total / nights > f.max)) continue;
-    if (f.belowUsual && !(row.isBest && h.best && isDeal(h.best))) continue;
-    rows.push(row);
+/** One hotel as the list shows it: its best stay, or its cheapest in the month asked for. The month's
+ *  price is the one the planner goes by. */
+function stayRow(data: FinderData, h: FinderHotel, place: Place, month: string, rough: boolean): StayRow | null {
+  if (month === "any") {
+    const at = { hotel: h, month: null, level: 1 };
+    if (h.best) return { ...at, total: h.best.p, date: h.best.d, seen: true, few: h.best.few, isBest: true };
+    return h.usual ? { ...at, total: Math.round(h.usual * data.nights), date: null, seen: false, isBest: false } : null;
   }
-  const by = {
-    deal: (a: StayRow, b: StayRow) => Number(b.isBest) - Number(a.isBest) || b.hotel.score - a.hotel.score || a.total - b.total,
-    price: (a: StayRow, b: StayRow) => a.total - b.total,
-    rating: (a: StayRow, b: StayRow) => b.hotel.rating - a.hotel.rating || b.hotel.reviews - a.hotel.reviews,
-  }[f.sort];
-  return rows.sort(by);
+  const price = monthPrice(data, place, h, month, rough);
+  if (!price) return null;
+  const { standard, date, seen, few } = price;
+  return { hotel: h, month, level: place.months[month] ?? null, total: Math.round(standard), date, seen, few, isBest: seen && date === h.best?.d };
+}
+
+const ORDER: Record<StayFilter["sort"], (a: StayRow, b: StayRow) => number> = {
+  deal: (a, b) => Number(b.isBest) - Number(a.isBest) || Number(b.seen) - Number(a.seen) || b.hotel.score - a.hotel.score || b.hotel.reviews - a.hotel.reviews,
+  price: (a, b) => a.total - b.total,
+  rating: (a, b) => b.hotel.rating - a.hotel.rating || b.hotel.reviews - a.hotel.reviews,
+  reviews: (a, b) => b.hotel.reviews - a.hotel.reviews,
+};
+
+export function filterStays(data: FinderData, about: Abouts | null | undefined, f: StayFilter): StayRow[] {
+  const found = matcher(data, about, f.search);
+  const rows: StayRow[] = [];
+  for (const place of data.places) {
+    if (f.place !== "all" && place.id !== f.place) continue;
+    const rough = f.month !== "any" && isRough(data, place, f.month);
+    for (const h of hotelsIn(data, place.id)) {
+      if (h.rating < f.rating || (found && !found(h.key))) continue;
+      const row = stayRow(data, h, place, f.month, rough);
+      if (!row || (f.max != null && row.total / data.nights > f.max)) continue;
+      if (f.belowUsual && !(row.isBest && isDeal(h.best!))) continue;
+      rows.push(row);
+    }
+  }
+  return rows.sort(ORDER[f.sort]);
 }

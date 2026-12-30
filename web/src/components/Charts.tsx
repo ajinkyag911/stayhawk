@@ -432,7 +432,17 @@ export function cheapTiers(prices: number[]): (price: number) => number {
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-export function PriceCalendar({ from, to, days, selected, onPick }: { from: string; to: string; days: Map<string, CalendarDay>; selected: string | null; onPick: (d: string) => void }) {
+interface CalendarProps {
+  from: string;
+  to: string;
+  days: Map<string, CalendarDay>;
+  selected: string | null;
+  /** The month to open on while no day is selected. */
+  openAt?: string | null;
+  onPick: (d: string) => void;
+}
+
+export function PriceCalendar({ from, to, days, selected, openAt, onPick }: CalendarProps) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const months = useMemo(() => {
     const out: string[] = [];
@@ -451,7 +461,7 @@ export function PriceCalendar({ from, to, days, selected, onPick }: { from: stri
     const i = selected ? months.indexOf(selected.slice(0, 7)) : -1;
     if (i >= 0) setPage((p) => (p == null ? p : i < p ? i : i >= p + show ? i - show + 1 : p));
   }, [selected, months, show]);
-  const start = Math.min(last, page ?? Math.max(0, months.indexOf((selected ?? opening).slice(0, 7))));
+  const start = Math.min(last, page ?? Math.max(0, months.indexOf((selected ?? openAt ?? opening).slice(0, 7))));
   const lows = useMemo(() => [...days.values()].some((d) => d.low), [days]);
   const unreliable = useMemo(() => [...days.values()].some((d) => d.unreliable), [days]);
   const estimates = useMemo(() => [...days.values()].some((d) => d.price === undefined && d.usual), [days]);

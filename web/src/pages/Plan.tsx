@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import { replaceHash, useKept } from "../lib/history";
 import type { FinderData } from "../lib/types";
 import { addDays, inr, monthName, monthYear, plural, stayRange, todayIso } from "../lib/format";
+import { useAbout } from "../lib/about";
 import { flightsUrl, mapUrl, photosUrl } from "../lib/maps";
-import { CLOSE, fareKey, holdOrder, rankPlaces, readTrip, type Choice, type Option, type PlacePlan, type Ranking, type SortBy, type Trip } from "../lib/plan";
-import { ageDays, fewNote, isDeal, saving } from "../lib/stays";
+import { hotelsIn } from "../lib/months";
+import { CLOSE, fareKey, holdOrder, listHotels, rankPlaces, readPicks, readTrip, writePicks, type Choice, type Option, type PlacePlan, type Ranking, type SortBy, type Trip } from "../lib/plan";
+import { ageDays, fewNote, isDeal, saving, usualText } from "../lib/stays";
 import { useTrip } from "../lib/trip";
 import { CostBar, CostSources, CostTable } from "../components/Costs";
 import { HotelTile, stayHref } from "../components/HotelCard";
@@ -12,7 +15,7 @@ import { MapLinks, Out } from "../components/MapLinks";
 import { IconAlert, IconChevronDown, IconExternal, IconMap, IconPhoto, IconPlane } from "../components/Icons";
 import { Amount, Reorder, Reveal } from "../components/Motion";
 import { PlanHead } from "../components/TripForm";
-import { Photo, Rating, SectionHead, Segmented } from "../components/ui";
+import { Photo, Rating, SectionHead, Segmented, ShowMore } from "../components/ui";
 
 /** What each order means. One line each, so choosing another doesn't shift the list. */
 const ORDERED: Record<SortBy, string> = {
@@ -24,22 +27,34 @@ const DEFAULT_SHOWN = 6;
 
 const dates = (o: Option, month: string, nights: number) => (o.date ? stayRange(o.date, addDays(o.date, nights)) : `Any time in ${monthName(month)}`);
 
-function HotelChoice({ o, plan, nights, chosen, onChoose }: { o: Option; plan: PlacePlan; nights: number; chosen: boolean; onChoose: () => void }) {
+function HotelChoice({ o, plan, trip, chosen, onChoose }: { o: Option; plan: PlacePlan; trip: Trip; chosen: boolean; onChoose: () => void }) {
+  const { place, month } = plan;
+  const { image } = useAbout(o.hotel.key);
+  const nightly = o.room / trip.nights;
+  const over = o.total - trip.budget;
   return (
     <li className={chosen ? "choice on" : "choice"}>
-      <a href={stayHref(o.hotel, o.date ?? plan.month)} tabIndex={-1} aria-hidden="true">
-        <Photo src={o.hotel.image} width={300} />
+      <a href={stayHref(o.hotel, o.date ?? month)} tabIndex={-1} aria-hidden="true">
+        <Photo src={image} width={300} />
       </a>
       <div>
-        <a className="choice-name" href={stayHref(o.hotel, o.date ?? plan.month)}>
+        <a className="choice-name" href={stayHref(o.hotel, o.date ?? month)}>
           {o.hotel.name}
         </a>
         <p className="small muted">
-          <Rating value={o.hotel.rating} /> <span className="sep" /> {inr(Math.round(o.room / nights))} a night <span className="sep" /> {dates(o, plan.month, nights)}
+          <Rating value={o.hotel.rating} /> <span className="sep" /> {o.seen ? inr(Math.round(nightly)) : `about ${inr(Math.round(nightly / 50) * 50)}`} a night <span className="sep" /> {dates(o, month, trip.nights)}
         </p>
+        {!o.seen && (
+          <p className="small muted">
+            {plan.rough ? "Our guess" : "Our estimate"}. {usualText(o.hotel, place.months[month])}.
+          </p>
+        )}
         {o.few && !chosen && <p className="small muted">{fewNote(o.few)}</p>}
+        <p className="small">
+          {inr(o.total)} for the whole trip{over > 0 && <span className="muted">, {inr(over)} over your budget</span>}
+        </p>
         <p className="choice-links">
-          <MapLinks hotel={o.hotel} place={plan.place} />
+          <MapLinks hotel={o.hotel} place={place} />
           {chosen ? (
             <span className="small muted appear">In the total</span>
           ) : (
@@ -53,20 +68,86 @@ function HotelChoice({ o, plan, nights, chosen, onChoose }: { o: Option; plan: P
   );
 }
 
+/** A place's list of hotels, opened past the first few. */
+interface Opened {
+  shown: number;
+  /** The hotel that stood first when it was opened. It keeps its spot while others are tried. */
+  first?: string;
+}
+
+const STEPS = [10, 25, 50];
+const nextStep = (shown: number) => STEPS.find((n) => n > shown) ?? shown + 50;
+
+/** The hotels to choose from: three that suit the trip, and as many more as someone asks for. */
+function HotelChoices({ data, plan, trip, opened, onOpened, onChoose }: Pick<RowProps, "data" | "plan" | "trip" | "opened" | "onOpened" | "onChoose">) {
+  const { place, month, option } = plan;
+  const { overrides } = useTrip();
+  const head = useRef<HTMLHeadingElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const all = useMemo(() => (opened ? listHotels(data, { place, month }, trip, overrides, opened.first) : null), [data, place, month, trip, overrides, opened]);
+  const some = useMemo(() => all?.first(opened!.shown) ?? plan.options, [all, opened, plan]);
+  const chosen = option.hotel.key;
+  // The hotel in the total is always in sight, even when a new trip has moved it far down the list.
+  const shown = some.some((o) => o.hotel.key === chosen) ? some : [option, ...some];
+  const more = () => onOpened({ first: opened ? opened.first : plan.options[0].hotel.key, shown: nextStep(opened?.shown ?? plan.options.length) });
+  const fewer = () => {
+    flushSync(() => onOpened(null));
+    // The rows under the reader are gone, and so is the button. Go back to the list and its other button.
+    if (head.current!.getBoundingClientRect().top < 80) head.current!.scrollIntoView();
+    list.current!.nextElementSibling?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+  };
+  return (
+    <>
+      <h4 ref={head}>Hotels that suit this trip</h4>
+      <p className="small muted choices-count" role="status">
+        {fitting(plan)}
+        {opened && `, ${!plan.within ? "cheapest first" : `best matches first${plan.within < plan.hotels ? " and the rest from the cheapest up" : ""}`}`}.
+        {plan.rough && ` Few have a price for ${monthName(month)} yet, and a busy month can cost far more than our guesses.`}
+      </p>
+      <ul className="choices" ref={list}>
+        {shown.map((o) => (
+          <HotelChoice key={o.hotel.key} o={o} plan={plan} trip={trip} chosen={o.hotel.key === chosen} onChoose={() => onChoose(o.hotel.key)} />
+        ))}
+      </ul>
+      <div className="choices-more">
+        {plan.hotels > some.length && (
+          <ShowMore list={list} className="btn" onMore={more}>
+            Show more hotels
+          </ShowMore>
+        )}
+        {opened && (
+          <button type="button" className="link" onClick={fewer}>
+            Show fewer
+          </button>
+        )}
+        <a className="more" href={`#/stays/${place.id}`}>
+          All {plural(hotelsIn(data, place.id).length, "hotel")} in {place.name}
+        </a>
+      </div>
+    </>
+  );
+}
+
+const fitting = ({ hotels, within }: PlacePlan) =>
+  hotels === 1 ? `One hotel to choose from${within ? "" : ", over your budget"}` : within === hotels ? `All ${hotels} hotels fit your budget` : within ? `${within} of ${plural(hotels, "hotel")} fit${within === 1 ? "s" : ""} your budget` : `None of ${plural(hotels, "hotel")} fits your budget`;
+
 interface RowProps {
   data: FinderData;
   plan: PlacePlan;
   trip: Trip;
   open: boolean;
+  opened: Opened | null;
+  onOpened: (o: Opened | null) => void;
   onToggle: () => void;
   onChoose: (hotel: string) => void;
   onTyping: (on: boolean) => void;
 }
 
-function PlaceRow({ data, plan, trip, open, onToggle, onChoose, onTyping }: RowProps) {
+function PlaceRow({ data, plan, trip, open, opened, onOpened, onToggle, onChoose, onTyping }: RowProps) {
   const { place, month, weather, below, option } = plan;
   const left = trip.budget - option.total;
   const airport = data.costs.places[place.id].airport;
+  const { image } = useAbout(option.hotel.key);
   const out = option.date ?? `${month}-10`;
   const id = `costs-${place.id}`;
   // The empty parts of a row open it as well; links and buttons in it keep their own jobs.
@@ -85,7 +166,7 @@ function PlaceRow({ data, plan, trip, open, onToggle, onChoose, onTyping }: RowP
     >
       <div className="place-head" onClick={onRow}>
         <a className="place-photo" href={`#/place/${place.id}`} tabIndex={-1} aria-hidden="true">
-          <Photo src={option.hotel.image} width={500} />
+          <Photo src={image} width={500} />
         </a>
         <div className="place-main">
           <h3>
@@ -96,7 +177,7 @@ function PlaceRow({ data, plan, trip, open, onToggle, onChoose, onTyping }: RowP
           </p>
           {below != null && below >= 5 && <p className="save">Hotels about {below}% below their typical price</p>}
           {below != null && below <= -10 && <p className="muted">A dear month: hotels about {-below}% above typical</p>}
-          {plan.rough && !option.seen && <p className="muted small">Hotel price guessed from its usual rate</p>}
+          {!option.seen && <p className="muted small">Hotel price {plan.rough ? "guessed from its usual rate" : "estimated"}, as we have no reliable one for {monthName(month)} yet</p>}
           {plan.events.length > 0 && <p className="muted small">During {plan.events.join(" and ")}, so expect crowds or closures</p>}
           {plan.tightVisa && (
             <p className="warn">
@@ -139,17 +220,7 @@ function PlaceRow({ data, plan, trip, open, onToggle, onChoose, onTyping }: RowP
               </p>
             </div>
             <div>
-              <h4>Hotels that suit this trip</h4>
-              <ul className="choices">
-                {plan.options.map((o) => (
-                  <HotelChoice key={o.hotel.key} o={o} plan={plan} nights={trip.nights} chosen={o.hotel.key === option.hotel.key} onChoose={() => onChoose(o.hotel.key)} />
-                ))}
-              </ul>
-              <p>
-                <a className="more" href={`#/stays/${place.id}`}>
-                  All {place.priced} hotels in {place.name}
-                </a>
-              </p>
+              <HotelChoices data={data} plan={plan} trip={trip} opened={opened} onOpened={onOpened} onChoose={onChoose} />
               {plan.months.length > 1 && (
                 <>
                   <h4>Same trip in other months</h4>
@@ -176,25 +247,28 @@ function PlaceRow({ data, plan, trip, open, onToggle, onChoose, onTyping }: RowP
 /** Distance from the top of the page, leaving out any movement still under way. */
 const pageTop = (el: HTMLElement | null): number => (el ? el.offsetTop + pageTop(el.offsetParent as HTMLElement | null) : 0);
 
-const toQuery = (t: Trip) => new URLSearchParams(Object.entries(t).map(([k, v]) => [k, String(v)])).toString();
+const toQuery = (t: Trip, picks: Record<string, Choice>) => new URLSearchParams([...Object.entries(t).map(([k, v]) => [k, String(v)]), ...writePicks(picks).map((h) => ["hotel", h])]).toString();
 
 export function PlanPage({ data, query }: { data: FinderData; query: URLSearchParams }) {
   const { trip, setTrip, overrides } = useTrip();
   const [sort, setSort] = useKept<SortBy>("sort", "match");
-  const [open, setOpen] = useKept<string[]>("opened", []);
+  const shared = useMemo(() => readPicks(data, query.getAll("hotel")), []);
+  const gone = useMemo(() => query.getAll("hotel").filter((h) => h && !Object.keys(readPicks(data, [h])).length).length, []);
+  const [open, setOpen] = useKept<string[]>("opened", Object.keys(shared));
   const [all, setAll] = useKept("all", false);
-  const [picks, setPicks] = useKept<Record<string, Choice>>("picks", {});
+  const [picks, setPicks] = useKept<Record<string, Choice>>("picks", shared);
+  const [hotels, setHotels] = useKept<Record<string, Opened | null>>("hotels", {});
 
-  // A shared link carries the trip; afterwards the address follows whatever is on screen.
+  // A shared link carries the trip and the hotels chosen for it; afterwards the address follows whatever is on screen.
   const incoming = useRef(query.toString());
-  const current = toQuery(trip);
+  const current = toQuery(trip, picks);
   useEffect(() => {
     let shown = current;
     if (incoming.current) {
       const asked = Object.fromEntries(new URLSearchParams(incoming.current));
       incoming.current = "";
       setTrip(asked);
-      shown = toQuery(readTrip({ ...trip, ...asked }, data));
+      shown = toQuery(readTrip({ ...trip, ...asked }, data), picks);
     }
     replaceHash(`#/?${shown}`);
   }, [current]);
@@ -231,6 +305,7 @@ export function PlanPage({ data, query }: { data: FinderData; query: URLSearchPa
     if (!open.includes(id)) next[id] = { hotel: picks[id]?.hotel, month: p.month };
     else if (!settledOn(id)) next[id] = {};
     setPicks(next);
+    setHotels({ ...hotels, [id]: null });
     setOpen(open.includes(id) ? open.filter((x) => x !== id) : [...open, id]);
   };
   // Choosing a hotel can move the place up or down the list, or to another group; keep it in view.
@@ -245,7 +320,7 @@ export function PlanPage({ data, query }: { data: FinderData; query: URLSearchPa
     const el = document.getElementById(`plan-${follow.current}`);
     follow.current = null;
     if (!el) return;
-    el.querySelector<HTMLElement>(".place-toggle")?.focus({ preventScroll: true });
+    el.querySelector<HTMLElement>(".choice.on .choice-name")?.focus({ preventScroll: true }); // its button went when pressed
     const top = pageTop(el) - window.scrollY; // where it is going, not where it is sliding from
     const bottom = top + el.offsetHeight;
     if (bottom < 120 || top > window.innerHeight - 120) el.scrollIntoView({ block: "start" });
@@ -268,11 +343,16 @@ export function PlanPage({ data, query }: { data: FinderData; query: URLSearchPa
       })
       .slice(0, 4);
   }, [data]);
-  const row = (p: PlacePlan) => <PlaceRow key={p.place.id} data={data} plan={p} trip={trip} open={open.includes(p.place.id)} onToggle={() => toggle(p)} onChoose={(hotel) => choose(p, hotel)} onTyping={onTyping} />;
+  const row = (p: PlacePlan) => <PlaceRow key={p.place.id} data={data} plan={p} trip={trip} open={open.includes(p.place.id)} opened={hotels[p.place.id] ?? null} onOpened={(o) => setHotels({ ...hotels, [p.place.id]: o })} onToggle={() => toggle(p)} onChoose={(hotel) => choose(p, hotel)} onTyping={onTyping} />;
 
   return (
     <div className="page">
       <PlanHead data={data} picks={picks} />
+      {gone > 0 && (
+        <p className="warn">
+          <IconAlert size={16} /> {gone === 1 ? "A hotel in this link is gone, so we show another." : `${gone} hotels in this link are gone, so we show others.`}
+        </p>
+      )}
 
       <Reorder order={[shown, close].map((g) => g.map((p) => p.place.id).join()).join("|")} hold={() => follow.current}>
         <section aria-labelledby="fits">
