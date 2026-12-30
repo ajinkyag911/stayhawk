@@ -2,8 +2,8 @@
 
 Plan a holiday on a budget, from India. Give it a total for everyone and it works out where that
 can take you: flights, a well-rated hotel, the visa, food and getting around, in 29 places across
-Asia and Europe. Behind it is a growing archive of hotel prices, checked daily, that shows which
-dates are cheap, what a hotel normally charges and whether today's price is really low. It also
+Asia and Europe. Behind it is a growing archive of prices for thousands of hotels, added to
+daily, that shows which dates are cheap, what a hotel normally charges and whether today's price is really low. It also
 watches specific rooms and alerts when they get cheaper. Runs on GitHub Actions; the app is served
 by GitHub Pages. No server, no cost.
 
@@ -53,32 +53,41 @@ only talks to engines that answer a plain HTTP client.
 
 ## Hotel prices in 29 places
 
-`finder.json` names the places, the stay (4 nights, 2 adults) and the bar a hotel must clear:
-TripAdvisor 4.3+ from 200+ reviews, ₹2,000 to ₹15,000 a night, with a few places held for hotels up
-to ₹20,000. Collected daily, three places at a time:
+`finder.json` names the places, the stay (4 nights, 2 adults), the bar a hotel must clear
+(TripAdvisor 4.0+ from 200+ reviews, no hostels or campsites) and how many requests a day may use.
+One run a day covers all places:
 
 ```
-finder.json ─► hotelwatch find fetch --location goa --out obs-goa.json
-             ─► hotelwatch find merge obs-*.json ─► data/finder/observations/   every price, kept
+finder.json ─► hotelwatch find fetch --out obs
+             ─► hotelwatch find merge obs/*.json ─► data/finder/observations/   every price, kept
                                                  ─► data/finder/catalog-*.json  the hotels followed
                                                  ─► data/finder/hints-*.json    cheap/dear night labels
+                                                 ─► data/finder/shown.json      the best stays, to recheck
                                                  ─► docs/data/finder.json       places and hotels in brief
+                                                 ─► docs/data/details.json      pictures, links, map positions
                                                  ─► docs/data/places/*.json     one place in full
+             ─► hotelwatch find check            is the search wide and accurate enough?
 ```
 
 Prices come from Xotelo's free API over TripAdvisor's rate comparison: the **cheapest room** on
 each travel site, as a stay total in INR; taxes may be extra.
 
-**Which hotels.** Candidates are ranked by a rating that allows for how many reviews back it, then
-picked for a spread from cheap to upmarket. A hotel stays on the list for a year once picked, even
-if it gets dearer, so trends always compare the same hotels (`catalog.py`).
+**Which hotels.** The ones people stay in: the most-reviewed hotels of a place until they hold 80% of
+all its reviews, less those under the bar. That is about 60 hotels in Munnar and 460 in Paris, some
+6,000 in all. The lists are read again every four weeks, which also brings in up to ten hotels a
+place whose reviews are growing fast (`catalog.py`).
 
-**Which dates.** Requests are the scarce resource, so each has a job (`sampling.py`): a fixed
-schedule of check-ins, one in eight, priced from 364 to 7 days ahead; a daily recheck of the
-hotel's cheapest date; one date a day that looks cheap but hasn't been priced lately; and, weekly,
-the same dates for 2 and 7 nights. That is about 1,950 requests a day for some 430 hotels. A run
-that is slow, or finds the API down, stops early and keeps what it has; missed dates are caught up
-over the following days.
+**Which dates.** Requests are the scarce resource: 2,000 a day, so each goes where it teaches most
+(`sampling.py`). Twelve hotels a place, the comparison group, are priced for the same stays every
+fortnight, which is what trends are made of. The best stays on the page are checked again daily, and
+100 random ones test our estimates. All the rest, about 1,000 a day, goes round all hotels, a
+different date each time: first those never checked, then those that look like a deal or have few
+prices, then the oldest check. A run that is slow, or finds the API down, stops early and keeps what
+it has.
+
+**Is it good enough?** `hotelwatch find check` scores the search against four marks: 95% of hotels
+asked at least once, 90% of affordable ones asked five times, a typical error of 15% or less, and
+under 20% empty replies.
 
 **Which price counts.** The single lowest listing is often out of date or members-only, so the page
 uses the *firm* price: the lowest that a second site comes within 5% of. If no two sites agree it is
@@ -90,16 +99,20 @@ every site copies, so sites agree on it (`placeholders.py`). A site's price is s
 over 6.5 times what the hotel normally charges, allowing for the season; or when the same total, at
 twice the normal price or more, turns up on that site for check-ins two months apart or more, along
 with that site's prices close to it in between. The normal rules then apply to what remains. If
-nothing does, the page says "No reliable price for these dates" and the stay counts nowhere. Hotels
-with fewer than five priced dates aren't judged. The archive keeps every price.
+nothing does, the page says "No reliable price for these dates" and the stay counts nowhere. A hotel
+with fewer than five priced dates is held against the lowest price any site has listed for it, on the
+first sign only. The archive keeps every price.
 
 **What is normal.** `pricing.py` splits prices into a hotel level and a date index for each place.
 That gives the price a hotel normally charges on a date, and a range that holds about eight prices
-in ten. A price is called low only against that, or against earlier checks of the same stay on the
-same sites. When it is over 20% below the middle site in the same check, only a cheap few have it,
-often because it is for members or another room. It is still shown, with a note such as "Only 3 of 9
-sites have this price", but never called or listed as a deal. Nor is any price on dates where fewer
-than five hotels were priced within a day: what is usual then is a rough guess, and the page says so.
+in ten. It uses the last 60 days of checks and starts from a hotel's first price: replayed on real
+prices, such an estimate was typically 17% off with one price and 14% with five, and the range is
+wider for a hotel with few. A price is called a deal only when it is under that range and 25% or
+more below the usual price, with at least eight dates behind that. When it is over 20% below the
+middle site in the same check, only a cheap few have it, often because it is for members or another
+room. It is still shown, with a note such as "Only 3 of 9 sites have this price", but never called
+or listed as a deal. Nor is any price on dates where fewer than five hotels were priced within a
+day: what is usual then is a rough guess, and the page says so.
 
 **Three separate questions.** For each hotel's best date the page answers: is the price low for
 these dates, is the hotel good value next to similar ones, and how sure are we? Low confidence caps
@@ -228,8 +241,9 @@ uv venv --python 3.12 .venv && uv pip install -e ".[dev]" --python .venv/bin/pyt
 .venv/bin/hotelwatch run --dry-run          # fetch spot prices and print, write nothing
 .venv/bin/hotelwatch scan --only <scan-id>  # price one window and record it
 .venv/bin/hotelwatch build                   # rebuild everything in docs/data/ from data/
-.venv/bin/hotelwatch find fetch --location goa --max-hotels 3 --out obs-goa.json
-.venv/bin/hotelwatch find merge obs-goa.json # file into data/finder/ and rebuild the page data
+.venv/bin/hotelwatch find fetch --only munnar --out obs  # about 70 requests
+.venv/bin/hotelwatch find merge obs/munnar.json  # file into data/finder/ and rebuild the page data
+.venv/bin/hotelwatch find check                  # score the search
 python3 -m http.server -d docs 8765         # view the page at http://localhost:8765
 ```
 
