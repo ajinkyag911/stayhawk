@@ -1,44 +1,34 @@
-"""Choosing which hotels to follow in a place.
+"""Which hotels are followed in a place: the ones people actually stay in.
 
-Candidates are TripAdvisor's listings (by best value and by popularity) that clear the rating and
-review bar, ranked by a Bayesian rating so a 4.6 with 3,000 reviews beats a 5.0 with 12. They are
-priced once, in that order, until the list is full, aiming for a spread from cheap to upmarket.
+TripAdvisor lists up to thousands of hotels for a place, but a few hold most of the reviews. Taking
+the most-reviewed ones until they hold 80% of all reviews came to 64 hotels in Munnar and 513 in
+Paris, 209 on average over ten places (30 Dec 2026). Those that clear the rating bar are followed.
 
-A hotel stays on the list for a year once picked, even if it leaves the budget. Otherwise a market
-that gets dearer would quietly swap its hotels for cheaper ones and look flat.
+The lists are read again every four weeks. Hotels that have joined the 80% are added, and so are a
+few whose reviews are growing fast, so a good new hotel doesn't have to wait years for its turn.
+Nothing is taken off for getting dearer: it is only checked less often (``sampling.py``).
+
+Twelve hotels a place form the **comparison group**. They are priced for the same stays every
+fortnight, whatever else is going on, because only the same stay at two times shows a trend.
 """
 
 from __future__ import annotations
 
 import logging
-import time
-from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, date, datetime, timedelta
-from statistics import median
+from collections.abc import Collection, Mapping
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from hotelwatch import clock, xotelo
+from hotelwatch import xotelo
 from hotelwatch.config import FinderConfig, Location
 from hotelwatch.http import FetchJson, HttpError, fetch_json
-from hotelwatch.pricelog import HotelLog
 
 log = logging.getLogger(__name__)
 
-PRIOR_RATING = 4.0
-PRIOR_REVIEWS = 200
-MAX_PAGES = 10
-PROBE_BATCH = 15
-# Where the budget band is split, as shares of its width, to spread hotels across prices.
-TIERS = (0.25, 0.55)
-MIN_CELLS_TO_JUDGE = 8  # checks without a single price before a hotel is taken as closed
-
-
-def bayes_rating(rating: float, reviews: int) -> float:
-    return (rating * reviews + PRIOR_RATING * PRIOR_REVIEWS) / (reviews + PRIOR_REVIEWS)
-
-
-def _rank(h: dict[str, Any]) -> tuple[float, str]:
-    return -bayes_rating(h["rating"], h["reviews"]), h["name"]
+MAX_PAGES = 10  # of 100 hotels, most popular first; the rest have next to no reviews
+MAX_RISERS = 10
+RISING = 0.15  # more reviews than 30 days before
+MIN_RISE_DAYS = 14  # between two lists, before their review counts say anything
 
 
 def _hotel_from_listing(item: dict[str, Any]) -> dict[str, Any] | None:
@@ -48,9 +38,9 @@ def _hotel_from_listing(item: dict[str, Any]) -> dict[str, Any] | None:
     summary = item.get("review_summary") or {}
     geo = item.get("geo") or {}
     try:
-        rating = float(summary.get("rating") or 0)
-        reviews = int(summary.get("count") or 0)
-    except (TypeError, ValueError):
+        rating, reviews = float(summary["rating"]), int(summary["count"])
+    except (KeyError, TypeError, ValueError):
+        # Not the same as having no reviews: a hotel we follow keeps the details it had.
         return None
     return {
         "key": key,
@@ -62,113 +52,68 @@ def _hotel_from_listing(item: dict[str, Any]) -> dict[str, Any] | None:
         "image": item.get("image") or None,
         "lat": geo.get("latitude"),
         "lng": geo.get("longitude"),
-        "labels": [str(x) for x in item.get("merchandising_labels") or []],
     }
 
 
-def list_candidates(
-    cfg: FinderConfig,
-    loc: Location,
-    fetch: FetchJson = fetch_json,
-    sorts: tuple[str, ...] = ("best_value", "popularity"),
-) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
-    """Hotels clearing the quality bar, best first, and every listing seen by key."""
+def list_hotels(
+    loc: Location, fetch: FetchJson = fetch_json, pacer: xotelo.Pacer | None = None
+) -> dict[str, dict[str, Any]]:
+    """The place's hotels by key, most reviewed first."""
     seen: dict[str, dict[str, Any]] = {}
-    types = {t.casefold() for t in cfg.types}
-
-    def passing() -> list[dict[str, Any]]:
-        return [
-            h
-            for h in seen.values()
-            if h["rating"] >= cfg.min_rating
-            and h["reviews"] >= cfg.min_reviews
-            and h["type"].casefold() in types
-        ]
-
-    # Two orderings reach different hotels: "best_value" favours deals, "popularity" the
-    # well-reviewed places small islands like Langkawi need to fill a shortlist.
     for location_key in loc.location_keys:
-        for sort in sorts:
-            pages = xotelo.listings(fetch, location_key, sort)
-            for _, items in zip(range(MAX_PAGES), pages, strict=False):
-                for item in items:
-                    hotel = _hotel_from_listing(item)
-                    if hotel:
-                        seen.setdefault(hotel["key"], hotel)
-                if len(passing()) >= cfg.candidates_per_location * 2:
-                    break  # enough to choose from; the second ordering still adds variety
-    return sorted(passing(), key=_rank)[: cfg.candidates_per_location], seen
+        pages = xotelo.listings(fetch, location_key, "popularity", pacer)
+        for _, items in zip(range(MAX_PAGES), pages, strict=False):
+            for item in items:
+                hotel = _hotel_from_listing(item)
+                if hotel:
+                    seen.setdefault(hotel["key"], hotel)
+    ranked = sorted(seen.values(), key=lambda h: (-h["reviews"], h["name"]))
+    return {h["key"]: h for h in ranked}
 
 
-def probe_dates(cfg: FinderConfig, today: date) -> list[date]:
-    """A representative mid-week check-in three or more weeks out, plus a fallback a month later
-    for hotels with nothing on the first date."""
-    start = today + timedelta(days=21)
-    first = start + timedelta(days=(1 - start.weekday()) % 7)  # Tuesday
-    return [d for d in (first, first + timedelta(days=28)) if d <= cfg.last_day(today)] or [start]
+def is_good(cfg: FinderConfig, h: Mapping[str, Any]) -> bool:
+    """Whether a hotel clears the bar for being followed and shown."""
+    return (
+        h["rating"] >= cfg.min_rating
+        and h["reviews"] >= cfg.min_reviews
+        and h["type"].casefold() not in cfg.skip_types
+    )
 
 
-def usual_nightly(cfg: FinderConfig, hotel_log: HotelLog | None, today: date) -> float | None:
-    """The hotel's median nightly price over fresh checks, once there are three."""
-    if hotel_log is None:
-        return None
-    quotes = [c.quote for c in hotel_log.fresh(today, cfg.horizon_days).values()]
-    totals = [q.total for q in quotes if q]
-    return round(median(totals) / cfg.nights) if len(totals) >= 3 else None
+def popular(cfg: FinderConfig, listed: Mapping[str, dict[str, Any]]) -> list[str]:
+    """The most-reviewed hotels that together hold ``review_share`` of the place's reviews. Which of
+    them are good enough is a separate question, or a place full of poor hotels would be filled up
+    with ever less known ones."""
+    enough = cfg.review_share * sum(h["reviews"] for h in listed.values())
+    out, held = [], 0
+    for key, h in listed.items():
+        if held >= enough:
+            break
+        out.append(key)
+        held += h["reviews"]
+    return out
 
 
-def _never_priced(hotel_log: HotelLog | None) -> bool:
-    checks = [c for stay in hotel_log.stays.values() for c in stay] if hotel_log else []
-    return len(checks) >= MIN_CELLS_TO_JUDGE and not any(c.sites for c in checks)
-
-
-def _tier(cfg: FinderConfig, nightly: float) -> int:
-    share = (nightly - cfg.min_nightly_inr) / (cfg.max_nightly_inr - cfg.min_nightly_inr)
-    return sum(share > edge for edge in TIERS)
-
-
-def _shortlist(
-    cfg: FinderConfig, panel: list[dict[str, Any]], pool: list[dict[str, Any]], limit: int
-) -> list[dict[str, Any]]:
-    """Fill the free places from ``pool``, which is ranked best first."""
-    free = limit - len(panel)
-    if free <= 0:
+def rising(
+    cfg: FinderConfig,
+    listed: Mapping[str, dict[str, Any]],
+    before: Mapping[str, int],
+    days: int,
+    known: Collection[str],
+) -> list[str]:
+    """Good hotels outside ``known`` whose reviews grew fastest since the list of ``days`` ago. One
+    that wasn't on it waits for the next list. It may not be new at all: of the last hundred hotels
+    a list has room for, 43 in Bali and 73 in Paris had over 200 reviews (30 Dec 2026), so well
+    known hotels drop off its end and come back."""
+    if days < MIN_RISE_DAYS:
         return []
-    in_budget = [h for h in pool if h["band"] == "in_budget"]
-    stretch = [h for h in pool if h["band"] == "stretch"]
-    panel_stretch = sum(1 for h in panel if h["band"] == "stretch")
-    reserved = min(max(cfg.reserved_stretch_hotels - panel_stretch, 0), len(stretch), free)
-
-    chosen: list[dict[str, Any]] = []
-    # Each price tier first gets up to a quarter of the list, so cheap hotels aren't crowded out
-    # by better-rated expensive ones; the rest goes to the best-rated of whatever is left.
-    for tier in range(len(TIERS) + 1):
-        mine, have = (
-            [h for h in hotels if _tier(cfg, h["estimate_nightly"]) == tier]
-            for hotels in (in_budget, [h for h in panel if h["band"] == "in_budget"])
-        )
-        chosen += mine[: max(limit // 4 - len(have), 0)]
-    chosen = sorted(chosen, key=_rank)[: free - reserved]
-    chosen += [h for h in in_budget if h not in chosen][: free - reserved - len(chosen)]
-    room = min(cfg.max_stretch_hotels - panel_stretch, free - len(chosen))
-    return chosen + stretch[: max(room, 0)]
-
-
-def _full(
-    cfg: FinderConfig, panel: list[dict[str, Any]], pool: list[dict[str, Any]], limit: int
-) -> bool:
-    """Whether the list is as good as more probing could make it."""
-    if len(panel) >= limit:
-        return True
-    chosen = panel + _shortlist(cfg, panel, pool, limit)
-    if len(chosen) < limit:
-        return False
-    tiers = {
-        _tier(cfg, h["estimate_nightly"])
-        for h in chosen
-        if h["band"] == "in_budget" and h.get("estimate_nightly")
+    growth = {
+        key: (h["reviews"] / max(before[key], 1) - 1) * 30 / days
+        for key, h in listed.items()
+        if key in before and key not in known and is_good(cfg, h)
     }
-    return len(tiers) == len(TIERS) + 1
+    fastest = sorted(growth, key=lambda k: (-growth[k], k))
+    return [k for k in fastest if growth[k] >= RISING]
 
 
 def build_catalog(
@@ -177,122 +122,107 @@ def build_catalog(
     fetch: FetchJson = fetch_json,
     *,
     previous: dict[str, Any] | None = None,
-    logs: dict[str, HotelLog] | None = None,
-    today: date | None = None,
-    max_hotels: int | None = None,
-    workers: int = 2,
-    spacing: float = 0.5,
-    sleep=time.sleep,
-    deadline: float | None = None,
+    now: datetime | None = None,
+    pacer: xotelo.Pacer | None = None,
 ) -> dict[str, Any]:
-    """Choose the hotels to follow. Stops trying new ones at ``deadline`` (``time.monotonic``); the
-    list is then marked unfinished, so the next run carries on."""
-    today = today or clock.today()
-    now = datetime.now(UTC).replace(microsecond=0)
-    limit = max_hotels or loc.hotels
-    logs = logs or {}
-    candidates, listed = list_candidates(cfg, loc, fetch)
+    """The hotels to follow, most reviewed first."""
+    now = (now or datetime.now(UTC)).replace(microsecond=0)
+    previous = previous or {}
+    listed = list_hotels(loc, fetch, pacer)
+    if not listed:  # an odd reply; the list we have is better than none
+        raise HttpError(f"{loc.id}: the source listed no hotels")
+    old = {h["key"]: h for h in previous.get("hotels") or []}
+    group = [k for k in popular(cfg, listed) if is_good(cfg, listed[k])]
 
-    def estimate(h: dict[str, Any]) -> None:
-        observed = usual_nightly(cfg, logs.get(h["key"]), today)
-        if observed is not None:
-            h["estimate_nightly"], h["estimate_source"] = observed, "observed"
-        elif h.get("probe_nightly") is not None:
-            h["estimate_nightly"], h["estimate_source"] = h["probe_nightly"], "probe"
-        h["band"] = cfg.band(h.get("estimate_nightly"))
+    # Hotels already followed stay, with fresh details, unless they no longer clear the bar. That
+    # goes for the comparison group too: the page promises that all hotels clear it.
+    kept = {}
+    for key, h in old.items():
+        details = listed.get(key) or {k: h.get(k) for k in _hotel_fields}
+        if is_good(cfg, details):
+            kept[key] = {**details, **{k: h[k] for k in _our_fields if k in h}}
+    sound = [key for key, h in old.items() if is_good(cfg, h)]
+    lost = sum(key not in kept for key in sound)
+    if lost > len(sound) / 2:
+        # Ratings don't collapse overnight. Taking such a list over would empty the place.
+        raise ValueError(f"{lost} of {len(sound)} hotels fell below the bar at once")
+    for key in group:
+        kept.setdefault(key, dict(listed[key])).pop("riser", None)  # no longer an outsider
 
-    # Hotels already followed stay, with fresh listing details.
-    panel = []
-    for old in (previous or {}).get("hotels") or []:
-        since = old.get("since") or (previous or {}).get("fetched_at", now.isoformat())[:10]
-        if (today - date.fromisoformat(since)).days >= cfg.panel_days:
-            continue
-        if _never_priced(logs.get(old["key"])):
-            log.info("%s: dropping %s, it never returns a price", loc.id, old["name"])
-            continue
-        h = {**old, **listed.get(old["key"], {}), "since": since}
-        estimate(h)
-        panel.append(h)
-    panel = panel[:limit]
-    followed = {h["key"] for h in panel}
+    age = (now - _fetched(previous)).days if previous.get("fetched_at") else 0
+    free = MAX_RISERS - sum(1 for h in kept.values() if h.get("riser"))
+    risers = rising(cfg, listed, previous.get("listed") or {}, age, kept)[: max(free, 0)]
+    for key in risers:
+        kept[key] = {**listed[key], "riser": True}
+    for h in kept.values():
+        h.setdefault("since", now.date().isoformat())
 
-    # Recent probes are reused. A hotel that had no price last time is worth asking again.
-    for old in (previous or {}).get("candidates") or []:
-        try:
-            age = now - datetime.fromisoformat(old["probed_at"])
-        except (KeyError, TypeError, ValueError):
-            continue
-        if old.get("probe_nightly") is not None and age < timedelta(days=cfg.probe_max_age_days):
-            for h in candidates:
-                if h["key"] == old["key"]:
-                    h["probe_nightly"], h["probed_at"] = old["probe_nightly"], old["probed_at"]
-    pool = [
-        h for h in candidates if h["key"] not in followed and not _never_priced(logs.get(h["key"]))
-    ]
-    for h in pool:
-        estimate(h)
-
-    pacer = xotelo.Pacer(spacing, sleep)
-    dates = probe_dates(cfg, today)
-
-    def out_of_time() -> bool:
-        return deadline is not None and time.monotonic() > deadline
-
-    def probe(h: dict[str, Any]) -> None:
-        if out_of_time():
-            return
-        h["probe_nightly"] = None
-        for d in dates:
-            try:
-                sites = xotelo.prices(fetch, h["key"], d, cfg.nights, cfg.adults, pacer).totals
-            except (HttpError, OSError, ValueError) as exc:
-                log.warning("%s probe %s %s: %s", loc.id, h["key"], d, exc)
-                continue
-            if sites:
-                h["probe_nightly"] = round(min(sites.values()) / cfg.nights)
-                break
-        h["probed_at"] = now.isoformat()
-        estimate(h)
-
-    unknown = [h for h in pool if h["band"] is None][: cfg.max_probes_per_run]
-    probed = 0
-    with ThreadPoolExecutor(max_workers=max(1, workers)) as threads:
-        while probed < len(unknown) and not _full(cfg, panel, pool, limit) and not out_of_time():
-            batch = unknown[probed : probed + PROBE_BATCH]
-            list(threads.map(probe, batch))
-            probed += len(batch)
-
-    unfinished = out_of_time() and not _full(cfg, panel, pool, limit)
-    chosen = _shortlist(cfg, panel, pool, limit)
-    for h in chosen:
-        h["since"] = today.isoformat()
-    hotels = sorted(panel + chosen, key=_rank)
-    bands = [h["band"] for h in hotels]
+    hotels = sorted(kept.values(), key=lambda h: (-h["reviews"], h["name"]))
+    total = sum(h["reviews"] for h in listed.values())
+    share = sum(listed[k]["reviews"] for k in kept if k in listed) / total if total else 0.0
     log.info(
-        "%s: %d listed, %d candidates, %d probed; keeping %d (%d already followed, %d stretch)",
-        loc.id, len(listed), len(candidates), probed, len(hotels), len(panel),
-        bands.count("stretch"),
+        "%s: %d listed, following %d (%d new, %d rising), %.0f%% of reviews",
+        loc.id, len(listed), len(hotels), len(kept.keys() - old.keys()), len(risers), share * 100,
     )  # fmt: skip
     return {
         "location": loc.id,
         "fetched_at": now.isoformat(),
-        **({"unfinished": True} if unfinished else {}),
-        "stats": {"listed": len(listed), "candidates": len(candidates), "probed": probed},
+        "share": round(share, 3),
         "hotels": hotels,
-        # Only what the next refresh needs, to keep the file small.
-        "candidates": [
-            {k: h[k] for k in ("key", "name", "probe_nightly", "probed_at")}
-            for h in candidates
-            if h.get("probed_at")
-        ],
+        # Every review count, to see next time which hotels are growing.
+        "listed": {k: h["reviews"] for k, h in sorted(listed.items())},
     }
 
 
-def catalog_is_fresh(catalog: dict[str, Any] | None, max_age_days: int, now: datetime) -> bool:
-    if not catalog or not catalog.get("hotels") or catalog.get("unfinished"):
+_hotel_fields = ("key", "name", "type", "rating", "reviews", "url", "image", "lat", "lng")
+_our_fields = ("panel", "since", "riser", "errors")
+
+
+def _fetched(catalog: Mapping[str, Any]) -> datetime:
+    return datetime.fromisoformat(catalog["fetched_at"])
+
+
+def is_fresh(catalog: dict[str, Any] | None, max_age_days: int, now: datetime) -> bool:
+    if not catalog or not catalog.get("hotels") or not catalog.get("listed"):
         return False
     try:
-        fetched = datetime.fromisoformat(catalog["fetched_at"])
+        return now - _fetched(catalog) < timedelta(days=max_age_days)
     except (KeyError, ValueError):
         return False
-    return now - fetched < timedelta(days=max_age_days)
+
+
+def fill_panel(
+    cfg: FinderConfig,
+    catalog: dict[str, Any],
+    nightly: Mapping[str, float],
+    checks: Mapping[str, int],
+    closed: Collection[str] = (),
+) -> None:
+    """Top up the comparison group, in place, from hotels that have a price.
+
+    The free places are spread from cheap to dear: hotels in reach of most budgets are lined up by
+    price, cut into as many equal parts as there are places, and each part gives the one checked
+    most often so far, whose history goes back furthest. A hotel leaves only when it stops giving
+    prices or no longer clears the bar. One that gets dearer stays, or a rising market would look
+    flat."""
+    hotels = catalog["hotels"]
+    for h in hotels:
+        if h.get("panel") and h["key"] in closed:
+            log.info("%s leaves the comparison group, it no longer has prices", h["name"])
+            del h["panel"]
+    need = cfg.panel_hotels - sum(1 for h in hotels if h.get("panel"))
+    pool = sorted(
+        (
+            h
+            for h in hotels
+            if not h.get("panel")
+            and h["key"] not in closed
+            and nightly.get(h["key"], cfg.weekly_max_nightly_inr + 1) <= cfg.weekly_max_nightly_inr
+        ),
+        key=lambda h: (nightly[h["key"]], h["key"]),
+    )
+    need = min(need, len(pool))
+    for i in range(max(need, 0)):
+        part = pool[len(pool) * i // need : len(pool) * (i + 1) // need]
+        best = max(part, key=lambda h: (checks.get(h["key"], 0), h["reviews"], h["key"]))
+        best["panel"] = True

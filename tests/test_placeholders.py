@@ -108,7 +108,47 @@ def test_a_real_peak_stays(tmp_path: Path) -> None:
     assert not any(c.dummies for checks in logs["beach"].stays.values() for c in checks)
 
 
-def test_little_history_is_no_ground_to_judge(tmp_path: Path) -> None:
+def _few(tmp_path: Path, *checks: tuple[str, dict[str, float]]):
+    """The town, and a hotel that only has these checks."""
+    _town(tmp_path)
+    seen = "2026-12-29T09:00:00+00:00"
+    rows = [
+        {"key": "new", "check_in": day, "nights": 4, "adults": 2, "seen": seen, "sites": sites}
+        for day, sites in checks
+    ]
+    write_run(tmp_path, "town", seen, rows)
+    return load_log(tmp_path, "town", today=TODAY, nights=4, adults=2)["new"]
+
+
+def test_a_hotels_second_price_shows_up_a_dummy(tmp_path: Path) -> None:
+    alone = _few(tmp_path / "1", ("2027-04-20", WINGS))
+    assert alone.latest("2027-04-20").quote.total == 1467056  # could be a very dear hotel
+    normal = {"Agoda.com": 21428, "Trip.com": 21600}
+    both = _few(tmp_path / "2", ("2027-04-20", WINGS), ("2027-03-03", normal))
+    assert both.latest("2027-04-20").quote is None and both.latest("2027-04-20").dummies == WINGS
+    assert both.latest("2027-03-03").sites == normal
+
+
+def test_one_check_can_show_up_its_own_dummies(tmp_path: Path) -> None:
+    check = _few(tmp_path, ("2027-05-27", WYNDHAM)).latest("2027-05-27")
+    assert check.sites == {"Trip.com": 22924, "StayForLong": 24548} and len(check.dummies) == 6
+
+
+def test_a_new_luxury_hotel_keeps_its_prices(tmp_path: Path) -> None:
+    """The Datai Langkawi, from a quiet week to New Year, in a town where others ask 5,000 to 8,500
+    a night."""
+    prices = {
+        "2027-01-02": {"Agoda.com": 1027884, "Booking.com": 1040072},
+        "2027-03-13": {"Agoda.com": 174080, "Trip.com": 176000},
+        "2027-05-08": {"Agoda.com": 234628, "Trip.com": 240000},
+        # The same total months apart, which with more history would look like a dummy.
+        "2027-08-08": {"Agoda.com": 440000, "Trip.com": 440000},
+    }
+    datai = _few(tmp_path, *prices.items())
+    assert {d: datai.latest(d).sites for d in prices} == prices
+
+
+def test_without_a_season_there_is_no_ground_to_judge(tmp_path: Path) -> None:
     row = {"nights": 4, "adults": 2, "seen": SEEN}
     rows = [
         {**row, "key": "new", "check_in": f"2027-02-0{d}", "sites": {"A": p, "B": p}}

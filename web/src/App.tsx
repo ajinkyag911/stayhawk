@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { FinderData, WatchData } from "./lib/types";
+import type { Abouts, FinderData, WatchData } from "./lib/types";
+import { AboutProvider } from "./lib/about";
 import { HAS_WATCHLIST, groupHotels, loadFinder, loadWatch, repoUrl } from "./lib/data";
 import { ago } from "./lib/format";
 import { settleScroll } from "./lib/history";
 import { useRoute, useTheme, type Route, type Theme } from "./lib/hooks";
 import { TripProvider } from "./lib/trip";
 import { IconBed, IconChart, IconCompass, IconEye, IconMonitor, IconMoon, IconSun, Logo } from "./components/Icons";
+import { PlanTitle } from "./components/TripForm";
 import { Empty, Loading } from "./components/ui";
 import { HotelPage } from "./pages/Hotel";
 import { ActivityPage, WatchlistPage } from "./pages/Lists";
@@ -49,20 +51,35 @@ function titleOf(route: Route, finder: Loaded<FinderData>): string {
   }
 }
 
+/** The heading of a page, where it doesn't depend on anything still loading. */
+function titleWhileLoading(route: Route) {
+  if (route.page === "plan") return <PlanTitle query={route.query} />;
+  if (route.page === "stays" && !route.place) return "Hotels";
+  if (route.page === "trends") return "Price trends";
+}
+
 export function App() {
   const { route: asked, entry } = useRoute();
   const route: Route = !HAS_WATCHLIST && SECTION[asked.page] === "watchlist" ? { page: "missing" } : asked;
   const [theme, setTheme] = useTheme();
   const [watch, setWatch] = useState<Loaded<WatchData>>(undefined);
   const [finder, setFinder] = useState<Loaded<FinderData>>(undefined);
+  const [about, setAbout] = useState<Abouts | null>(null); // only when it came with the prices
 
   useEffect(() => {
     if (HAS_WATCHLIST) loadWatch().then(setWatch, () => setWatch(null));
-    loadFinder().then(setFinder, () => setFinder(null));
+    loadFinder().then(
+      (loaded) => {
+        setAbout(loaded.about);
+        setFinder(loaded.data);
+      },
+      () => setFinder(null),
+    );
   }, []);
 
   // On every move to another page: settle the scroll, and move focus so screen readers follow.
   const arrived = useRef(false);
+  const first = useRef(entry).current;
   useEffect(() => {
     if (arrived.current) document.getElementById("main")?.focus({ preventScroll: true });
     arrived.current = true;
@@ -91,7 +108,7 @@ export function App() {
         if (route.page === "activity") return <ActivityPage data={watch} />;
         return <HotelPage key={entry} data={watch} group={groups.find((g) => g.key === route.key)} item={route.item} date={route.date} />;
       default:
-        if (finder === undefined) return <Loading form={route.page === "plan"} />;
+        if (finder === undefined) return <Loading title={titleWhileLoading(route)} form={route.page === "plan"} />;
         if (finder === null) return failed;
         if (route.page === "stays") return <StaysPage key={entry} data={finder} place={route.place} query={route.query} />;
         if (route.page === "stay") return <StayPage key={entry} data={finder} hotelKey={route.key} when={route.when} />;
@@ -125,7 +142,9 @@ export function App() {
           </button>
         </div>
       </header>
-      <main id="main" tabIndex={-1}>{body()}</main>
+      <main id="main" tabIndex={-1} className={entry === first ? "first" : undefined}>
+        <AboutProvider wait={!finder} inline={about} page={entry}>{body()}</AboutProvider>
+      </main>
       <footer className="foot">
         <div className="foot-in">
           <p>

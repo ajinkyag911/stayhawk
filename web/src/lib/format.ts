@@ -60,7 +60,11 @@ export const pctText = (pct: number) => {
 
 export const basisLabel = (b: string) => (b === "after_tax" ? "incl. taxes & fees" : "before tax");
 
-export const plural = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+const grouped = new Intl.NumberFormat("en-IN");
+export const plural = (n: number, one: string, many = one + "s") => `${grouped.format(n)} ${n === 1 ? one : many}`;
+
+/** "week", "2 weeks", "10 days": how long a stretch was, to go after "past". */
+export const stretch = (days: number) => (days === 7 ? "week" : days % 7 === 0 ? plural(days / 7, "week") : plural(days, "day"));
 
 export const nightsLabel = (n: number) => plural(n, "night");
 
@@ -69,11 +73,17 @@ export const guestsLabel = (t: { adults: number; children?: number[] }) => {
   return `${plural(t.adults, "adult")}${kids ? ` · ${plural(kids, "child", "children")}` : ""}`;
 };
 
+/** Without its year, a date almost a year off passes for one just ahead. */
+const needsYear = (d: string) => d > addDays(todayIso(), 335);
+
+/** "Sun 9 Jan", or "Sun 9 Jan 2028" when that is a long way off. */
+export const shortDay = (d: string) => `${fmtShortDay.format(localDate(d))}${needsYear(d) ? ` ${d.slice(0, 4)}` : ""}`;
+
 /** "2 to 7 Feb", "28 Feb to 5 Mar". */
 export const stayRange = (a: string, b: string) => {
   const from = localDate(a);
   const to = localDate(b);
-  return `${from.getMonth() === to.getMonth() ? from.getDate() : fmtDate.format(from)} to ${fmtDate.format(to)}`;
+  return `${from.getMonth() === to.getMonth() ? from.getDate() : fmtDate.format(from)} to ${fmtDate.format(to)}${needsYear(a) ? ` ${b.slice(0, 4)}` : ""}`;
 };
 export const monthName = (m: string) => fmtMonthLong.format(localDate(`${m}-01`));
 export const monthYear = (m: string) => fmtMonth.format(localDate(`${m}-01`));

@@ -1,12 +1,22 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import { pctText, photo } from "../lib/format";
 import { useNudge } from "../lib/motion";
-import { IconChevronDown, IconMinus, IconPlus, IconStar } from "./Icons";
+import { IconChevronDown, IconClose, IconMinus, IconPlus, IconSearch, IconStar } from "./Icons";
 
 /** A price change. Cheaper is the only thing on this site that is green. */
 export function Delta({ pct, className = "" }: { pct: number | null | undefined; className?: string }) {
   if (pct == null || !isFinite(pct) || Math.abs(pct) < 0.05) return null;
   return <span className={`delta ${pct < 0 ? "down" : "up"} ${className}`}>{pctText(pct)}</span>;
+}
+
+/** Moves smaller than this are as likely chance as news: they rest on a dozen hotels a place. */
+const NEWS = 3;
+export const isSteady = (pct: number) => Math.abs(pct) < NEWS;
+
+/** How a place's prices moved, in words when it is too little to make anything of. */
+export function Move({ pct, same = "About the same" }: { pct: number; same?: string }) {
+  return isSteady(pct) ? <span className="muted">{same}</span> : <Delta pct={pct} />;
 }
 
 export function Tag({ tone = "plain", children }: { tone?: "plain" | "save" | "warn"; children: ReactNode }) {
@@ -95,6 +105,75 @@ export function Stepper({ label, value, min, max, onChange }: { label: string; v
   );
 }
 
+const REST = 160; // ms without a key before the list answers, so typing never waits for it
+
+/** Words to look for. The list follows once the typing pauses, or at once with Enter. */
+export function SearchField({ label, placeholder, value, onChange }: { label: string; placeholder: string; value: string; onChange: (v: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null); // as typed, until the field is left
+  const input = useRef<HTMLInputElement>(null);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const send = (v: string) => {
+    window.clearTimeout(timer.current);
+    if (v.trim() !== value) onChange(v.trim());
+  };
+  const type = (v: string) => {
+    setDraft(v);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => send(v), REST);
+  };
+  const clear = () => {
+    setDraft("");
+    send("");
+    input.current?.focus();
+  };
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === "Enter") {
+      send(e.currentTarget.value);
+      if (matchMedia("(pointer: coarse)").matches) e.currentTarget.blur(); // puts a phone's keyboard away
+    } else if (e.key === "Escape" && e.currentTarget.value) {
+      e.preventDefault();
+      clear();
+    }
+  };
+  const shown = draft ?? value;
+  return (
+    <div className="search" role="search">
+      <IconSearch size={20} />
+      <input
+        ref={input} type="text" inputMode="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}
+        aria-label={label} placeholder={placeholder} value={shown}
+        onChange={(e) => type(e.target.value)} onKeyDown={onKey}
+        onBlur={(e) => {
+          send(e.target.value);
+          setDraft(null);
+        }}
+      />
+      {shown && (
+        <button type="button" aria-label="Clear the search" onPointerDown={(e) => e.preventDefault()} onClick={clear}>
+          <IconClose size={18} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Opens more of a list. From the keyboard, focus moves on to the first item that came in. */
+export function ShowMore({ list, onMore, className = "btn wide", children }: { list: RefObject<HTMLElement>; onMore: () => void; className?: string; children: ReactNode }) {
+  const more = (e: MouseEvent) => {
+    const had = list.current?.children.length ?? 0;
+    if (e.detail) return onMore();
+    flushSync(onMore);
+    list.current?.children[had]?.querySelector<HTMLElement>("a:not([tabindex='-1'])")?.focus();
+  };
+  return (
+    <button type="button" className={className} onClick={more}>
+      {children}
+    </button>
+  );
+}
+
 const grouped = new Intl.NumberFormat("en-IN");
 
 export function Check({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
@@ -140,12 +219,22 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 }
 
 /** Stands in for a page whose prices are on their way, in roughly the shape it will have. */
-export function Loading({ label = "Loading prices", form }: { label?: string; form?: boolean }) {
+/** Holds the page's shape while prices load. What we can already say, its title, is there from the start. */
+export function Loading({ title, form }: { title?: ReactNode; form?: boolean }) {
   return (
-    <div className="page loading" role="status">
-      <span className="sr-only">{label}</span>
-      <div className="skeleton" style={{ height: 56, width: "min(620px, 85%)" }} />
-      {form && <div className="skeleton" style={{ height: 150 }} />}
+    <div className="page loading">
+      {title ? (
+        <header className={form ? "plan-head" : undefined}>
+          <h1>{title}</h1>
+          <p className="lede" role="status">Getting the latest hotel prices.</p>
+          {form && <div className="skeleton loading-form" />}
+        </header>
+      ) : (
+        <>
+          <span className="sr-only" role="status">Getting the latest hotel prices.</span>
+          <div className="skeleton" style={{ height: 56, width: "min(620px, 85%)" }} />
+        </>
+      )}
       <div>
         {[0, 1, 2].map((i) => (
           <div key={i} className="loading-row">

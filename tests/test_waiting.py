@@ -13,8 +13,8 @@ from hotelwatch.pricelog import Check, HotelLog
 SINCE = date(2026, 11, 14)
 
 
-def _check(day: date, price: float | None) -> Check:
-    return Check(f"{day}T04:00:00+00:00", {"A": price, "B": price * 1.01} if price else {})
+def _check(day: date, price: float | None, why: str = "sweep") -> Check:
+    return Check(f"{day}T04:00:00+00:00", {"A": price, "B": price * 1.01} if price else {}, why)
 
 
 def _archive(windows: int, after: float | None, hotels: int = 120) -> dict[str, HotelLog]:
@@ -82,6 +82,27 @@ def test_a_price_we_set_aside_is_not_sold_out() -> None:
     assert waiting.score_window(logs, start)["saved"] == -waiting.SOLD_OUT_LOSS
     for checks in logs["h0"].stays.values():
         checks[-1] = Check(checks[-1].seen, {}, dummies={"A": 200000, "B": 200000})
+    assert waiting.score_window(logs, start)["stays"] == 0
+
+
+def test_stays_checked_every_fortnight_are_scored() -> None:
+    start = SINCE + timedelta(days=21)
+    for late in (0, 13):  # the last check before a window can be almost a fortnight old
+        turns = [(-42, 100), (-28, 100), (-14, 100), (0, 120), (14, 90)]
+        checks = [_check(start + timedelta(days=n - late), p) for n, p in turns]
+        logs = {"h": HotelLog(stays={(start + timedelta(days=60)).isoformat(): checks})}
+        assert waiting.score_window(logs, start)["saved"] == 0.25
+    checks.pop(3)  # nothing for a month before
+    assert waiting.score_window(logs, start)["stays"] == 0
+
+
+def test_a_stay_picked_for_being_cheap_does_not_count() -> None:
+    """It goes back to normal, which is no price to wait on."""
+    start = SINCE + timedelta(days=21)
+    logs = _archive(1, 100, hotels=1)
+    assert waiting.score_window(logs, start)["stays"] == 1
+    for checks in logs["h0"].stays.values():
+        checks[:3] = [Check(c.seen, c.sites, "recheck") for c in checks[:3]]
     assert waiting.score_window(logs, start)["stays"] == 0
 
 

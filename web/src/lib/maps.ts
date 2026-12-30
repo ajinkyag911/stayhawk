@@ -1,13 +1,13 @@
 // Links that open the right thing in Google Maps (documented Maps URLs, no key needed), Google
 // Images and Google Flights.
 
-import type { FinderHotel, Place, PlaceCosts } from "./types";
-import { where } from "./stays";
+import type { Place, PlaceCosts } from "./types";
+import { where } from "./area";
 
 const q = (params: Record<string, string>) => new URLSearchParams(params).toString();
 
 /** What to type into a map search so it lands on this hotel and not a namesake. */
-export const hotelQuery = (h: Pick<FinderHotel, "name" | "area">, place?: Pick<Place, "name" | "country">) => {
+export const hotelQuery = (h: { name: string; area: string }, place?: Pick<Place, "name" | "country">) => {
   const near = where(h, place)
     .split(", ")
     .filter((part) => part && !h.name.toLowerCase().includes(part.toLowerCase()));

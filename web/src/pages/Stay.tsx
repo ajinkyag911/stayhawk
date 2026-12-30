@@ -1,11 +1,14 @@
 import { useMemo } from "react";
 import type { FinderData, FinderHotel, Stay } from "../lib/types";
-import { addDays, ago, fmtDate, fmtShortDay, inr, isoDay, localDate, monthName, plural, stayRange } from "../lib/format";
+import { where } from "../lib/area";
+import { useAbout } from "../lib/about";
+import { addDays, ago, fmtDate, inr, isoDay, localDate, monthName, plural, shortDay, stayRange } from "../lib/format";
 import { replaceHash } from "../lib/history";
 import { useRefresh } from "../lib/motion";
 import { HAS_WATCHLIST, trackUrl } from "../lib/data";
+import { hotelsIn, monthsAhead } from "../lib/months";
 import { priceOption, priceTrip, usualRange } from "../lib/plan";
-import { isDeal, isLow, isNew, moveText, noReliablePrice, perNight, siteNotes, trustText, verdict, where } from "../lib/stays";
+import { between, estimateText, isDeal, isEarly, isLow, isNew, moveText, noReliablePrice, perNight, siteNotes, trustText, verdict } from "../lib/stays";
 import { useTrip } from "../lib/trip";
 import { usePlace } from "../lib/usePlace";
 import { DateChart, PriceCalendar, RangeBar, type CalendarDay } from "../components/Charts";
@@ -13,23 +16,34 @@ import { CostTable } from "../components/Costs";
 import { HotelTile, stayHref } from "../components/HotelCard";
 import { MapButtons, Out } from "../components/MapLinks";
 import { IconExternal } from "../components/Icons";
-import { Empty, Photo, Rating, SectionHead } from "../components/ui";
+import { Empty, Photo, Rating, SectionHead, Tag } from "../components/ui";
 
 const ROUGH = "That is a rough guess, as we have checked few hotels around these dates.";
 
-function DayPrices({ stay, day, nights, usual, thin }: { stay: Stay | undefined; day: string; nights: number; usual: { mid: number; lo: number; hi: number } | null; thin: boolean }) {
+interface DayProps {
+  stay: Stay | undefined;
+  day: string;
+  nights: number;
+  usual: { mid: number; lo: number; hi: number } | null;
+  /** Priced dates behind the usual price. */
+  dates: number | null;
+  thin: boolean;
+  low: boolean;
+}
+
+function DayPrices({ stay, day, nights, usual, dates, thin, low }: DayProps) {
   const sites = Object.entries(stay?.sites ?? {}).sort((a, b) => a[1] - b[1]);
   const moves = stay?.moves ?? [];
-  const low = stay?.p != null && !stay.few && !thin && isLow(stay.p, usual);
+  const few = isEarly(dates) ? `, from ${plural(dates, "check")}` : "";
   const usually = usual && (
     <>
-      This stay usually costs about <strong>{inr(Math.round(usual.mid / 100) * 100)}</strong>.{thin && ` ${ROUGH}`}
+      This stay usually costs about <strong>{inr(Math.round(usual.mid / 100) * 100)}</strong>{few}.{thin && ` ${ROUGH}`}
     </>
   );
   return (
     <aside className="day" aria-live="polite" ref={useRefresh<HTMLElement>(day)}>
       <h3>
-        {fmtShortDay.format(localDate(day))} to {fmtShortDay.format(localDate(addDays(day, nights)))}
+        {shortDay(day)} to {shortDay(addDays(day, nights))}
       </h3>
       {stay?.p != null ? (
         <>
@@ -37,7 +51,7 @@ function DayPrices({ stay, day, nights, usual, thin }: { stay: Stay | undefined;
             <strong className={low ? "save" : undefined}>{inr(stay.p)}</strong> <span className="muted">{inr(perNight(stay.p, nights))} a night</span>
           </p>
           {usual && <RangeBar price={stay.p} lo={usual.lo} hi={usual.hi} save={low} />}
-          {usual && <p className="small muted">The shaded part is the usual range for these dates.{thin && ` ${ROUGH}`}</p>}
+          {usual && <p className="small muted">The shaded part is the usual range for these dates{few}.{thin && ` ${ROUGH}`}</p>}
           <table className="mini">
             <caption>Total by site, checked {ago(stay.seen)}</caption>
             <tbody>
@@ -91,7 +105,7 @@ export function StayPage({ data, hotelKey, when }: { data: FinderData; hotelKey:
   if (!hotel) {
     return (
       <div className="page">
-        <Empty title="We no longer follow this hotel">
+        <Empty title="We have no recent prices for this hotel">
           <a href="#/stays">See all hotels</a>
         </Empty>
       </div>
@@ -108,14 +122,15 @@ function HotelView({ data, hotel, when }: { data: FinderData; hotel: FinderHotel
   const place = data.places.find((p) => p.id === hotel.loc)!;
   const { trip, overrides } = useTrip();
   const { detail, failed } = usePlace(place.id);
+  const about = useAbout(hotel.key);
   const best = hotel.best;
   // The address holds the day being looked at, so a reload or a shared link shows the same thing.
   const day = when && usable(when, data.from) ? when : null;
-  const inMonth = !day && when && hotel.months[when] ? when : null;
-  const picked = day ?? (inMonth ? hotel.months[inMonth][1] : (best?.d ?? null));
+  const inMonth = !day && when && monthsAhead(data).includes(when) ? when : null;
+  const picked = day ?? (inMonth ? (hotel.months[inMonth]?.d ?? null) : (best?.d ?? null));
   const month = picked?.slice(0, 7) ?? inMonth ?? data.from.slice(0, 7);
   const setPicked = (d: string) => replaceHash(stayHref(hotel, d));
-  const v = best && verdict(best);
+  const v = best && verdict(best, hotel.dates, data.nights);
   const full = detail?.hotels[hotel.key];
   const range = detail?.range ?? [0, 0];
 
@@ -131,28 +146,28 @@ function HotelView({ data, hotel, when }: { data: FinderData; hotel: FinderHotel
     }
     const usual = new Map(band.map((b) => [b.d, b]));
     const thin = new Set(detail?.thin);
-    const low = (s: Stay) => s.p != null && !s.few && !thin.has(s.d) && isLow(s.p, usual.get(s.d) ?? null);
+    const low = (s: Stay) => (s.d === hotel.best?.d ? hotel.best.deal : s.p != null && s.ok !== 0 && !s.few && !thin.has(s.d) && isLow(s.p, usual.get(s.d) ?? null, hotel.dates, data.low));
     for (const s of stays.values()) days.set(s.d, { ...days.get(s.d), price: s.p, low: low(s), unreliable: noReliablePrice(s) });
     const points = [...stays.values()].flatMap((s) => (s.p != null ? [{ d: s.d, value: s.p, low: low(s), best: s.d === hotel.best?.d }] : []));
     return { days, band, points, stays };
-  }, [detail, full, hotel]);
+  }, [detail, full, hotel, data]);
   const last = [...days.keys()].sort().pop() ?? data.to;
   const usualOn = (d: string) => usualRange(full?.level ?? null, full?.spread ?? null, detail?.levels[d], range as [number, number]);
 
   // The trip follows the picked day: its checked price, or else what the stay usually costs then.
   const cost = (() => {
-    if (!picked) return priceOption(data, place, hotel, trip, month, overrides);
+    if (!picked) return priceOption(data, place, hotel, trip, month, overrides, true);
     const stay = stays.get(picked);
     if (stay && stay.p == null) return null; // nothing on sale, or no price to believe
     const cheapest = hotel.months[month];
-    const known = stay ?? (picked === best?.d ? best : picked === cheapest?.[1] ? { p: cheapest[0], few: cheapest[3] } : null);
+    const known = stay ?? (picked === best?.d ? best : picked === cheapest?.d ? cheapest : null);
     const price = known?.p ?? null;
     const standard = price ?? usualOn(picked)?.mid;
-    return standard ? priceTrip(data, place, hotel, trip, month, { standard, date: picked, seen: price != null, few: known?.few }, overrides) : null;
+    return standard ? priceTrip(data, place, hotel, trip, month, { standard, date: picked, seen: price != null, few: known?.few ?? (picked === cheapest?.d ? cheapest.few : undefined) }, overrides) : null;
   })();
   const gap = (h: FinderHotel) => Math.abs(Math.log((h.usual ?? 0) / (hotel.usual ?? 1)));
-  const similar = data.hotels
-    .filter((h) => h.loc === hotel.loc && h.key !== hotel.key && h.best && h.usual)
+  const similar = hotelsIn(data, hotel.loc)
+    .filter((h) => h.key !== hotel.key && h.best && h.usual)
     .sort((x, y) => gap(x) - gap(y))
     .slice(0, 4);
 
@@ -162,11 +177,14 @@ function HotelView({ data, hotel, when }: { data: FinderData; hotel: FinderHotel
         <a href="#/stays">Hotels</a> <span aria-hidden="true">/</span> <a href={`#/stays/${place.id}`}>{place.name}</a>
       </nav>
       <header className="stay-head">
-        <Photo src={hotel.image} width={1200} alt={`${hotel.name}`} eager />
+        <Photo src={about.image} width={1200} alt={`${hotel.name}`} eager />
         <div>
           <h1>{hotel.name}</h1>
-          <p className="meta">
-            {hotel.type} in {where(hotel, place)} <span className="sep" /> <Rating value={hotel.rating} count={hotel.reviews} />
+          <p className="meta card-meta">
+            <span className="area">
+              {about.type} in {where(about, place)}
+            </span>{" "}
+            <span className="sep" /> <Rating value={hotel.rating} count={hotel.reviews} />
           </p>
           {best && v ? (
             <div className="best">
@@ -174,22 +192,34 @@ function HotelView({ data, hotel, when }: { data: FinderData; hotel: FinderHotel
                 <strong>{inr(perNight(best.p, data.nights))}</strong> a night
               </p>
               <p>
-                {inr(best.p)} for {plural(data.nights, "night")} from {fmtShortDay.format(localDate(best.d))}, found on {best.site}
+                {inr(best.p)} for {plural(data.nights, "night")} from {shortDay(best.d)}, found on {best.site}
               </p>
               <p className={v.save ? "save" : "muted"}>{v.text}</p>
               <p className="small muted">
                 {trustText(best)}. Checked {ago(best.seen)}, for two people, usually before taxes.
                 {isDeal(best) && best.label === "great" && " Prices this far below usual last a few days about half the time, so don’t count on it staying."}
               </p>
-              {isNew(hotel.since) && (
-                <p className="small muted">We have only followed this hotel since {fmtDate.format(localDate(hotel.since!))}, so its usual price is a first estimate from its other dates.</p>
+              {isEarly(hotel.dates) ? (
+                <p className="small muted">Its usual price is a first estimate so far{!v.text.startsWith("Usually") && best.lo != null && best.hi != null && `, ${between(best.lo / data.nights, best.hi / data.nights)} a night for these dates`}.</p>
+              ) : (
+                hotel.dates == null &&
+                isNew(about.since) && (
+                  <p className="small muted">We have only followed this hotel since {fmtDate.format(localDate(about.since!))}, so its usual price is a first estimate from its other dates.</p>
+                )
               )}
             </div>
           ) : (
-            <p className="muted">No recent price for this hotel.</p>
+            <div className="best">
+              {hotel.usual && (
+                <p className="best-price guess">
+                  <strong>{inr(Math.round(hotel.usual / 50) * 50)}</strong> a night <Tag>Our estimate</Tag>
+                </p>
+              )}
+              <p className="muted">{estimateText(hotel, null)}</p>
+            </div>
           )}
           <p className="actions">
-            <Out className="btn btn-primary" href={hotel.url}>
+            <Out className="btn btn-primary" href={about.url}>
               Compare on TripAdvisor <IconExternal size={15} />
             </Out>
           </p>
@@ -204,15 +234,19 @@ function HotelView({ data, hotel, when }: { data: FinderData; hotel: FinderHotel
         ) : !detail ? (
           <div className="skeleton dates-wait" />
         ) : days.size === 0 ? (
-          <Empty title="No prices yet">This hotel was added recently. Its first prices arrive with the next daily check.</Empty>
+          <Empty title="No prices by date yet">We check more dates every day.</Empty>
         ) : (
           <div className="dates">
             <div>
-              <PriceCalendar from={data.from} to={last} days={days} selected={picked} onPick={setPicked} />
+              <PriceCalendar from={data.from} to={last} days={days} selected={picked} openAt={inMonth} onPick={setPicked} />
               {band.length > 1 && (
                 <section aria-labelledby="season">
                   <h3 id="season">Against its usual price</h3>
-                  <p>Dots are checked prices, green when below the usual range, unless only a few sites have that price. The shaded range holds about eight prices in ten.</p>
+                  <p>
+                    {isEarly(hotel.dates)
+                      ? `Dots are checked prices. The shaded range should hold about eight in ten, but with only ${plural(hotel.dates, "check")} behind it, it is too early to call any of them low.`
+                      : `Dots are checked prices, green when under the usual range and at least ${data.low.pct}% below the usual price, unless only a few sites have them. The shaded range holds about eight prices in ten.`}
+                  </p>
                   <DateChart
                     band={band}
                     points={points}
@@ -226,7 +260,7 @@ function HotelView({ data, hotel, when }: { data: FinderData; hotel: FinderHotel
                       const event = place.events.find((e) => e.start <= d && e.end >= d);
                       return (
                         <>
-                          <span>{fmtShortDay.format(localDate(d))}</span>
+                          <span>{shortDay(d)}</span>
                           {s?.p != null && <strong>{inr(s.p)}</strong>}
                           {noReliablePrice(s) && <span>No reliable price</span>}
                           {u && (
@@ -242,7 +276,15 @@ function HotelView({ data, hotel, when }: { data: FinderData; hotel: FinderHotel
                 </section>
               )}
             </div>
-            {picked && <DayPrices stay={stays.get(picked)} day={picked} nights={data.nights} usual={usualOn(picked)} thin={detail.thin?.includes(picked) ?? false} />}
+            {picked ? (
+              <DayPrices stay={stays.get(picked)} day={picked} nights={data.nights} usual={usualOn(picked)} dates={hotel.dates} thin={detail.thin?.includes(picked) ?? false} low={days.get(picked)?.low ?? false} />
+            ) : (
+              <aside className="day">
+                <h3>Any time in {monthName(month)}</h3>
+                <p>{estimateText(hotel, month, place.months[month] ?? null)}</p>
+                <p className="small muted">Pick a day to see what we know about it.</p>
+              </aside>
+            )}
           </div>
         )}
       </section>
@@ -278,7 +320,7 @@ function HotelView({ data, hotel, when }: { data: FinderData; hotel: FinderHotel
       {HAS_WATCHLIST && (
         <p className="muted small">
           Run this site yourself?{" "}
-          <Out href={trackUrl({ key: hotel.key, name: hotel.name, url: hotel.url, location: hotel.loc }, data.nights)}>Add this hotel to the watchlist</Out> through GitHub to have it checked several
+          <Out href={trackUrl({ key: hotel.key, name: hotel.name, url: about.url, location: hotel.loc }, data.nights)}>Add this hotel to the watchlist</Out> through GitHub to have it checked several
           times a day.
         </p>
       )}

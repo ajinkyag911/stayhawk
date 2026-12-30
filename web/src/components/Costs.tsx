@@ -125,8 +125,8 @@ export function CostSources({ data }: { data: FinderData }) {
       <summary>How these totals are worked out</summary>
       <div className="how-body">
         <p>
-          <strong>Hotels</strong> are real prices for {data.nights} nights and two people sharing, checked on travel sites. Nights beyond that are counted at the
-          hotel's usual price on those dates, shorter stays are scaled down, and {costs.hotel_tax_pct}% is added because most sites leave taxes off the first price they show.
+          <strong>Hotels</strong> are prices we saw on travel sites for {data.nights} nights and two people sharing. Where we have no reliable price for a month, we estimate it from what the hotel
+          usually charges, and say so. Nights beyond {data.nights} are counted at the hotel's usual price on those dates, shorter stays are scaled down, and {costs.hotel_tax_pct}% is added because most sites leave taxes off the first price they show.
         </p>
         <p>
           <strong>Flights</strong> are our own estimate, because live fares are not free to collect. {costs.flights.note} Check a live fare before you book anything, then type it in and the totals

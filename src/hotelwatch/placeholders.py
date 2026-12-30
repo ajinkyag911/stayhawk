@@ -15,6 +15,13 @@ four nights was at ₹14.7 lakh on six sites. Two signs give such prices away:
 What a hotel normally charges is its own level times the date index (``pricing.py``). The level is
 taken from the lowest quarter of its dates, so it holds until three dates in four are dummies.
 
+A hotel with under five priced dates has no such level yet. It is held against the lowest price any
+one site has listed for it, and only the first sign counts. Tried on hotels cut to 1 to 4 random
+stays from the real archive, that lost 3 of 23,000 real prices and set aside one dummy in four: the
+rest are from hotels where no site has shown a real price yet. Comparing with the place can't settle
+those, as real prices in Langkawi reach 17 times the typical one and dummies start at twice. They
+stay, without a deal label, until the hotel's next price.
+
 The archive keeps every price. These are only set aside when it is read.
 """
 
@@ -52,25 +59,38 @@ class Placeholders:
         season = fit_season(prices)
         self._index = season.index
         self._level: dict[str, float] = {}
+        self._lowest: dict[str, float] = {}  # for hotels with too few dates for a level
         for hotel, days in prices.items():
             levels = [v / i for day, v in days.items() if (i := season.index_near(day))]
             if len(levels) >= MIN_DATES_PER_HOTEL:
                 self._level[hotel] = quantile(levels, 0.25)
+            elif levels:
+                self._lowest[hotel] = min(
+                    total / i
+                    for day, seen in checks[hotel].items()
+                    if (i := season.index_near(day))
+                    for sites in seen
+                    for total in sites.values()
+                )
         self._peak_near = cache(self._find_peak_near)
         self._repeated = self._find_repeated(checks)
 
     def __call__(self, hotel: str, day: str, site: str, total: float) -> bool:
-        level = self._level.get(hotel)
-        if level is None:  # too little history to judge
+        level = self._level.get(hotel) or self._lowest.get(hotel)
+        if level is None:  # nothing to judge by
             return False
         # A date without an index might be a holiday, so it gets the season's highest.
         peak = self._peak_near(day) or max(self._index.values())
         if total >= FAR_ABOVE * level * peak:
             return True
-        return total >= self._twice_normal(hotel, day) and any(
-            first - WEEK <= date.fromisoformat(day) <= last + WEEK
-            and abs(total / repeated - 1) <= CLOSE_TO_REPEATED
-            for repeated, first, last in self._repeated.get((hotel, site), ())
+        return (
+            hotel in self._level
+            and total >= self._twice_normal(hotel, day)
+            and any(
+                first - WEEK <= date.fromisoformat(day) <= last + WEEK
+                and abs(total / repeated - 1) <= CLOSE_TO_REPEATED
+                for repeated, first, last in self._repeated.get((hotel, site), ())
+            )
         )
 
     def _find_peak_near(self, day: str) -> float | None:

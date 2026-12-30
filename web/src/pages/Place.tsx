@@ -1,24 +1,26 @@
 import { useMemo } from "react";
 import type { FinderData } from "../lib/types";
-import { addDays, ago, fmtDate, fmtShortDay, inr, localDate, monthName, plural, stayRange, todayIso } from "../lib/format";
+import { addDays, ago, fmtDate, inr, localDate, monthName, plural, shortDay, stayRange, stretch, todayIso } from "../lib/format";
 import { flightsUrl, mapUrl, nearbyUrl } from "../lib/maps";
+import { hotelsIn, monthsAhead } from "../lib/months";
 import { fareEstimate, fareKey, planPlace, visaFor, weatherIn, type PlacePlan, type Trip } from "../lib/plan";
 import { isNew } from "../lib/stays";
 import { useTrip } from "../lib/trip";
-import { usePlace } from "../lib/usePlace";
 import { DateChart } from "../components/Charts";
 import { HotelTile } from "../components/HotelCard";
 import { Out } from "../components/MapLinks";
 import { IconCompass, IconFood, IconMap, IconPlane } from "../components/Icons";
-import { Delta, Empty, Fact, Facts, SectionHead } from "../components/ui";
+import { Empty, Fact, Facts, Move, SectionHead } from "../components/ui";
 
 const VISA = { none: "Not needed", arrival: "On arrival", evisa: "E-visa", visa: "Needed" };
 
 export function PlacePage({ data, id }: { data: FinderData; id: string }) {
   const place = data.places.find((p) => p.id === id);
   const { trip, overrides } = useTrip();
-  const { detail } = usePlace(place?.id);
-  const band = useMemo(() => (place?.usual ? Object.entries(detail?.levels ?? {}).map(([d, l]) => ({ d, mid: place.usual! * l })) : []), [detail, place]);
+  const band = useMemo(() => {
+    const { usual, levels } = place ?? {};
+    return usual && levels ? levels.v.flatMap((l, i) => (l == null ? [] : [{ d: addDays(levels.from, i), mid: usual * l }])) : [];
+  }, [place]);
   const best = useMemo(() => (place ? planPlace(data, place, { ...trip, month: "any" }, overrides, todayIso()) : null), [data, place, trip, overrides]);
   const asked = useMemo(() => (place && trip.month !== "any" ? planPlace(data, place, trip, overrides, todayIso()) : null), [data, place, trip, overrides]);
   const plan = asked ?? best;
@@ -32,16 +34,16 @@ export function PlacePage({ data, id }: { data: FinderData; id: string }) {
     );
   }
   const costs = data.costs.places[place.id];
-  const start = addDays(data.from, 7).slice(0, 7); // skip a month that is all but over
-  const months = Array.from({ length: 12 }, (_, i) => addDays(`${start}-01`, i * 30.44 + 5).slice(0, 7)).filter((m, i, all) => all.indexOf(m) === i);
-  const cheapest = Object.entries(place.months).sort((a, b) => a[1] - b[1])[0];
+  const months = monthsAhead(data);
+  const start = months[0];
+  const cheapest = months.flatMap((m): [string, number][] => (place.months[m] ? [[m, place.months[m]]] : [])).sort((a, b) => a[1] - b[1])[0];
   const visa = visaFor(data.costs, place, addDays(data.from, 14));
   const ownFare = overrides.fare[fareKey(trip.from, place, plan?.month ?? start)];
   const fare = ownFare ?? fareEstimate(data.costs, trip.from, place, plan?.month ?? start);
   const city = data.costs.origins.find((o) => o.id === trip.from)?.city;
   const name = `${place.name}, ${place.country}`;
-  const top = data.hotels.filter((h) => h.loc === place.id && h.best).slice(0, 8);
-  const since = data.hotels.reduce<string | null>((a, h) => (h.loc === place.id && h.since && (!a || h.since < a) ? h.since : a), null);
+  const hotels = hotelsIn(data, place.id);
+  const top = hotels.filter((h) => h.best).slice(0, 8);
   const out = plan?.option.date ?? addDays(data.from, 30);
   const totals = new Map(plan?.months.map((m) => [m.month, m.total]));
 
@@ -82,7 +84,7 @@ export function PlacePage({ data, id }: { data: FinderData; id: string }) {
       </header>
 
       <Facts>
-        <Fact label="Typical hotel" note={place.week ? <>Last 7 days: {Math.abs(place.week.pct) < 0.05 ? "no change" : <Delta pct={place.week.pct} />}</> : "a night, two people"}>
+        <Fact label="Typical hotel" note={place.recent ? <>Past {stretch(place.recent.days)}: <Move pct={place.recent.pct} same="about the same" /></> : "a night, two people"}>
           {inr(place.usual)}
         </Fact>
         {fare != null && (
@@ -122,7 +124,7 @@ export function PlacePage({ data, id }: { data: FinderData; id: string }) {
               const event = place.events.find((e) => e.start <= d && e.end >= d);
               return (
                 <>
-                  <span>{fmtShortDay.format(localDate(d))}</span>
+                  <span>{shortDay(d)}</span>
                   <strong>{inr(Math.round(b.mid / 50) * 50)} a night</strong>
                   {event && <span>{event.name}</span>}
                 </>
@@ -198,7 +200,7 @@ export function PlacePage({ data, id }: { data: FinderData; id: string }) {
 
       {top.length > 0 && (
         <section aria-labelledby="hotels">
-          <SectionHead id="hotels" title={`Hotels in ${place.name}`} action={<a className="more" href={`#/stays/${place.id}`}>All {place.priced} hotels</a>} />
+          <SectionHead id="hotels" title={`Hotels in ${place.name}`} action={<a className="more" href={`#/stays/${place.id}`}>All {plural(hotels.length, "hotel")}</a>} />
           <ul className="tiles">
             {top.map((h) => (
               <HotelTile key={h.key} hotel={h} place={place} nights={data.nights} />
@@ -209,7 +211,7 @@ export function PlacePage({ data, id }: { data: FinderData; id: string }) {
       {place.updated && (
         <p className="muted small">
           Hotel prices in {place.name} last checked {ago(place.updated)}.
-          {since && isNew(since) && ` We only started on ${fmtDate.format(localDate(since))}, so these are early figures.`}
+          {place.since && isNew(place.since) && ` We only started on ${fmtDate.format(localDate(place.since))}, so these are early figures.`}
         </p>
       )}
     </div>

@@ -1,46 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Costs, FinderData, FinderHotel, Place } from "../src/lib/types";
-import {
-  DEFAULT_TRIP, NO_OVERRIDES, cheapestTotals, fareEstimate, holdOrder, kilometres, lengthFactor, levelOn, monthsAhead, monthsCovered, planPlace, priceOption, rankPlaces, readTrip, roomsFor, suggest,
-  usualRange, visaFor, weatherIn, type Choice, type Trip,
-} from "../src/lib/plan";
-
-const climate = (hi: number, wet: number) => Array.from({ length: 12 }, () => [hi, hi - 8, wet] as [number, number, number]);
-
-const costs: Costs = {
-  checked: "2026-12-29",
-  passport: "Indian",
-  origins: [{ id: "DEL", city: "Delhi", lat: 28.57, lng: 77.1 }],
-  flights: { base: 5000, per_km: 10, months: { "12": 1.2, "2": 0.8 }, europe_months: { "7": 1.5 }, error_pct: 20, note: "" },
-  hotel_tax_pct: 10,
-  visas: {
-    TH: { need: "none", fee: 0, text: "" },
-    MY: { need: "visa", fee: 3500, text: "", lead_days: 14, from: "2027-01-01" },
-    GB: { need: "visa", fee: 16000, text: "", lead_days: 30 },
-  },
-  places: {
-    phuket: { airport: { code: "HKT", name: "Phuket", lat: 8.11, lng: 98.31 }, daily: [1000, 3000], climate: climate(31, 2) },
-    langkawi: { airport: { code: "LGK", name: "Langkawi", lat: 6.33, lng: 99.73 }, daily: [1000, 3000], transfer: 500, climate: climate(31, 20) },
-    london: { airport: { code: "LHR", name: "Heathrow", lat: 51.47, lng: -0.45 }, daily: [4000, 9000], climate: climate(8, 6) },
-  },
-  sources: [],
-};
-
-const place = (id: string, code: string, months: Record<string, number> = {}): Place => ({
-  id, code, name: id, country: code, hotels: 3, priced: 3, updated: null, usual: 5000, months, levels: null, events: [], week: null, month: null, lengths: {},
-});
-
-let n = 0;
-const hotel = (loc: string, nightly: number, extra: Partial<FinderHotel> = {}): FinderHotel => ({
-  key: `h${n++}`, loc, name: `Hotel ${n}`, area: "", type: "Hotel", rating: 4.5, reviews: 500, url: "", image: null, lat: null, lng: null, since: null,
-  usual: nightly, best: null, months: { "2027-02": [nightly * 4, "2027-02-10", 1] }, peers: null, value: null, score: 0, ...extra,
-});
-
-const make = (places: Place[], hotels: FinderHotel[]): FinderData => ({
-  generated_at: "", nights: 4, adults: 2, from: "2026-12-30", to: "2027-04-28", far: "2027-10-25", checks: 0, places, hotels, drops: [], lead: [],
-  waiting: { since: null, windows: 0, needed: 10, ready_on: null, ready: false, stays: 0, hotels: 0, windows_with_signal: 0, windows_won: 0, saved_pct: null },
-  costs,
-});
+import { costs, hotel, make, place } from "./fixtures";
+import type { FinderHotel } from "../src/lib/types";
+import { monthsAhead, monthsCovered } from "../src/lib/months";
+import { DEFAULT_TRIP, NO_OVERRIDES, cheapestTotals, fareEstimate, holdOrder, kilometres, lengthFactor, levelOn, planPlace, priceOption, rankPlaces, readTrip, roomsFor, usualRange, visaFor, weatherIn, type Choice, type Trip } from "../src/lib/plan";
 
 const TODAY = "2026-12-29";
 const trip: Trip = { from: "DEL", people: 2, nights: 4, month: "any", budget: 200000, style: "careful" };
@@ -51,7 +13,7 @@ describe("fares", () => {
     expect(kilometres(costs.origins[0], costs.places.london.airport)).toBeLessThan(6800);
   });
   it("grows with distance and follows the season", () => {
-    const phuket = place("phuket", "TH");
+    const phuket = place("phuket", "TH", { "2027-02": 1 });
     const usual = fareEstimate(costs, "DEL", phuket, "2027-05")!;
     expect(usual % 500).toBe(0);
     expect(fareEstimate(costs, "DEL", phuket, "2027-12")!).toBeGreaterThan(usual);
@@ -65,7 +27,7 @@ describe("fares", () => {
 });
 
 describe("trip cost", () => {
-  const phuket = place("phuket", "TH");
+  const phuket = place("phuket", "TH", { "2027-02": 1 });
   const data = make([phuket], [hotel("phuket", 5000)]);
   it("adds up its own lines", () => {
     const o = priceOption(data, phuket, data.hotels[0], trip, "2027-02", NO_OVERRIDES)!;
@@ -95,14 +57,13 @@ describe("trip cost", () => {
     expect(free.lines.find((l) => l.id === "entry")).toMatchObject({ label: "Airport transfer", total: 500 * 2 });
   });
   it("warns when only a few sites have the hotel's price", () => {
-    const few = hotel("phuket", 5000, { months: { "2027-02": [20000, "2027-02-10", 1, [3, 9]] } });
+    const few = hotel("phuket", 5000, { months: { "2027-02": { d: "2027-02-10", p: 20000, few: [3, 9] } } });
     const d = make([phuket], [few]);
     const o = priceOption(d, phuket, few, trip, "2027-02", NO_OVERRIDES)!;
     expect(o.lines.find((l) => l.id === "stay")!.detail).toContain("Only 3 of 9 sites have this price.");
     // Between two equal hotels, the one more sites agree on is suggested first.
     const sure = hotel("phuket", 5000);
-    const both = [few, sure].map((h) => priceOption(d, phuket, h, trip, "2027-02", NO_OVERRIDES)!);
-    expect(suggest(both, trip)[0].hotel).toBe(sure);
+    expect(planPlace(make([phuket], [few, sure]), phuket, trip, NO_OVERRIDES, TODAY)!.option.hotel).toBe(sure);
   });
   it("applies a visa rule only from the day it starts", () => {
     const langkawi = place("langkawi", "MY");
@@ -123,12 +84,21 @@ describe("stays longer or shorter than the ones we check", () => {
   // Dear from 14 February on: typical until then, twice that afterwards.
   const v = Array.from({ length: 28 }, (_, i) => (i < 13 ? 1 : 2));
   const phuket = { ...place("phuket", "TH"), levels: { from: "2027-02-01", v } };
-  const h = hotel("phuket", 5000, { months: { "2027-02": [16000, "2027-02-10", 1] } }); // a 20% bargain
+  const h = hotel("phuket", 5000, { months: { "2027-02": { d: "2027-02-10", p: 16000 } } }); // a 20% bargain
   const d = make([phuket], [h]);
   const plan = (nights: number) => priceOption(d, phuket, h, { ...trip, nights }, "2027-02", NO_OVERRIDES)!;
   it("counts extra nights at the usual price on their own dates", () => {
     expect(plan(4).room).toBe(16000);
     expect(plan(6).room).toBe(16000 + 2 * 10000);
+  });
+  it("adds up those nights day by day, over gaps and past the last day it knows", () => {
+    const gaps = { ...phuket, months: { "2027-02": 1.25, "2027-03": 0.8 }, levels: { from: "2027-02-01", v: v.map((l, i) => (i % 5 === 3 ? null : l + i / 100)) } };
+    const late = hotel("phuket", 5000, { months: { "2027-02": { d: "2027-02-20", p: 16000 } } });
+    for (const nights of [5, 8, 12, 21]) {
+      const extra = Array.from({ length: nights - 4 }, (_, i) => levelOn(gaps, `2027-02-${20 + 4 + i}`.replace(/02-(29|3\d|4\d)$/, (_, n) => `03-${String(n - 28).padStart(2, "0")}`)));
+      const want = 16000 + 5000 * extra.reduce((x, l) => x + l, 0);
+      expect(Math.abs(priceOption(make([gaps], [late]), gaps, late, { ...trip, nights }, "2027-02", NO_OVERRIDES)!.room - want)).toBeLessThanOrEqual(1);
+    }
   });
   it("scales shorter stays down", () => expect(plan(2).room).toBe(8000));
   it("says which part is an estimate", () => {
@@ -144,32 +114,65 @@ describe("stays longer or shorter than the ones we check", () => {
 });
 
 describe("suggestions", () => {
-  const phuket = place("phuket", "TH");
+  const phuket = place("phuket", "TH", { "2027-02": 1 });
   const hotels = [3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 20000].map((v) => hotel("phuket", v));
   const data = make([phuket], hotels);
-  const options = (t: Trip) => hotels.map((h) => priceOption(data, phuket, h, t, "2027-02", NO_OVERRIDES)!);
+  const suggest = (t: Trip) => planPlace(data, phuket, t, NO_OVERRIDES, TODAY)!.options;
   it("shows careful travellers cheaper hotels than comfortable ones", () => {
-    const careful = suggest(options(trip), trip);
-    const comfy: Trip = { ...trip, style: "comfortable" };
-    const comfortable = suggest(options(comfy), comfy);
+    const careful = suggest(trip);
+    const comfortable = suggest({ ...trip, style: "comfortable" });
     expect(careful).toHaveLength(3);
     expect(Math.max(...careful.map((o) => o.room))).toBeLessThanOrEqual(6000 * 4);
     expect(Math.min(...comfortable.map((o) => o.room))).toBeGreaterThanOrEqual(6000 * 4);
   });
   it("leads with a hotel that fits the budget when one does", () => {
-    const cheapest = Math.min(...options(trip).map((o) => o.total));
+    const cheapest = Math.min(...hotels.map((h) => priceOption(data, phuket, h, trip, "2027-02", NO_OVERRIDES)!.total));
     const tight = { ...trip, style: "comfortable" as const, budget: cheapest + 17000 };
-    const got = suggest(options({ ...tight }), tight);
-    expect(got[0].total).toBeLessThanOrEqual(tight.budget);
+    expect(suggest(tight)[0].total).toBeLessThanOrEqual(tight.budget);
   });
-  it("copes with no hotels at all", () => expect(suggest([], trip)).toEqual([]));
+  const pick = (hs: FinderHotel[], t = trip) => planPlace(make([phuket], hs), phuket, t, NO_OVERRIDES, TODAY)!;
+  const crowd = (more: FinderHotel[]) => [...Array.from({ length: 40 }, (_, i) => hotel("phuket", 3000 + i * 100, { rating: 4.4 })), ...more];
+  it("is not led by an oddly cheap hotel when there are hundreds", () => {
+    const odd = hotel("phuket", 500, { rating: 4.3 });
+    expect(pick(crowd([odd])).option.hotel).not.toBe(odd);
+    // It still decides what the place costs at the least, and leads when nothing else fits.
+    const least = priceOption(data, phuket, odd, trip, "2027-02", NO_OVERRIDES)!.total;
+    expect(cheapestTotals(make([phuket], crowd([odd])), trip, NO_OVERRIDES)).toEqual([least]);
+    expect(pick(crowd([odd]), { ...trip, budget: least }).option.hotel).toBe(odd);
+  });
+  it("counts a price from a single site as seen, but trusts one that more sites have over it", () => {
+    const lone = hotel("phuket", 4000, { months: { "2027-02": { d: "2027-02-10", p: 16000, few: [1, 1] } } });
+    const backed = hotel("phuket", 4000);
+    const plan = planPlace(make([phuket], [lone, backed]), phuket, trip, NO_OVERRIDES, TODAY)!;
+    expect(plan.option.hotel).toBe(backed);
+    const other = plan.options.find((o) => o.hotel === lone)!;
+    expect([other.seen, other.date, other.few]).toEqual([true, "2027-02-10", [1, 1]]);
+    expect(other.lines[1].detail).toContain("Only one site lists it");
+  });
+  it("prefers a price that was seen, and hotels with more dates behind them", () => {
+    const priced = { ...phuket, months: { "2027-02": 1 } };
+    const lead = (hs: FinderHotel[]) => planPlace(make([priced], hs), priced, trip, NO_OVERRIDES, TODAY)!.option.hotel;
+    const seen = hotel("phuket", 4000, { rating: 4.5 });
+    const guessed = hotel("phuket", 4000, { rating: 4.8, months: {} });
+    expect(lead([guessed, seen])).toBe(seen);
+    const [one, many] = [1, 12].map((dates) => hotel("phuket", 4000, { dates }));
+    expect(lead([one, many])).toBe(many);
+  });
+  it("fills up with hotels that fit from outside the style's price band, then with the cheapest", () => {
+    const comfy: Trip = { ...trip, style: "comfortable" };
+    const at = (nightly: number) => priceOption(data, phuket, hotel("phuket", nightly), comfy, "2027-02", NO_OVERRIDES)!.total;
+    const plan = planPlace(data, phuket, { ...comfy, budget: at(5000) }, NO_OVERRIDES, TODAY)!;
+    expect(plan.options.map((o) => o.room / 4).sort((a, b) => a - b)).toEqual([3000, 4000, 5000]);
+    expect(planPlace(data, phuket, { ...comfy, budget: at(3000) }, NO_OVERRIDES, TODAY)!.options.map((o) => o.room / 4)).toEqual([3000, 4000, 5000]);
+  });
+  it("copes with no hotels at all", () => expect(planPlace(make([phuket], []), phuket, trip, NO_OVERRIDES, TODAY)).toBeNull());
 });
 
 describe("ranking", () => {
   const phuket = place("phuket", "TH", { "2027-02": 0.8, "2027-03": 1 });
   const langkawi = place("langkawi", "MY", { "2027-02": 1 });
   const london = place("london", "GB", { "2027-02": 1 });
-  const hotels = [hotel("phuket", 5000, { months: { "2027-02": [20000, "2027-02-10", 1], "2027-03": [18000, null, 0] } }), hotel("langkawi", 5000), hotel("london", 15000)];
+  const hotels = [hotel("phuket", 5000, { usual: 4500, months: { "2027-02": { d: "2027-02-10", p: 20000 } } }), hotel("langkawi", 5000), hotel("london", 15000)];
   const data = make([phuket, langkawi, london, place("rome", "IT")], hotels);
   const total = (id: string) => planPlace(data, data.places.find((p) => p.id === id)!, trip, NO_OVERRIDES, TODAY)!.option.total;
 
@@ -191,13 +194,13 @@ describe("ranking", () => {
   });
   it("marks each place on the slider at the least budget that would include it", () => {
     // Several hotels a place, so the ones suggested change with the budget.
-    const many = make(data.places, ["phuket", "langkawi", "london"].flatMap((loc, i) => [3000, 4000, 5000, 6500, 9000, 14000].map((p) => hotel(loc, p * (i + 1), i ? {} : { months: { "2027-02": [p * 4, "2027-02-10", 1], "2027-03": [p * 3, null, 0] } }))));
+    const many = make(data.places, ["phuket", "langkawi", "london"].flatMap((loc, i) => [3000, 4000, 5000, 6500, 9000, 14000].map((p) => hotel(loc, p * (i + 1), i ? {} : { months: { "2027-02": { d: "2027-02-10", p: p * 4 }, "2027-03": { d: "2027-03-10", p: p * 3 } } }))));
     const dear = many.hotels.filter((h) => h.loc === "langkawi").pop()!.key;
     const choices: Record<string, Choice>[] = [{}, { langkawi: { hotel: dear } }, { phuket: { month: "2027-02" } }];
     for (const picks of choices) {
       for (const style of ["careful", "comfortable"] as const) {
         const t = { ...trip, style };
-        const marks = cheapestTotals(many, t, NO_OVERRIDES, TODAY, picks);
+        const marks = cheapestTotals(many, t, NO_OVERRIDES, picks);
         expect(marks).toHaveLength(3);
         for (const budget of [...marks, ...marks.map((m) => m - 1), 40000, 90000, 150000, 400000]) {
           expect(rankPlaces(many, { ...t, budget }, NO_OVERRIDES, TODAY, "match", picks).fits).toHaveLength(marks.filter((m) => m <= budget).length);
@@ -213,7 +216,7 @@ describe("ranking", () => {
     expect(monthsCovered(data)).toEqual(["2027-02", "2027-03"]);
   });
   it("holds a chosen hotel and its month", () => {
-    const h = [hotel("phuket", 5000, { months: { "2027-02": [20000, "2027-02-10", 1], "2027-03": [18000, "2027-03-03", 1] } }), hotel("phuket", 30000, { months: { "2027-02": [120000, "2027-02-11", 1], "2027-03": [120000, "2027-03-11", 1] } })];
+    const h = [hotel("phuket", 5000, { months: { "2027-02": { d: "2027-02-10", p: 20000 }, "2027-03": { d: "2027-03-03", p: 18000 } } }), hotel("phuket", 30000, { months: { "2027-02": { d: "2027-02-11", p: 120000 }, "2027-03": { d: "2027-03-11", p: 120000 } } })];
     const d = make([phuket], h);
     const best = planPlace(d, phuket, trip, NO_OVERRIDES, TODAY)!;
     const other = best.month === "2027-02" ? "2027-03" : "2027-02";
@@ -247,7 +250,7 @@ describe("ranking", () => {
   });
   it("counts the same places on the slider as in the list for a month it has to guess", () => {
     const t = { ...trip, month: "2027-09" };
-    const marks = cheapestTotals(data, t, NO_OVERRIDES, TODAY);
+    const marks = cheapestTotals(data, t, NO_OVERRIDES);
     expect(marks).toHaveLength(3);
     for (const budget of [...marks, ...marks.map((m) => m - 1)]) {
       expect(rankPlaces(data, { ...t, budget }, NO_OVERRIDES, TODAY).fits).toHaveLength(marks.filter((m) => m <= budget).length);
@@ -268,15 +271,23 @@ describe("ranking", () => {
     expect(months).toHaveLength(12);
     expect([months[0], months[11]]).toEqual(["2027-01", "2027-12"]);
   });
+  const plain = place("phuket", "TH", { "2027-02": 1 });
+  it("takes a month for a guess while the place has no price level for it, however many hotels have a price", () => {
+    const many = Array.from({ length: 30 }, (_, i) => hotel("phuket", 4000 + i * 100, { months: i < 6 ? { "2027-12": { d: "2027-12-04", p: 12000 } } : {} }));
+    const d = make([plain], many);
+    expect(monthsCovered(d)).toEqual(["2027-02"]);
+    const december = planPlace(d, plain, { ...trip, month: "2027-12" }, NO_OVERRIDES, TODAY)!;
+    expect([december.rough, december.hotels]).toEqual([true, 30]); // all of them, not just the six
+  });
   it("leaves out a month that is all but over", () => {
-    const d = make([phuket], [hotel("phuket", 5000, { months: { "2026-12": [20000, "2026-12-30", 1], "2027-02": [20000, "2027-02-10", 1] } })]);
+    const d = make([plain], [hotel("phuket", 5000, { months: { "2026-12": { d: "2026-12-30", p: 20000 }, "2027-02": { d: "2027-02-10", p: 20000 } } })]);
     expect(monthsCovered(d)).toEqual(["2027-02"]);
   });
   it("says nothing about a month until enough hotels are priced in it", () => {
-    const many = Array.from({ length: 8 }, (_, i) => hotel("phuket", 4000 + i, { months: { "2027-02": [16000, "2027-02-10", 1], ...(i < 4 ? { "2027-08": [9000, "2027-08-03", 1] } : {}) } }));
-    const d = make([phuket], many);
+    const many = Array.from({ length: 8 }, (_, i) => hotel("phuket", 4000 + i, { months: { "2027-02": { d: "2027-02-10", p: 16000 }, ...(i < 4 && { "2027-08": { d: "2027-08-03", p: 9000 } }) } }));
+    const d = make([plain], many);
     expect(monthsCovered(d)).toEqual(["2027-02"]);
-    expect(planPlace(d, phuket, trip, NO_OVERRIDES, TODAY)!.months.map((m) => m.month)).toEqual(["2027-02"]);
+    expect(planPlace(d, plain, trip, NO_OVERRIDES, TODAY)!.months.map((m) => m.month)).toEqual(["2027-02"]);
   });
   it("warns when there is no time left for the visa", () => {
     const plan = (today: string) => planPlace(data, london, { ...trip, budget: 1000000 }, NO_OVERRIDES, today)!;

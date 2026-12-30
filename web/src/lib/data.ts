@@ -1,4 +1,5 @@
 import type {
+  Abouts,
   ChangeKind,
   FinderData,
   HotelGroup,
@@ -7,6 +8,7 @@ import type {
   ScanRow,
   WatchData,
 } from "./types";
+import { unpackDetails, unpackFinder, type DetailsFile, type FirstFormat, type SecondFormat } from "./unpack";
 import { fmtDate, fmtShortDay, hotelKey, inr, localDate, money, pctChange, roomTitle, todayIso } from "./format";
 
 export const toInr = (native: number | null | undefined, rate: number | null | undefined) =>
@@ -61,12 +63,18 @@ export function normalizeFx(data: WatchData): WatchData {
   return data;
 }
 
+declare global {
+  interface Window {
+    prices?: Promise<Response>;
+  }
+}
+
 const RETRY_AFTER = [500, 1500]; // ms; a dropped connection is common on phones
 
-async function getJson<T>(url: string, attempt = 0): Promise<T> {
+async function getJson<T>(url: string, attempt = 0, asked?: Promise<Response>): Promise<T> {
   try {
     // Always ask the server, but let it answer "not modified" instead of resending the file.
-    const res = await fetch(url, { cache: "no-cache" });
+    const res = await (asked ?? fetch(url, { cache: "no-cache" }));
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
     return (await res.json()) as T;
   } catch (error) {
@@ -81,7 +89,13 @@ async function getJson<T>(url: string, attempt = 0): Promise<T> {
 export const HAS_WATCHLIST = import.meta.env.VITE_WATCHLIST === "1";
 
 export const loadWatch = async () => normalizeFx(await getJson<WatchData>("data/history.json"));
-export const loadFinder = () => getJson<FinderData>("data/finder.json");
+/** The page itself has already asked for the prices by the time the app runs. An answer can be read only once. */
+export async function loadFinder(): Promise<{ data: FinderData; about: Abouts | null }> {
+  const { prices } = window;
+  window.prices = undefined;
+  return unpackFinder(await getJson<FirstFormat | SecondFormat>("data/finder.json", 0, prices));
+}
+export const loadDetails = async () => unpackDetails(await getJson<DetailsFile>("data/details.json"));
 export const loadPlace = (id: string) => getJson<PlaceDetail>(`data/places/${id}.json`);
 
 // ---- grouping ----

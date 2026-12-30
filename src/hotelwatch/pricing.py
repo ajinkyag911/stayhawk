@@ -22,6 +22,7 @@ Five ideas, all checked against the first six weeks of archived prices (Nov-Dec 
 from __future__ import annotations
 
 import math
+import zlib
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
@@ -128,12 +129,21 @@ class SeasonModel:
         return None
 
 
-def fit_season(prices: Mapping[str, Mapping[str, float]], rounds: int = 4) -> SeasonModel:
+def fit_season(
+    prices: Mapping[str, Mapping[str, float]], rounds: int = 4, *, today: date | None = None
+) -> SeasonModel:
     """Fit hotel levels and date indices by alternating medians (robust to odd prices and gaps).
 
-    ``prices`` maps hotel → check-in date → stay total. Hotels or dates with too little data are
-    left out, so ``expected`` returns None for them instead of guessing.
+    ``prices`` maps hotel → check-in date → stay total. The calendar is shaped by hotels with five
+    dates or more. One with fewer has no say in it but still gets a level from the prices it has:
+    replayed on Goa, Phuket and Langkawi, an estimate was typically 17% off with one price, 15% with
+    two and 14% with three to eight (30 Dec 2026), as most of the error is the hotel's own ups and
+    downs. Dates with too little data are left out, so ``expected`` returns None there.
+
+    With ``today`` given, a typical date is one still ahead. Otherwise a level would mean something
+    else just after the high season than just before it.
     """
+    now = today.isoformat() if today else ""
     usable = {h: dict(p) for h, p in prices.items() if len(p) >= MIN_DATES_PER_HOTEL}
     level = {h: float(median(p.values())) for h, p in usable.items()}
     days = sorted({d for p in usable.values() for d in p})
@@ -152,14 +162,25 @@ def fit_season(prices: Mapping[str, Mapping[str, float]], rounds: int = 4) -> Se
                     break
         if not index:
             return SeasonModel(level={}, index={})
-        norm = median(index.values())
+        norm = median([v for d, v in index.items() if d > now] or index.values())
         index = {d: v / norm for d, v in index.items()}
         for h, p in usable.items():
             adjusted = [v / index[d] for d, v in p.items() if d in index]
             if adjusted:
                 level[h] = median(adjusted)
-    priced = {d: frozenset(h for h, p in prices.items() if d in p) for d in days}
-    return SeasonModel(level=level, index=index, priced=priced)
+    model = SeasonModel(level=level, index=index)
+    priced: dict[str, set[str]] = {}
+    for h, p in prices.items():
+        for d in p:
+            priced.setdefault(d, set()).add(h)
+        if h not in level and (seen := _levels(model, p)):
+            level[h] = median(seen)
+    return SeasonModel(level, index, {d: frozenset(hs) for d, hs in priced.items()})
+
+
+def _levels(season: SeasonModel, prices: Mapping[str, float]) -> list[float]:
+    """The hotel's level as each of its prices puts it."""
+    return [v / i for d, v in prices.items() if (i := season.index_near(d))]
 
 
 def _pool(ratios: Mapping[str, list[float]], day: str, window: int) -> list[float]:
@@ -174,11 +195,13 @@ def _pool(ratios: Mapping[str, list[float]], day: str, window: int) -> list[floa
 
 # -- what a stay usually costs ---------------------------------------------------------------------
 
-# The usual range is meant to hold 80% of prices. Fitted ranges come out a little narrow, so aim for
-# 85%: on dates held out of the fit, that covered 80% (Goa, Phuket and Langkawi, Dec 2026).
+# The usual range is meant to hold 80% of prices. It aims for 85%, as prices also move on after they
+# were seen: replaying a sparse scan of Goa, Phuket and Langkawi, it held 78% to 85% of the prices
+# found on other dates in the nine days after, for hotels with 1, 2, 3, 5 and 8 prices alike.
 RANGE_SHARE = 0.85
 POOL_WEIGHT = 20  # a hotel's own spread counts fully only well past this many dates
 MIN_FOR_RANGE = 30  # prices in a place before a range is worth stating
+PARTS = 5  # the prices are left out of the fit in this many turns, to see how far off it is
 
 
 @dataclass(frozen=True)
@@ -198,6 +221,7 @@ class PriceModel:
     spread: dict[str, float]  # hotel → typical distance from expected, in log terms
     low: float = 0.0  # ends of the usual range, in units of spread
     high: float = 0.0
+    dates: dict[str, int] = field(default_factory=dict)  # hotel → prices behind its level
 
     def usual(self, hotel: str, day: str) -> Usual | None:
         expected, spread = self.season.expected(hotel, day), self.spread.get(hotel)
@@ -218,35 +242,57 @@ def quantile(values: Iterable[float], q: float) -> float:
     return ranked[lower] + (ranked[upper] - ranked[lower]) * (at - lower)
 
 
-def fit_prices(prices: Mapping[str, Mapping[str, float]]) -> PriceModel:
+def fit_prices(
+    prices: Mapping[str, Mapping[str, float]], *, today: date | None = None
+) -> PriceModel:
     """Season model and usual ranges from hotel → check-in → stay total.
 
-    Hotels differ in how much their prices jump about, but a handful of dates can't show it well, so
-    each hotel's spread is pulled towards the place's.
+    How far a price strays is measured on prices the model hasn't seen: a fifth at a time is left
+    out, and the rest predicts it. Judged against a season it helped set, a price looks closer than
+    an unseen one turns out to be: with a few prices a hotel, such ranges held 64% instead of 80%.
+
+    n prices put a hotel's level about 1/sqrt(n) of the spread off, which widens its range. Hotels
+    also differ in how much their prices jump about, but a handful of dates can't show it well, so
+    each hotel's spread is pulled towards the place's. With under five dates it is the place's.
     """
-    season = fit_season(prices)
-    residuals: dict[str, list[float]] = {}
-    for h, p in prices.items():
-        # Each price is judged against the hotel's level without it; judged against a level it
-        # helped set, it would look closer than an unseen price turns out to be.
-        levels = [v / i for d, v in p.items() if (i := season.index_near(d))]
-        if len(levels) >= MIN_DATES_PER_HOTEL and h in season.level:
-            residuals[h] = [
-                math.log(v / median(levels[:n] + levels[n + 1 :])) for n, v in enumerate(levels)
-            ]
-    pooled = [g for gaps in residuals.values() for g in gaps]
+    season = fit_season(prices, today=today)
+    dates = {
+        h: n for h, p in prices.items() if h in season.level and (n := len(_levels(season, p)))
+    }
+    strays: dict[str, list[float]] = {}
+    for part in range(PARTS):
+        rest = {h: {d: v for d, v in p.items() if _part(h, d) != part} for h, p in prices.items()}
+        known = fit_season(rest)
+        for h, p in prices.items():
+            for d in p.keys() - rest[h].keys():
+                expected = known.expected(h, d)
+                if expected:
+                    stray = math.log(p[d] / expected) / _widened(len(rest[h]))
+                    strays.setdefault(h, []).append(stray)
+    pooled = [g for gaps in strays.values() for g in gaps]
     if len(pooled) < MIN_FOR_RANGE:
-        return PriceModel(season, {})
+        return PriceModel(season, {}, dates=dates)
     place = max(_mad(pooled), 0.02)
-    spread = {
-        h: math.sqrt(
-            (len(g) * _mad(g) ** 2 + POOL_WEIGHT * place**2) / (len(g) + POOL_WEIGHT)
-        )
-        for h, g in residuals.items()
-    }  # fmt: skip
-    scaled = [g / spread[h] for h, gaps in residuals.items() for g in gaps]
+    own = dict.fromkeys(dates, place)
+    for h, g in strays.items():
+        if h in dates and len(g) >= MIN_DATES_PER_HOTEL:
+            own[h] = math.sqrt(
+                (len(g) * _mad(g) ** 2 + POOL_WEIGHT * place**2) / (len(g) + POOL_WEIGHT)
+            )
+    scaled = [g / own.get(h, place) for h, gaps in strays.items() for g in gaps]
     tail = (1 - RANGE_SHARE) / 2
-    return PriceModel(season, spread, quantile(scaled, tail), quantile(scaled, 1 - tail))
+    spread = {h: own[h] * _widened(n) for h, n in dates.items()}
+    return PriceModel(season, spread, quantile(scaled, tail), quantile(scaled, 1 - tail), dates)
+
+
+def _part(hotel: str, day: str) -> int:
+    return zlib.crc32(f"{hotel} {day}".encode()) % PARTS
+
+
+def _widened(prices: int) -> float:
+    """How much further an unseen price lies from a level set by this many prices than from the true
+    one."""
+    return math.sqrt(1 + 1 / prices)
 
 
 def _mad(values: list[float]) -> float:

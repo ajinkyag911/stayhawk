@@ -1,47 +1,68 @@
-import type { FinderHotel, Place } from "../lib/types";
-import { addDays, fmtShortDay, inr, localDate, plural, stayRange } from "../lib/format";
-import { ageNote, fewNote, perNight, verdict, where, type StayRow } from "../lib/stays";
+import type { FinderHotel, HotelAbout, Place } from "../lib/types";
+import { where } from "../lib/area";
+import { useAbout } from "../lib/about";
+import { addDays, inr, plural, shortDay, stayRange } from "../lib/format";
+import { ageNote, estimateText, fewNote, perNight, usualText, verdict, type StayRow } from "../lib/stays";
 import { MapLinks } from "./MapLinks";
-import { Photo, Rating } from "./ui";
+import { Photo, Rating, Tag } from "./ui";
 
 /** A hotel's page, opened on a check-in date or a month. */
 export const stayHref = (h: Pick<FinderHotel, "key">, when?: string | null) => `#/stay/${encodeURIComponent(h.key)}${when ? `/${when}` : ""}`;
 
+/** Area and rating. The area arrives after the prices, so it keeps to one line: a longer name must
+ *  not push the rest of the card down. */
+function Meta({ hotel, about, place, count }: { hotel: FinderHotel; about: HotelAbout; place?: Place; count?: boolean }) {
+  return (
+    <p className="meta card-meta">
+      <span className="area">{where(about, place)}</span> <span className="sep" /> <Rating value={hotel.rating} count={count ? hotel.reviews : undefined} />
+    </p>
+  );
+}
+
+/** What a row says about its price: how good it is, or that it is only an estimate. */
+function priceNote({ hotel: h, isBest, seen, few, month, level }: StayRow, nights: number): { text: string | null; save?: boolean } {
+  if (isBest) return verdict(h.best!, h.dates, nights);
+  if (few) return { text: fewNote(few) };
+  if (seen) return { text: usualText(h, level ?? 1) };
+  return { text: estimateText(h, month, level) };
+}
+
 /** One hotel in a list: photo, facts, and the price on the right where prices line up. */
 export function HotelRow({ row, place, nights }: { row: StayRow; place?: Place; nights: number }) {
   const h = row.hotel;
-  const v = row.isBest && h.best ? verdict(h.best) : null;
+  const about = useAbout(h.key);
+  const note = priceNote(row, nights);
   const href = stayHref(h, row.date ?? row.month);
-  const age = row.isBest && h.best ? ageNote(h.best) : null;
+  const age = row.isBest ? ageNote(h.best!) : null;
   return (
     <li className="hotel-row" data-move={h.key}>
       <a className="hotel-photo" href={href} tabIndex={-1} aria-hidden="true">
-        <Photo src={h.image} width={500} />
+        <Photo src={about.image} width={500} />
       </a>
       <div className="hotel-main">
         <h3>
           <a href={href}>{h.name}</a>
         </h3>
-        <p className="meta">
-          {where(h, place)} <span className="sep" /> <Rating value={h.rating} count={h.reviews} />
-        </p>
-        {v ? (
-          <p className={v.save ? "save" : "muted"}>{v.text}</p>
-        ) : row.few ? (
-          <p className="muted">{fewNote(row.few)}</p>
-        ) : (
-          !row.seen && <p className="muted">Estimated from this hotel’s prices in other months</p>
-        )}
+        <Meta hotel={h} about={about} place={place} count />
+        {note.text && <p className={note.save ? "save" : "muted"}>{note.text}</p>}
         <MapLinks hotel={h} place={place} />
       </div>
-      <div className="hotel-price">
-        <strong>{inr(perNight(row.total, nights))}</strong>
+      <div className={row.seen ? "hotel-price" : "hotel-price guess"}>
+        <strong>{inr(row.seen ? perNight(row.total, nights) : Math.round(perNight(row.total, nights) / 50) * 50)}</strong>
         <span className="muted">a night</span>
-        <span className="small">
-          {inr(row.total)} for {plural(nights, "night")}
-        </span>
-        <span className="small muted">{row.date ? `From ${fmtShortDay.format(localDate(row.date))}` : "Any date that month"}</span>
-        {age && <span className="small muted">{age}</span>}
+        {row.seen ? (
+          <>
+            <span className="small">
+              {inr(row.total)} for {plural(nights, "night")}
+            </span>
+            <span className="small muted">From {shortDay(row.date!)}</span>
+            {age && <span className="small muted">{age}</span>}
+          </>
+        ) : (
+          <span className="small">
+            <Tag>{row.level == null ? "Our guess" : "Our estimate"}</Tag>
+          </span>
+        )}
         <a className="btn btn-sm hide-sm" href={href}>
           See dates
         </a>
@@ -52,20 +73,19 @@ export function HotelRow({ row, place, nights }: { row: StayRow; place?: Place; 
 
 /** A hotel in a grid: used where the photo does the work. */
 export function HotelTile({ hotel: h, place, nights }: { hotel: FinderHotel; place?: Place; nights: number }) {
+  const about = useAbout(h.key);
   const href = stayHref(h, h.best?.d);
-  const v = h.best ? verdict(h.best) : null;
+  const v = h.best ? verdict(h.best, h.dates, nights) : null;
   const age = h.best ? ageNote(h.best) : null;
   return (
     <li className="hotel-tile">
       <a href={href} tabIndex={-1} aria-hidden="true">
-        <Photo src={h.image} width={600} />
+        <Photo src={about.image} width={600} />
       </a>
       <h3>
         <a href={href}>{h.name}</a>
       </h3>
-      <p className="meta">
-        {where(h, place)} <span className="sep" /> <Rating value={h.rating} />
-      </p>
+      <Meta hotel={h} about={about} place={place} />
       {h.best && (
         <p className="tile-price">
           <strong>{inr(perNight(h.best.p, nights))}</strong> a night

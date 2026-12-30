@@ -1,21 +1,43 @@
 from __future__ import annotations
 
+import dataclasses
+import json
 from datetime import date
 from pathlib import Path
 
 import pytest
 
 from finder_fakes import CONFIG
-from hotelwatch.config import FinderError, load_finder_config, read_finder_config
+from hotelwatch.config import FinderConfig, FinderError, load_finder_config, read_finder_config
 
 ROOT = Path(__file__).parent.parent
 
 
 def test_the_real_finder_json_is_valid() -> None:
+    raw = json.loads((ROOT / "finder.json").read_text())
     cfg = read_finder_config(ROOT / "finder.json")
-    assert len(cfg.locations) >= 13
+    assert len(cfg.locations) == 29
     assert cfg.location("da-nang").location_keys == ("g298085", "g298082")
-    assert cfg.location("london").hotels < cfg.location("bangkok").hotels
+    assert (cfg.min_rating, cfg.min_reviews, cfg.requests_per_day) == (4.0, 200, 2000)
+    assert "hostel" in cfg.skip_types
+    # A setting the code doesn't know would be ignored without a word.
+    known = {f.name for f in dataclasses.fields(FinderConfig)}
+    assert raw.keys() <= known
+    assert all(
+        loc.keys() <= {"id", "name", "country", "country_code", "location_key"}
+        for loc in raw["locations"]
+    )
+
+
+def test_some_places_get_their_share_of_the_requests() -> None:
+    cfg = read_finder_config(ROOT / "finder.json")
+    one = cfg.only(["munnar"])
+    assert [loc.id for loc in one.locations] == ["munnar"]
+    assert one.requests_per_day == 69 and one.audits_per_day == 3
+    assert cfg.only(["goa", "bali", "goa"]).requests_per_day == 138
+    assert cfg.only([loc.id for loc in cfg.locations]) == cfg
+    with pytest.raises(FinderError, match="unknown location"):
+        cfg.only(["goa", "atlantis"])
 
 
 def test_window_follows_today() -> None:
@@ -42,14 +64,17 @@ def test_countries() -> None:
         {"locations": []},
         {"locations": [*CONFIG["locations"], CONFIG["locations"][0]]},
         {"locations": [{**CONFIG["locations"][0], "location_key": "goa"}]},
-        {"locations": [{**CONFIG["locations"][0], "hotels": 0}]},
-        {"stretch_nightly_inr": 10000},
-        {"reserved_stretch_hotels": 9},
         {"horizon_days": 400},
         {"other_nights": [4]},
+        {"other_nights": [0]},
         {"nights": 0},
-        {"types": "Hotel"},
-        {"explore_dates": -1},
+        {"skip_types": "Hostel"},
+        {"review_share": 0},
+        {"review_share": 1.2},
+        {"requests_per_day": 0},
+        {"weekly_max_nightly_inr": 0},
+        {"panel_hotels": -1},
+        {"audits_per_day": -1},
         {"nights": "four"},
     ],
 )

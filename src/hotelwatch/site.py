@@ -1,7 +1,9 @@
 """The deal finder's page data, worked out afresh from the archive on every run.
 
 * ``docs/data/finder.json``: every place and hotel in brief, enough for the lists, the trip planner
-  and the trends page.
+  and the trends page. It is loaded before anything shows, so with thousands of hotels each one is a
+  short list (``_row``), and what the page can work out itself is left out.
+* ``docs/data/details.json``: what is only for show, such as pictures and links, loaded after that.
 * ``docs/data/places/<id>.json``: one place in full, with every date and travel site, loaded when
   someone opens it.
 
@@ -16,24 +18,29 @@ A hotel's cheapest date is judged on three separate questions, shown separately 
 
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping
-from datetime import date, timedelta
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, timedelta
 from itertools import pairwise
 from pathlib import Path
 from statistics import median
 from typing import Any
 
 from hotelwatch import clock, trends, waiting
-from hotelwatch.collect import catalog_path, now_iso, read_json, write_json
+from hotelwatch.catalog import is_good
+from hotelwatch.collect import catalog_path, now_iso, read_guide, read_json, write_json
 from hotelwatch.config import FinderConfig, Location
-from hotelwatch.pricelog import Check, HotelLog, load_log
+from hotelwatch.observations import first_day
+from hotelwatch.pricelog import Check, HotelLog, load_log, recent_prices
 from hotelwatch.pricing import PriceModel, few_sites, fit_prices, like_for_like, owner
 
 REFERENCE = Path(__file__).parent / "reference"
 
+FORMAT = 2  # of finder.json; the page still reads the first one
 GREAT_PCT = 30  # below the usual price for the dates
-GOOD_PCT = 15
+GOOD_PCT = 25  # the usual price is itself about 15% off when only a few dates are behind it
+DEAL_MIN_DATES = 8  # priced dates behind the usual price
+UNPROVEN_PCT = 15  # the most a low price without a deal label counts for in the score
 DEAL_MAX_AGE = 7  # days; an older price gets no deal label
 CLOSE_SITES = 0.10
 MIN_EARLIER_CHECKS = 3  # of the same stay, before a fall against them counts
@@ -43,22 +50,18 @@ MIN_PEERS = 3
 LOW_CONFIDENCE_CAP = 50
 MAX_DROPS = 60
 
-_PLACE_IN_URL = re.compile(r"-Reviews-[^-]+-(.+?)\.html$")
-
 
 def _pct_below(price: float | None, base: float | None) -> float | None:
     return round((1 - price / base) * 100, 1) if price and base else None
 
 
+def _tens(price: float) -> int:
+    """Usual prices are estimates, 15% off at best, and in tens they take a third less room."""
+    return int(round(price, -1))
+
+
 def _clamp(x: float) -> float:
     return max(0.0, min(1.0, x))
-
-
-def area_of(url: str) -> str:
-    """The locality in a TripAdvisor link: "...-Hoi_An_Quang_Nam_Province.html" → "Hoi An Quang Nam
-    Province". Helps a map search land on the right hotel."""
-    m = _PLACE_IN_URL.search(url)
-    return m.group(1).replace("_", " ").strip() if m else ""
 
 
 def confidence(check: Check, earlier: int, today: date) -> str:
@@ -84,13 +87,13 @@ def _best(
     cfg: FinderConfig, key: str, log: HotelLog, fresh: Mapping[str, Check], model: PriceModel,
     today: date,
 ) -> dict[str, Any] | None:  # fmt: skip
-    """The hotel's cheapest stay inside the horizon. Prices a second site backs come first, then
-    recent ones; a lone or old listing is the last resort."""
+    """The hotel's cheapest stay inside the horizon, or beyond it when it has none there. Prices a
+    second site backs come first, then recent ones; a lone or old listing is the last resort."""
     end = cfg.last_day(today).isoformat()
     options = [
-        ((not q.confirmed, c.age(today) > DEAL_MAX_AGE, q.total, d), d, c, q)
+        ((d > end, not q.confirmed, c.age(today) > DEAL_MAX_AGE, q.total, d), d, c, q)
         for d, c in fresh.items()
-        if d <= end and (q := c.quote)
+        if (q := c.quote)
     ]
     if not options:
         return None
@@ -106,10 +109,11 @@ def _best(
     label = None
     if trust != "low" and usual and not few and not thin:
         # A deal has to be below the range the hotel normally moves in, not just below its middle.
-        below = quote.total < usual.low
+        low = quote.total < usual.low and (under or 0.0) >= GOOD_PCT
         label = (
-            "great" if below and deal >= GREAT_PCT
-            else "good" if below and deal >= GOOD_PCT
+            None if low and model.dates[key] < DEAL_MIN_DATES  # too early to call it either way
+            else "great" if low and deal >= GREAT_PCT
+            else "good" if low
             else "high" if quote.total > usual.high
             else "typical"
         )  # fmt: skip
@@ -118,36 +122,35 @@ def _best(
         "p": quote.total,
         "site": quote.site,
         "seen": check.seen,
-        "usual": round(usual.expected) if usual else None,
-        "lo": round(usual.low) if usual else None,
-        "hi": round(usual.high) if usual else None,
+        "usual": _tens(usual.expected) if usual else None,
         "under": under,
-        "fall": fall,
         "label": label,
         "trust": trust,
-        **({"few": few} if few else {}),
-        **({"thin": 1} if thin else {}),
+        "fall": fall,
+        "few": few,
+        "thin": int(thin),
     }
 
 
-def _month_prices(
-    cfg: FinderConfig, key: str, fresh: Mapping[str, Check], model: PriceModel,
-    levels: Mapping[str, float],
-) -> dict[str, list[Any]]:  # fmt: skip
-    """Per month, the cheapest stay: ``[total, check-in, 1]`` when a site was seen offering it, or
-    ``[estimate, null, 0]`` from the season curve when no date in the month was priced lately. When
-    only a few sites had the price, how many comes last (``few_sites``)."""
-    out: dict[str, list[Any]] = {}
+def _months(fresh: Mapping[str, Check]) -> list[list[Any]]:
+    """The cheapest stay seen in each month, as ``[check-in, total]``, and how many sites had the
+    price when only a few did (``few_sites``). A price no second site backs stands in only for a
+    month without a better one: many small hotels are on a single site."""
+    cheapest: dict[str, tuple[bool, float, str, Check]] = {}
     for d, check in sorted(fresh.items()):
-        quote = check.quote
-        if quote and quote.confirmed and (d[:7] not in out or quote.total < out[d[:7]][0]):
-            few = few_sites(check.sites, quote)
-            out[d[:7]] = [quote.total, d, 1, few] if few else [quote.total, d, 1]
-    level = model.season.level.get(key)
-    if level:
-        for month, index in trends.by_month(levels).items():
-            out.setdefault(month, [round(level * index), None, 0])
-    return dict(sorted(out.items()))
+        if quote := check.quote:
+            found = not quote.confirmed, quote.total, d, check
+            if d[:7] not in cheapest or found[:2] < cheapest[d[:7]][:2]:
+                cheapest[d[:7]] = found
+    out = []
+    for lone, total, d, check in cheapest.values():
+        few = (
+            (1, len({owner(s) for s in check.sites}))
+            if lone
+            else few_sites(check.sites, check.quote)
+        )
+        out.append([d, total, few] if few else [d, total])
+    return out
 
 
 def _add_peers(hotels: list[dict[str, Any]]) -> None:
@@ -177,7 +180,7 @@ def _score(h: Mapping[str, Any]) -> int:
     if best.get("few") or best.get("thin"):
         deal = 0.0
     elif best["label"] not in ("great", "good"):
-        deal = min(deal, GOOD_PCT)
+        deal = min(deal, UNPROVEN_PCT)
     score = (
         60 * _clamp(deal / 35)
         + 25 * _clamp((h["value"] or 0.0) / 30)
@@ -240,134 +243,185 @@ def _level_list(levels: Mapping[str, float]) -> dict[str, Any] | None:
     }
 
 
+def _row(h: Mapping[str, Any]) -> list[Any]:
+    """A hotel as finder.json has it. The names would take more room than the values."""
+    best = h["best"]
+    if best:
+        best = [
+            best["d"], best["p"], best["site"], _minute(best["seen"]), best["usual"],
+            best["label"], best["trust"],
+            best["fall"] if (best["fall"] or 0) > 0 else None,  # a rise is nothing to show
+            best["few"], best["thin"],
+        ]  # fmt: skip
+        while not best[-1]:
+            best.pop()
+    return [
+        h["key"], h["name"], h["rating"], h["reviews"], h["usual"], h["dates"], h["spread"],
+        h["score"], h["peers"], best, h["months"],
+    ]  # fmt: skip
+
+
+def _minute(seen: str) -> str:
+    return datetime.fromisoformat(seen).astimezone(UTC).strftime("%Y-%m-%dT%H:%MZ")
+
+
+@dataclass(frozen=True)
+class PlacePage:
+    brief: dict[str, Any]
+    rows: list[list[Any]]
+    details: dict[str, list[Any]]
+    full: dict[str, Any]
+    shown: list[list[str]]  # [hotel, check-in] of the best stays
+    moves: trends.Moves
+    checks: int
+
+
 def _place(
     cfg: FinderConfig,
     loc: Location,
     catalog: dict[str, Any] | None,
     logs: dict[str, HotelLog],
+    since: date | None,
     events: list[dict[str, Any]],
     today: date,
-) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
-    """(brief place, brief hotels, full place file)."""
+) -> PlacePage:
+    moves = trends.lead_moves(logs)
+    checks = sum(len(stay) for log in logs.values() for stay in log.stays.values())
     followed = (catalog or {}).get("hotels") or []
     logs = {h["key"]: logs.get(h["key"]) or HotelLog() for h in followed}
-    fresh = {key: log.fresh(today, cfg.horizon_days) for key, log in logs.items()}
-    model = fit_prices(
-        {k: {d: q.total for d, c in f.items() if (q := c.quote)} for k, f in fresh.items()}
-    )
+    prices = recent_prices(logs, today)
+    model = fit_prices(prices, today=today)
     levels = trends.by_day(model, today, cfg.far_days)
 
-    hotels = []
-    stays = {}
+    hotels, details, stays = [], {}, {}
     for h in followed:
-        key = h["key"]
+        key, log = h["key"], logs[h["key"]]
+        # A hotel in the comparison group may have slipped below the bar since it was chosen.
+        if not prices[key] or not is_good(cfg, h):
+            continue
+        fresh = log.fresh(today, cfg.horizon_days)
         level = model.season.level.get(key)
-        quotes = [q.total for c in fresh[key].values() if (q := c.quote)]
-        usual = level or (median(quotes) if quotes else None)
+        dates = model.dates.get(key) or len(prices[key])
+        spread = model.spread.get(key)
         hotels.append(
             {
                 "key": key,
-                "loc": loc.id,
                 "name": h["name"],
-                "area": area_of(h["url"]),
-                "type": h["type"],
                 "rating": h["rating"],
                 "reviews": h["reviews"],
-                "url": h["url"],
-                "image": h.get("image"),
-                "lat": h.get("lat"),
-                "lng": h.get("lng"),
-                "since": min(
-                    (c.seen[:10] for s in logs[key].stays.values() for c in s), default=None
-                ),
-                "usual": round(usual / cfg.nights) if usual else None,
-                "best": _best(cfg, key, logs[key], fresh[key], model, today),
-                "months": _month_prices(cfg, key, fresh[key], model, levels),
+                "usual": _tens((level or median(prices[key].values())) / cfg.nights),
+                "dates": dates,
+                "spread": round(spread, 3) if spread else None,
+                "best": _best(cfg, key, log, fresh, model, today),
+                "months": _months(fresh),
             }
         )
+        first = min(c.seen[:10] for s in log.stays.values() for c in s)
+        details[key] = [
+            h["type"], h["url"], h.get("image"), h.get("lat"), h.get("lng"),
+            min(first, h.get("since") or first),
+        ]  # fmt: skip
         stays[key] = {
             "level": round(level) if level else None,
-            "spread": round(model.spread[key], 4) if key in model.spread else None,
-            "stays": [_stay(d, c, logs[key].stays[d]) for d, c in fresh[key].items()],
+            "spread": round(spread, 4) if spread else None,
+            "dates": dates,
+            "stays": [_stay(d, c, log.stays[d]) for d, c in fresh.items()],
         }
     _add_peers(hotels)
     for h in hotels:
         h["score"] = _score(h)
+    hotels.sort(key=lambda h: (-h["score"], h["best"] is None, h["name"]))
 
     updated = max(
         (c.seen for log in logs.values() for s in log.stays.values() for c in s[-1:]), default=None
     )
     typical = trends.typical_nightly(model, cfg.nights)
-    drops = trends.find_drops(logs, model, today, cfg.horizon_days)
     lengths = trends.length_factors(logs, model, levels, cfg.nights)
+    drops = trends.find_drops(logs, model, today, cfg.horizon_days)
+    ends = [round(model.low, 4), round(model.high, 4)]
     brief = {
         "id": loc.id,
         "name": loc.name,
         "country": loc.country,
         "code": loc.country_code,
-        "hotels": len(hotels),
-        "priced": sum(1 for h in hotels if h["best"]),
+        "hotels": len(followed),
+        "priced": len(hotels),
+        "since": since.isoformat() if since else None,
         "updated": updated,
         "usual": round(typical) if typical else None,
+        "range": ends,
         "months": trends.by_month(levels),
         "levels": _level_list(levels),
         "events": trends.event_effects(events, loc.country_code, loc.id, levels),
-        "week": trends.recent_change(logs, today, 7),
+        "recent": trends.recent_change(logs, today, 14),
         "month": trends.recent_change(logs, today, 28),
         "lengths": {n: round(f, 3) for n, f in lengths.items()},
-        "drops": [vars(d) for d in drops],
+        "drops": [vars(d) for d in drops if d.key in stays],
     }
     full = {
         "id": loc.id,
-        "range": [round(model.low, 4), round(model.high, 4)],
+        "range": ends,
         "levels": levels,
         "thin": [d for d in levels if model.season.is_thin(d)],
         "index": trends.weekly_index(logs),
         "hotels": stays,
     }
-    return brief, hotels, full
+    shown = [[h["key"], h["best"]["d"]] for h in hotels if h["best"]][: cfg.shown_rechecks]
+    return PlacePage(brief, [_row(h) for h in hotels], details, full, shown, moves, checks)
 
 
-def build(
-    cfg: FinderConfig, finder_dir: Path, today: date
-) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+def build(cfg: FinderConfig, finder_dir: Path, today: date) -> dict[str, Any]:
+    """Every file by name: ``finder``, ``details``, ``places`` by id, and ``shown``."""
     events = read_json(REFERENCE / "events.json", [])
-    costs = read_json(REFERENCE / "trip-costs.json", {})
-    places, hotels, full = [], [], {}
-    everything: dict[str, HotelLog] = {}
+    pages = {}
     for loc in cfg.locations:
+        # One place's prices in memory at a time: together they are most of what a build needs.
         logs = load_log(finder_dir, loc.id, today=today, nights=cfg.nights, adults=cfg.adults)
-        catalog = read_json(catalog_path(finder_dir, loc.id))
-        place, place_hotels, detail = _place(cfg, loc, catalog, logs, events, today)
-        places.append(place)
-        hotels += place_hotels
-        full[loc.id] = detail
-        everything.update(logs)
-    drops = sorted((d for p in places for d in p.pop("drops")), key=lambda d: -d["pct"])
-    hotels.sort(key=lambda h: (-h["score"], h["best"] is None, h["name"]))
+        catalog = read_guide(catalog_path(finder_dir, loc.id))
+        since = first_day(finder_dir, loc.id)
+        pages[loc.id] = _place(cfg, loc, catalog, logs, since, events, today)
+    drops = sorted(
+        (d for p in pages.values() for d in p.brief.pop("drops")), key=lambda d: -d["pct"]
+    )
+    now = now_iso()
     index = {
-        "generated_at": now_iso(),
+        "format": FORMAT,
+        "generated_at": now,
         "nights": cfg.nights,
         "adults": cfg.adults,
+        "bar": {"rating": cfg.min_rating, "reviews": cfg.min_reviews},
         "from": cfg.first_day(today).isoformat(),
         "to": cfg.last_day(today).isoformat(),
         "far": (today + timedelta(days=cfg.far_days)).isoformat(),
-        "checks": sum(len(s) for log in everything.values() for s in log.stays.values()),
-        "places": places,
-        "hotels": hotels,
+        "checks": sum(p.checks for p in pages.values()),
+        "places": [p.brief for p in pages.values()],
+        "hotels": {loc: p.rows for loc, p in pages.items()},
         "drops": drops[:MAX_DROPS],
-        "lead": trends.by_lead(everything.items()),
+        "lead": trends.by_lead(p.moves for p in pages.values()),
         "waiting": waiting.summary(finder_dir),
-        "costs": costs,
+        "costs": read_json(REFERENCE / "trip-costs.json", {}),
     }
-    return index, full
+    return {
+        "finder": index,
+        "details": {
+            "generated_at": now,
+            "hotels": {k: d for p in pages.values() for k, d in p.details.items()},
+        },
+        "places": {loc: p.full for loc, p in pages.items()},
+        "shown": {"at": now, "stays": {loc: p.shown for loc, p in pages.items()}},
+    }
 
 
-def write_site(cfg: FinderConfig, finder_dir: Path, out: Path, today: date | None = None) -> None:
-    index, full = build(cfg, finder_dir, today or clock.today())
-    write_json(out / "finder.json", index)
-    for loc_id, detail in full.items():
+def write_site(
+    cfg: FinderConfig, finder_dir: Path, out: Path, today: date | None = None
+) -> dict[str, Any]:
+    """Write the page's files. Returns the best stays shown on it, for the next run to recheck."""
+    data = build(cfg, finder_dir, today or clock.today())
+    write_json(out / "finder.json", data["finder"])
+    write_json(out / "details.json", data["details"])
+    for loc_id, detail in data["places"].items():
         write_json(out / "places" / f"{loc_id}.json", detail)
     for stale in (out / "places").glob("*.json"):
-        if stale.stem not in full:
+        if stale.stem not in data["places"]:
             stale.unlink()
+    return data["shown"]

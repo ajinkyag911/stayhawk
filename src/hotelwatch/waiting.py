@@ -1,5 +1,8 @@
 """Is waiting for a better price worth it? A rule is tried on the archive, and scored in public.
 
+Only scheduled checks count. Stays checked for looking cheap mostly go back to normal, which would
+make every rise look like a price not worth waiting on.
+
 The archive is cut into three-week windows, counted from its first day. At the start of each the
 rule picks the stays it would wait on, and their prices three weeks later say whether that saved
 money. A window is scored once, a few days after it ends, and the score is kept in
@@ -24,6 +27,7 @@ from hotelwatch.pricing import like_for_like, quantile
 from hotelwatch.trends import by_hotel
 
 WINDOW_DAYS = 21
+SWEPT_WITHIN = 14  # days; a scheduled stay has a price this recent when a window starts
 SETTLE_DAYS = 3  # wait this long after a window ends, in case a day's prices are filed late
 WINDOWS_NEEDED = 10
 HOTELS_NEEDED = 100
@@ -51,9 +55,10 @@ def score_window(logs: Mapping[str, HotelLog], start: date) -> dict[str, Any]:
         for day, checks in log.stays.items():
             if date.fromisoformat(day) < end:
                 continue
-            earlier = [c for c in checks if c.day <= start]
-            later = [c for c in checks if start < c.day <= end]
-            if not earlier or (start - earlier[-1].day).days > 8 or not later:
+            swept = [c for c in checks if c.why == "sweep"]
+            earlier = [c for c in swept if c.day <= start]
+            later = [c for c in swept if start < c.day <= end]
+            if not earlier or (start - earlier[-1].day).days > SWEPT_WITHIN or not later:
                 continue
             if not wait_signal(earlier):
                 continue

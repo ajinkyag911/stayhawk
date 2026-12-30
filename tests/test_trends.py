@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
 
@@ -20,8 +21,8 @@ def _stay(lead: int) -> str:
     return (TODAY + timedelta(days=lead)).isoformat()
 
 
-def _town(n: int = 8, dates: int = 12, **moves: float) -> dict[str, HotelLog]:
-    """Hotels priced a week ago and today; ``moves`` changes today's price of hotel h<i>."""
+def _town(n: int = 8, dates: int = 12, ago: int = 7, **moves: float) -> dict[str, HotelLog]:
+    """Hotels priced a while ago and today; ``moves`` changes today's price of hotel h<i>."""
     town = {}
     for i in range(n):
         base = 10000 + 1000 * i
@@ -29,7 +30,7 @@ def _town(n: int = 8, dates: int = 12, **moves: float) -> dict[str, HotelLog]:
         town[f"h{i}"] = HotelLog(
             stays={
                 _stay(30 + 3 * d): [
-                    _check(7, base * (1 + 0.01 * (d % 3))),
+                    _check(ago, base * (1 + 0.01 * (d % 3))),
                     _check(0, base * (1 + 0.01 * (d % 3)) * move),
                 ]
                 for d in range(dates)
@@ -73,48 +74,116 @@ def test_quantile() -> None:
 
 
 def test_recent_change_counts_each_hotel_once() -> None:
-    change = trends.recent_change(_town(h0=0.5, h1=0.9), TODAY, 7)
-    assert change["pct"] == 0.0 and change["hotels"] == 8
+    change = trends.recent_change(_town(ago=14, h0=0.5, h1=0.9), TODAY, 14)
+    assert change["pct"] == 0.0 and change["hotels"] == 8 and change["stays"] == 96
     assert change["down"] == 25 and change["up"] == 0
-    assert trends.recent_change(_town(n=4), TODAY, 7) is None  # too few hotels to say
-    assert trends.recent_change(_town(), TODAY, 28) is None  # no checks that far back
+    assert trends.recent_change(_town(n=4, ago=14), TODAY, 14) is None  # too few hotels to say
+    assert trends.recent_change(_town(ago=14), TODAY, 28) is None  # no checks that far back
+    assert trends.recent_change(_town(), TODAY, 14) is None  # a week is not a fortnight
+
+
+def test_recent_change_takes_each_stay_at_its_last_turn() -> None:
+    """A stay in the comparison group has its turn once a fortnight, on a day of its own."""
+    town = {
+        f"h{i}": HotelLog(
+            stays={
+                _stay(40 + d): [_check(d + 28, 100), _check(d + 14, 120), _check(d, 90)]
+                for d in range(15)
+            }
+        )
+        for i in range(12)
+    }
+    change = trends.recent_change(town, TODAY, 14)
+    assert (change["stays"], change["pct"]) == (12 * 15, -25.0)
+    assert trends.recent_change(town, TODAY, 28)["pct"] == -10.0
+    # Another check since then, for whatever reason, doesn't take a stay out of the count.
+    for log in town.values():
+        for checks in log.stays.values():
+            checks.append(_check(0, 50, "recheck"))
+    assert trends.recent_change(town, TODAY, 14) == change
 
 
 def test_changes_never_start_from_a_cheap_pick() -> None:
-    town = _town()
+    town = _town(ago=14)
+    assert trends.recent_change(town, TODAY, 14) and trends.weekly_index(town)
     for log in town.values():
         for day, (a, b) in log.stays.items():
             log.stays[day] = [Check(a.seen, a.sites, "recheck"), b]
-    assert trends.recent_change(town, TODAY, 7) is None
+    assert trends.recent_change(town, TODAY, 14) is None
     assert trends.weekly_index(town) == []
 
 
-def test_weekly_index_chains_the_same_stays() -> None:
-    town = {
-        f"h{i}": HotelLog(
-            stays={_stay(60 + d): [_check(14, 100), _check(7, 110), _check(0, 99)] for d in (0, 1)}
-        )
-        for i in range(6)
-    }
+def _index(checks: list[Check], stays: int = 5) -> list[float]:
+    """The weekly index of six hotels that all have these checks."""
+    town = {f"h{i}": HotelLog({_stay(60 + d): checks for d in range(stays)}) for i in range(6)}
     index = trends.weekly_index(town)
-    assert [x["index"] for x in index] == [100.0, 110.0, 99.0]
     assert all(date.fromisoformat(x["week"]).weekday() == 0 for x in index)
+    return [x["index"] for x in index]
+
+
+def test_weekly_index_chains_the_same_stays() -> None:
+    weekly = [_check(14, 100), _check(7, 110), _check(0, 99)]
+    assert _index(weekly) == [100.0, 110.0, 99.0]
+    assert _index(weekly, stays=4) == []  # too few to say anything about a week
+
+
+def test_a_fortnights_change_is_spread_over_two_weeks() -> None:
+    assert _index([_check(28, 100), _check(14, 121), _check(0, 121)]) == [
+        100.0, 110.0, 121.0, 121.0, 121.0,
+    ]  # fmt: skip
+    # Sold out at its turn in between, so the next price is four weeks later.
+    gone = [_check(28, 100), _check(14, None), _check(0, 146.41)]
+    assert _index(gone) == [100.0, 110.0, 121.0, 133.1, 146.4]
+
+
+def test_the_index_does_not_jump_when_the_schedule_changes() -> None:
+    """Weekly checks of every hotel until some day, then fortnightly ones of a dozen, while prices
+    go up by 1% a week all along."""
+
+    def price(ago: int) -> float:
+        return 10000 * 1.01 ** (-ago / 7)
+
+    town = {}
+    for i in range(30):
+        stays = {}
+        for d in range(8):
+            ahead = 60 + 7 * d
+            old = [_check(n, price(n)) for n in range(42 + d % 7, 92, 7)][::-1]
+            new = [_check(n, price(n)) for n in range(d % 14, 42, 14)][::-1] if i < 12 else []
+            stays[_stay(ahead)] = old + new
+        town[f"h{i}"] = HotelLog(stays)
+    values = [x["index"] for x in trends.weekly_index(town)]
+    assert len(values) >= 12
+    steps = [b / a for a, b in pairwise(values[1:])]
+    assert all(step == pytest.approx(1.01, abs=0.002) for step in steps)
+    assert trends.recent_change(town, TODAY, 14)["pct"] == pytest.approx(2.0, abs=0.05)
+    assert trends.recent_change(town, TODAY, 28)["pct"] == pytest.approx(4.1, abs=0.05)
+
+
+def _by_lead(town: dict[str, HotelLog]) -> dict[tuple[int, int], dict]:
+    return {(b["from"], b["to"]): b for b in trends.by_lead([trends.lead_moves(town)])}
 
 
 def test_by_lead_needs_many_hotels() -> None:
-    town = _town(n=40, **{f"h{i}": 0.9 for i in range(10)})
-    bands = {(b["from"], b["to"]): b for b in trends.by_lead(town.items())}
-    assert bands[(22, 42)]["down"] == 25 and bands[(22, 42)]["up"] == 0
-    assert (57, 120) not in bands  # a week apart is not how far stays are checked
-    assert trends.by_lead(_town(n=20).items()) == []
+    town = _town(n=40, ago=14, **{f"h{i}": 0.9 for i in range(10)})
+    bands = _by_lead(town)
+    assert bands.keys() == {(29, 56), (57, 120)}
+    assert bands[(29, 56)]["down"] == 25 and bands[(29, 56)]["up"] == 0
+    assert _by_lead(_town(n=40)) == {}  # a week apart is not how stays are checked
+    assert _by_lead(_town(n=20, ago=14)) == {}
+    # Places are counted together.
+    halves = [trends.lead_moves(_town(n=20, ago=14)), trends.lead_moves(
+        {f"x{k}": v for k, v in _town(n=20, ago=14).items()})]  # fmt: skip
+    assert {b["hotels"] for b in trends.by_lead(halves)} == {40}
 
 
-def test_far_stays_are_compared_over_a_fortnight() -> None:
+def test_lead_is_counted_from_the_earlier_check() -> None:
     town = {
-        f"h{i}": HotelLog(stays={_stay(80): [_check(14, 100), _check(0, 90)]}) for i in range(30)
+        f"h{i}": HotelLog(stays={_stay(14): [_check(14, 100), _check(0, 90)]}) for i in range(30)
     }
-    [band] = trends.by_lead(town.items())
-    assert (band["from"], band["days"], band["down"], band["pairs"]) == (57, 14, 100, 30)
+    [band] = _by_lead(town).values()
+    assert (band["from"], band["to"], band["days"]) == (15, 28, 14)
+    assert (band["down"], band["pairs"], band["hotels"]) == (100, 30, 30)
 
 
 def test_drops_are_real_and_one_per_hotel() -> None:
@@ -156,6 +225,17 @@ def test_a_drop_stays_listed_when_the_new_price_is_checked_again() -> None:
     assert [d.pct for d in trends.find_drops(town, _model(town), TODAY, 120)] == [20.0]
     # Two checks days apart are all there is of a new stay.
     town["h0"].stays[day] = [_check(1, 10000), _check(0, 8000)]
+    assert [d.pct for d in trends.find_drops(town, _model(town), TODAY, 120)] == [20.0]
+
+
+def test_any_two_checks_of_a_stay_can_show_a_drop() -> None:
+    town, day = _town(), _stay(30)
+    for first, last in (("scan", "recheck"), ("audit", "scan"), ("sweep", "audit")):
+        town["h0"].stays[day] = [_check(14, 10000, first), _check(0, 8000, last)]
+        [drop] = trends.find_drops(town, _model(town), TODAY, 120)
+        assert (drop.key, drop.pct, drop.before) == ("h0", 20.0, 10000)
+    # An empty reply in between is no price to compare with.
+    town["h0"].stays[day].insert(1, _check(7, None, "scan"))
     assert [d.pct for d in trends.find_drops(town, _model(town), TODAY, 120)] == [20.0]
 
 

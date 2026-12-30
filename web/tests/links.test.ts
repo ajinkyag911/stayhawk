@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { directionsUrl, flightsUrl, hotelQuery, mapUrl, photosUrl } from "../src/lib/maps";
 import { inrCompact } from "../src/lib/format";
-import { where } from "../src/lib/stays";
+import { where } from "../src/lib/area";
 import { parseRoute } from "../src/lib/hooks";
-import { ago, monthName, pctText, stayRange } from "../src/lib/format";
+import { ago, fmtShortDay, localDate, monthName, pctText, shortDay, stayRange, todayIso } from "../src/lib/format";
 
 const goa = { name: "Goa", country: "India" };
 
@@ -48,6 +48,10 @@ describe("routes", () => {
 describe("words", () => {
   it("writes dates, changes and ages plainly", () => {
     expect(stayRange("2027-02-02", "2027-02-07")).toBe("2 to 7 Feb");
+    const far = `${new Date().getFullYear() + 1}-12-30`; // almost a year off at the least, on any day this runs
+    expect(shortDay(far)).toBe(`${fmtShortDay.format(localDate(far))} ${far.slice(0, 4)}`);
+    expect(stayRange(far, far)).toMatch(/^30 to 30 Dec \d{4}$/);
+    expect(shortDay(todayIso())).not.toMatch(/\d{4}/);
     expect(stayRange("2027-02-26", "2027-03-03")).toBe("26 Feb to 3 Mar");
     expect(monthName("2027-03")).toBe("March");
     expect(pctText(-28.31)).toBe("−28%");
@@ -65,7 +69,7 @@ describe("where a hotel is", () => {
     expect(at("Karon Beach Karon Phuket", "Phuket")).toBe("Karon Beach, Phuket");
     expect(at("Karon Phuket", "Phuket")).toBe("Karon, Phuket");
     expect(at("Hoi An Quang Nam Province", "Da Nang & Hoi An")).toBe("Hoi An");
-    expect(at("Asakusa Taito Tokyo Tokyo Prefecture Ka", "Tokyo")).toBe("Asakusa Taito, Tokyo");
+    expect(at("Asakusa Taito Tokyo Tokyo Prefecture Ka", "Tokyo")).toBe("Asakusa, Tokyo");
     expect(at("Kyoto Kyoto Prefecture Kinki", "Kyoto")).toBe("Kyoto");
     expect(at("Pantai Cenang Langkawi Langkawi District Kedah", "Langkawi")).toBe("Pantai Cenang, Langkawi");
     expect(at("Ho Chi", "Ho Chi Minh City")).toBe("Ho Chi Minh City");
@@ -76,8 +80,15 @@ describe("where a hotel is", () => {
     expect(at("Penang Island Penang", "Penang")).toBe("Penang");
     expect(at("Phu Quoc Island Kien Giang Province", "Phu Quoc")).toBe("Phu Quoc");
     expect(at("Nong Thale Krabi Town Krabi Province", "Krabi")).toBe("Nong Thale, Krabi");
-    expect(at("Phuoc My Son Tra Peninsula Da Nang", "Da Nang & Hoi An")).toBe("Phuoc My Son Tra Peninsula, Da Nang");
+    expect(at("Phuoc My Son Tra Peninsula Da Nang", "Da Nang & Hoi An")).toBe("Phuoc My, Da Nang");
     expect(at("Da Nang", "Da Nang & Hoi An")).toBe("Da Nang");
+    expect(at("An Hoi Hoi An Quang Nam Province", "Da Nang & Hoi An")).toBe("An Hoi, Hoi An");
+    expect(at("Mai Khao Thalang District Phuket", "Phuket")).toBe("Mai Khao, Phuket");
+    expect(at("Thalang District Phuket", "Phuket")).toBe("Thalang, Phuket");
+    expect(at("Phuket Town Phuket", "Phuket")).toBe("Phuket Town, Phuket");
+    expect(at("Bang Tao Beach Choeng Thale Thalang District Phuket", "Phuket")).toBe("Bang Tao Beach, Phuket");
+    expect(at("North Goa District Goa", "Goa")).toBe("North Goa");
+    expect(at("Bardez North Goa District Goa", "Goa")).toBe("Goa");
   });
 });
 
@@ -95,8 +106,13 @@ describe("localities in Bali", () => {
     expect(at("Ubud Gianyar Regency Bali")).toBe("Ubud, Bali");
     expect(at("Tanjung Benoa Nusa Dua Peninsula Bali")).toBe("Tanjung Benoa, Bali");
     expect(at("Sidemen Karangasem Bali")).toBe("Sidemen, Bali");
-    expect(at("Puhu Payangan Gianyar Regency Bali")).toBe("Puhu Payangan, Bali");
+    expect(at("Puhu Payangan Gianyar Regency Bali")).toBe("Puhu, Bali");
     expect(at("Seminyak Bali")).toBe("Seminyak, Bali");
+    expect(at("Kuta Kuta District Badung Regency Bali")).toBe("Kuta, Bali");
+    expect(at("Seminyak Kuta District Badung Regency Bali")).toBe("Seminyak, Bali");
+    expect(at("Nusa Dua Benoa South Kuta Badung Regency Bali")).toBe("Nusa Dua, Bali");
+    expect(at("Gianyar Gianyar Regency Bali")).toBe("Gianyar, Bali");
+    expect(at("Kedewatan Ubud Gianyar Regency Bali")).toBe("Ubud, Bali"); // the town people know
     expect(at("Bali")).toBe("Bali");
   });
 });
@@ -108,7 +124,7 @@ describe("localities in Kerala, Amsterdam and Oslo", () => {
     expect(at("Fort Kochi Kochi Cochin Ernakulam")).toBe("Fort\u00a0Kochi, Kochi");
     expect(at("Kochi Cochin Ernakulam District Kerala")).toBe("Kochi");
     expect(at("Ernakulam Kochi Cochin Ernakulam District Kerala")).toBe("Ernakulam, Kochi");
-    expect(at("Cherai Beach Vypin Island Kochi Cochin Ernakul")).toBe("Cherai Beach Vypin Island, Kochi");
+    expect(at("Cherai Beach Vypin Island Kochi Cochin Ernakul")).toBe("Cherai Beach, Kochi");
     expect(at("Alappuzha Alappuzha District Kerala")).toBe("Alappuzha");
     expect(at("Chithirapuram Munnar Idukki District Kerala", "Munnar")).toBe("Chithirapuram, Munnar");
     expect(at("Munnar Idukki District Kerala", "Munnar")).toBe("Munnar");

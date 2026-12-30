@@ -19,6 +19,9 @@ ARCHIVE_DAYS = 200  # how far back to look; covers the window plus the history c
 # visited every four weeks, so they get longer.
 FRESH_DAYS = 15
 FAR_FRESH_DAYS = 35
+# What a hotel usually charges changes slowly, so older prices still count towards that. Most hotels
+# are checked every few days, on another date each time, and need this long to build up a picture.
+LEVEL_DAYS = 60
 
 
 @dataclass(frozen=True)
@@ -62,6 +65,21 @@ class HotelLog:
             check = self.stays[day][-1]
             if check.age(today) <= (FAR_FRESH_DAYS if day > far else FRESH_DAYS):
                 out[day] = check
+        return out
+
+    def recent_prices(self, today: date) -> dict[str, float]:
+        """The latest firm price of each check-in from the last ``LEVEL_DAYS`` days, to work out the
+        usual price. A date that has since sold out keeps its price here, and so does one that has
+        passed: it says as much about the hotel's level, and a dear hotel that is only checked every
+        two months would otherwise lose its few prices one by one."""
+        out = {}
+        for day, checks in self.stays.items():
+            for check in reversed(checks):
+                if check.age(today) > LEVEL_DAYS:
+                    break
+                if check.quote:
+                    out[day] = check.quote.total
+                    break
         return out
 
 
@@ -112,10 +130,10 @@ def load_log(
     return set_dummies_aside(logs, nights)
 
 
-def season_of(logs: Mapping[str, HotelLog], today: date, horizon_days: int) -> SeasonModel:
-    """The place's price level by date, from what every hotel charges now."""
-    prices = {}
-    for key, log in logs.items():
-        quotes = {d: c.quote for d, c in log.fresh(today, horizon_days).items()}
-        prices[key] = {d: q.total for d, q in quotes.items() if q}
-    return fit_season(prices)
+def recent_prices(logs: Mapping[str, HotelLog], today: date) -> dict[str, dict[str, float]]:
+    return {key: log.recent_prices(today) for key, log in logs.items()}
+
+
+def season_of(logs: Mapping[str, HotelLog], today: date) -> SeasonModel:
+    """The place's price level by date, from what its hotels have charged lately."""
+    return fit_season(recent_prices(logs, today), today=today)
