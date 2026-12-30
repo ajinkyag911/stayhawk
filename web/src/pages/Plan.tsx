@@ -1,57 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { replaceHash, useKept } from "../lib/history";
 import type { FinderData } from "../lib/types";
 import { addDays, inr, monthName, monthYear, plural, stayRange, todayIso } from "../lib/format";
 import { flightsUrl, mapUrl, photosUrl } from "../lib/maps";
-import { CLOSE, LIMITS, fareKey, holdOrder, monthsCovered, rankPlaces, readTrip, type Choice, type Option, type PlacePlan, type Ranking, type SortBy, type Style, type Trip } from "../lib/plan";
+import { CLOSE, fareKey, holdOrder, rankPlaces, readTrip, type Choice, type Option, type PlacePlan, type Ranking, type SortBy, type Trip } from "../lib/plan";
 import { ageDays, fewNote, isDeal, saving } from "../lib/stays";
 import { useTrip } from "../lib/trip";
-import { CostBar, CostKey, CostSources, CostTable } from "../components/Costs";
+import { CostBar, CostSources, CostTable } from "../components/Costs";
 import { HotelTile, stayHref } from "../components/HotelCard";
 import { MapLinks, Out } from "../components/MapLinks";
 import { IconAlert, IconChevronDown, IconExternal, IconMap, IconPhoto, IconPlane } from "../components/Icons";
-import { MoneyInput, Photo, Rating, SectionHead, Segmented, Select, Stepper } from "../components/ui";
+import { Amount, Reorder, Reveal } from "../components/Motion";
+import { PlanHead } from "../components/TripForm";
+import { Photo, Rating, SectionHead, Segmented } from "../components/ui";
 
+/** What each order means. One line each, so choosing another doesn't shift the list. */
+const ORDERED: Record<SortBy, string> = {
+  match: "Best match weighs the weather, what you'd have left and how cheap hotels are then.",
+  cost: "The cheapest whole trip first, with everything counted.",
+  weather: "The most pleasant weather first.",
+};
 const DEFAULT_SHOWN = 6;
-
-export function TripForm({ data }: { data: FinderData }) {
-  const { trip, setTrip } = useTrip();
-  const months = useMemo(() => monthsCovered(data), [data]);
-  const [open, setOpen] = useState(false); // on phones the rest of the form folds away under one line
-  const city = data.costs.origins.find((o) => o.id === trip.from)?.city;
-  return (
-    <form className={open ? "trip-form open" : "trip-form"} onSubmit={(e) => e.preventDefault()} aria-label="Your trip">
-      <MoneyInput className="f-budget" label="Budget for everyone" value={trip.budget} min={LIMITS.budget[0]} max={LIMITS.budget[1]} onChange={(budget) => setTrip({ budget })} />
-      <button type="button" className="trip-summary" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span>
-          {plural(trip.people, "person", "people")}, {plural(trip.nights, "night")} from {city}, {trip.month === "any" ? "any month" : monthYear(trip.month)}
-        </span>
-        <span className="more">{open ? "Done" : "Change"}</span>
-      </button>
-      <Select label="Flying from" value={trip.from} onChange={(from) => setTrip({ from })}>
-        {data.costs.origins.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.city}
-          </option>
-        ))}
-      </Select>
-      <Select label="When" value={trip.month} onChange={(month) => setTrip({ month })}>
-        <option value="any">Any month</option>
-        {months.map((m) => (
-          <option key={m} value={m}>
-            {monthYear(m)}
-          </option>
-        ))}
-      </Select>
-      <Stepper label="Nights" value={trip.nights} min={LIMITS.nights[0]} max={LIMITS.nights[1]} onChange={(nights) => setTrip({ nights })} />
-      <Stepper label="People" value={trip.people} min={LIMITS.people[0]} max={LIMITS.people[1]} onChange={(people) => setTrip({ people })} />
-      <Select label="Spending" value={trip.style} onChange={(style) => setTrip({ style: style as Style })}>
-        <option value="careful">Careful</option>
-        <option value="comfortable">Comfortable</option>
-      </Select>
-    </form>
-  );
-}
 
 const dates = (o: Option, month: string, nights: number) => (o.date ? stayRange(o.date, addDays(o.date, nights)) : `Any time in ${monthName(month)}`);
 
@@ -72,7 +41,7 @@ function HotelChoice({ o, plan, nights, chosen, onChoose }: { o: Option; plan: P
         <p className="choice-links">
           <MapLinks hotel={o.hotel} place={plan.place} />
           {chosen ? (
-            <span className="small muted">In the total</span>
+            <span className="small muted appear">In the total</span>
           ) : (
             <button type="button" className="link" onClick={onChoose}>
               Use this hotel
@@ -100,14 +69,21 @@ function PlaceRow({ data, plan, trip, open, onToggle, onChoose, onTyping }: RowP
   const airport = data.costs.places[place.id].airport;
   const out = option.date ?? `${month}-10`;
   const id = `costs-${place.id}`;
+  // The empty parts of a row open it as well; links and buttons in it keep their own jobs.
+  const onRow = (e: MouseEvent<HTMLElement>) => {
+    if ((e.target as Element).closest("a, button") || getSelection()?.toString()) return;
+    onToggle();
+  };
   return (
     <li
       className={`place-row${open ? " open" : ""}`}
       id={`plan-${place.id}`}
+      data-move={place.id}
+      onKeyDown={(e) => e.key === "Enter" && e.target instanceof HTMLInputElement && e.target.blur()} // the figure is done, so the row may settle
       onFocus={(e) => e.target instanceof HTMLInputElement && onTyping(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && onTyping(false)}
     >
-      <div className="place-head">
+      <div className="place-head" onClick={onRow}>
         <a className="place-photo" href={`#/place/${place.id}`} tabIndex={-1} aria-hidden="true">
           <Photo src={option.hotel.image} width={500} />
         </a>
@@ -136,7 +112,9 @@ function PlaceRow({ data, plan, trip, open, onToggle, onChoose, onTyping }: RowP
           </span>
         </div>
         <div className="place-total">
-          <strong>{inr(option.total)}</strong>
+          <strong>
+            <Amount value={option.total} />
+          </strong>
           <span className={left >= 0 ? "muted" : "over"}>{left >= 0 ? `${inr(left)} to spare` : `${inr(-left)} over`}</span>
         </div>
         <CostBar option={option} budget={trip.budget} />
@@ -144,60 +122,65 @@ function PlaceRow({ data, plan, trip, open, onToggle, onChoose, onTyping }: RowP
           {open ? "Hide the costs" : "Costs and hotels"} <IconChevronDown size={16} />
         </button>
       </div>
-      {open && (
-        <div className="place-body" id={id}>
-          <div>
-            <h4>What it costs</h4>
-            <CostTable data={data} place={place} option={option} trip={trip} month={month} />
-            <p className="actions">
-              <Out className="btn" href={flightsUrl(trip.from, airport, out, addDays(out, trip.nights))}>
-                <IconPlane size={18} /> Check live fares <IconExternal size={14} />
-              </Out>
-              <a className="btn" href={`#/place/${place.id}`}>
-                About {place.name}
-              </a>
-            </p>
+      <Reveal open={open} id={id}>
+        {() => (
+          <div className="place-body">
+            <div>
+              <h4>What it costs</h4>
+              <CostTable data={data} place={place} option={option} trip={trip} month={month} />
+              <p className="actions">
+                <Out className="btn" href={flightsUrl(trip.from, airport, out, addDays(out, trip.nights))}>
+                  <IconPlane size={18} /> Check live fares <IconExternal size={14} />
+                </Out>
+                <a className="btn" href={`#/place/${place.id}`}>
+                  About {place.name}
+                </a>
+              </p>
+            </div>
+            <div>
+              <h4>Hotels that suit this trip</h4>
+              <ul className="choices">
+                {plan.options.map((o) => (
+                  <HotelChoice key={o.hotel.key} o={o} plan={plan} nights={trip.nights} chosen={o.hotel.key === option.hotel.key} onChoose={() => onChoose(o.hotel.key)} />
+                ))}
+              </ul>
+              <p>
+                <a className="more" href={`#/stays/${place.id}`}>
+                  All {place.priced} hotels in {place.name}
+                </a>
+              </p>
+              {plan.months.length > 1 && (
+                <>
+                  <h4>Same trip in other months</h4>
+                  <table className="mini">
+                    <tbody>
+                      {plan.months.map((m) => (
+                        <tr key={m.month} className={m.month === month ? "on" : ""}>
+                          <th scope="row">{monthYear(m.month)}</th>
+                          <td>{inr(m.total)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
+              )}
+            </div>
           </div>
-          <div>
-            <h4>Hotels that suit this trip</h4>
-            <ul className="choices">
-              {plan.options.map((o) => (
-                <HotelChoice key={o.hotel.key} o={o} plan={plan} nights={trip.nights} chosen={o.hotel.key === option.hotel.key} onChoose={() => onChoose(o.hotel.key)} />
-              ))}
-            </ul>
-            <p>
-              <a className="more" href={`#/stays/${place.id}`}>
-                All {place.priced} hotels in {place.name}
-              </a>
-            </p>
-            {plan.months.length > 1 && (
-              <>
-                <h4>Same trip in other months</h4>
-                <table className="mini">
-                  <tbody>
-                    {plan.months.map((m) => (
-                      <tr key={m.month} className={m.month === month ? "on" : ""}>
-                        <th scope="row">{monthYear(m.month)}</th>
-                        <td>{inr(m.total)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+        )}
+      </Reveal>
     </li>
   );
 }
+
+/** Distance from the top of the page, leaving out any movement still under way. */
+const pageTop = (el: HTMLElement | null): number => (el ? el.offsetTop + pageTop(el.offsetParent as HTMLElement | null) : 0);
 
 const toQuery = (t: Trip) => new URLSearchParams(Object.entries(t).map(([k, v]) => [k, String(v)])).toString();
 
 export function PlanPage({ data, query }: { data: FinderData; query: URLSearchParams }) {
   const { trip, setTrip, overrides } = useTrip();
   const [sort, setSort] = useKept<SortBy>("sort", "match");
-  const [open, setOpen] = useKept<string | null>("open", null);
+  const [open, setOpen] = useKept<string[]>("opened", []);
   const [all, setAll] = useKept("all", false);
   const [picks, setPicks] = useKept<Record<string, Choice>>("picks", {});
 
@@ -243,11 +226,11 @@ export function PlanPage({ data, query }: { data: FinderData; query: URLSearchPa
     setTyping(false);
     const id = p.place.id;
     const next = { ...picks };
-    if (open && !settledOn(open)) next[open] = {};
     // While a row is open its month stays put, whatever fare is typed or hotel chosen.
-    if (open !== id) next[id] = { hotel: picks[id]?.hotel, month: p.month };
+    if (!open.includes(id)) next[id] = { hotel: picks[id]?.hotel, month: p.month };
+    else if (!settledOn(id)) next[id] = {};
     setPicks(next);
-    setOpen(open === id ? null : id);
+    setOpen(open.includes(id) ? open.filter((x) => x !== id) : [...open, id]);
   };
   // Choosing a dearer hotel can move the place to another group; keep it in view.
   const follow = useRef<string | null>(null);
@@ -262,14 +245,14 @@ export function PlanPage({ data, query }: { data: FinderData; query: URLSearchPa
     follow.current = null;
     if (!el) return;
     el.querySelector<HTMLElement>(".place-toggle")?.focus({ preventScroll: true });
-    const { top, bottom } = el.getBoundingClientRect();
+    const top = pageTop(el) - window.scrollY; // where it is going, not where it is sliding from
+    const bottom = top + el.offsetHeight;
     if (bottom < 120 || top > window.innerHeight - 120) el.scrollIntoView({ block: "start" });
   }, [picks]);
 
   const { fits, close, over, missing } = ranking;
-  const shown = all || fits.length <= DEFAULT_SHOWN + 2 ? fits : fits.filter((p, i) => i < DEFAULT_SHOWN || p.place.id === open || picks[p.place.id]?.hotel);
+  const shown = all || fits.length <= DEFAULT_SHOWN + 2 ? fits : fits.filter((p, i) => i < DEFAULT_SHOWN || open.includes(p.place.id) || picks[p.place.id]?.hotel);
   const far = close.some((p) => p.option.total > trip.budget * CLOSE);
-  const city = data.costs.origins.find((o) => o.id === trip.from)?.city;
   const deals = useMemo(() => {
     const seen = new Map<string, number>();
     return data.hotels
@@ -283,53 +266,48 @@ export function PlanPage({ data, query }: { data: FinderData; query: URLSearchPa
       })
       .slice(0, 4);
   }, [data]);
-  const row = (p: PlacePlan) => <PlaceRow key={p.place.id} data={data} plan={p} trip={trip} open={open === p.place.id} onToggle={() => toggle(p)} onChoose={(hotel) => choose(p, hotel)} onTyping={onTyping} />;
+  const row = (p: PlacePlan) => <PlaceRow key={p.place.id} data={data} plan={p} trip={trip} open={open.includes(p.place.id)} onToggle={() => toggle(p)} onChoose={(hotel) => choose(p, hotel)} onTyping={onTyping} />;
 
   return (
     <div className="page">
-      <header className="plan-head">
-        <h1>Where can {inr(trip.budget)} take you?</h1>
-        <p className="lede">
-          The whole holiday from {city}: flights, a well-rated hotel, visa, food and getting around.
-        </p>
-        <TripForm data={data} />
-      </header>
+      <PlanHead data={data} picks={picks} />
 
-      <section aria-labelledby="fits">
-        <SectionHead
-          id="fits"
-          title={fits.length ? `${plural(fits.length, "place")} within your budget` : "Nothing fits this budget yet"}
-          sub={fits.length ? (sort === "match" ? "Best match weighs the weather, what you'd have left and how cheap hotels are then." : undefined) : close.length || over.length ? "Fewer nights, another month or a slightly higher budget will help. The nearest places are below." : undefined}
-          action={
-            fits.length > 1 && (
-              <Segmented
-                label="Order places by"
-                value={sort}
-                onChange={setSort}
-                options={[
-                  { value: "match", label: "Best match" },
-                  { value: "cost", label: "Lowest cost" },
-                  { value: "weather", label: "Best weather" },
-                ]}
-              />
-            )
-          }
-        />
-        {(fits.length > 0 || close.length > 0) && <CostKey />}
-        <ol className="places">{shown.map(row)}</ol>
-        {fits.length > shown.length && (
-          <button type="button" className="btn wide" onClick={() => setAll(true)}>
-            Show {fits.length - shown.length} more
-          </button>
-        )}
-      </section>
-
-      {close.length > 0 && (
-        <section aria-labelledby="close">
-          <SectionHead id="close" title={far ? "Over your budget" : "A little over"} sub={far ? "With the hotels and figures you chose." : "Up to a quarter above your budget."} />
-          <ol className="places">{close.map(row)}</ol>
+      <Reorder order={[shown, close].map((g) => g.map((p) => p.place.id).join()).join("|")}>
+        <section aria-labelledby="fits">
+          <SectionHead
+            id="fits"
+            title={fits.length ? `${plural(fits.length, "place")} within your budget` : "Nothing fits this budget yet"}
+            sub={fits.length ? ORDERED[sort] : close.length || over.length ? "Fewer nights, another month or a slightly higher budget will help. The nearest places are below." : undefined}
+            action={
+              fits.length > 1 && (
+                <Segmented
+                  label="Order places by"
+                  value={sort}
+                  onChange={setSort}
+                  options={[
+                    { value: "match", label: "Best match" },
+                    { value: "cost", label: "Lowest cost" },
+                    { value: "weather", label: "Best weather" },
+                  ]}
+                />
+              )
+            }
+          />
+          <ol className="places">{shown.map(row)}</ol>
+          {fits.length > shown.length && (
+            <button type="button" className="btn wide" onClick={() => setAll(true)}>
+              Show {fits.length - shown.length} more
+            </button>
+          )}
         </section>
-      )}
+
+        {close.length > 0 && (
+          <section aria-labelledby="close">
+            <SectionHead id="close" title={far ? "Over your budget" : "A little over"} sub={far ? "With the hotels and figures you chose." : "Up to a quarter above your budget."} />
+            <ol className="places">{close.map(row)}</ol>
+          </section>
+        )}
+      </Reorder>
 
       {over.length > 0 && (
         <section aria-labelledby="over">

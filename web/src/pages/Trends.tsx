@@ -3,6 +3,7 @@ import type { FinderData } from "../lib/types";
 import { ago, fmtDateYear, fmtShortDay, inr, localDate, monthShort, plural, todayIso } from "../lib/format";
 import { useKept } from "../lib/history";
 import { MapLinks } from "../components/MapLinks";
+import { Reorder } from "../components/Motion";
 import { stayHref } from "../components/HotelCard";
 import { Delta, SectionHead, Select } from "../components/ui";
 
@@ -91,29 +92,31 @@ export function TrendsPage({ data }: { data: FinderData }) {
         {drops.length === 0 ? (
           <p className="muted">No hotel has dropped that far in the past week.</p>
         ) : (
-          <ul className="drops">
-            {drops.slice(0, all ? undefined : DROPS_SHOWN).map((d) => {
-              const h = hotels.get(d.key)!;
-              return (
-                <li key={d.key + d.check_in}>
-                  <div>
-                    <a href={stayHref(h, d.check_in)}>{h.name}</a>
-                    <span className="muted small">
-                      {names.get(h.loc)?.name}, {plural(data.nights, "night")} from {fmtShortDay.format(localDate(d.check_in))}
-                    </span>
-                  </div>
-                  <MapLinks hotel={h} place={names.get(h.loc)} />
-                  <div className="drop-price">
-                    <Delta pct={-d.pct} />
-                    <strong>{inr(d.price)}</strong>
-                    <span className="muted small">
-                      was <s>{inr(d.before)}</s>, seen {ago(d.seen)}
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <Reorder order={`${where} ${all}`}>
+            <ul className="drops">
+              {drops.slice(0, all ? undefined : DROPS_SHOWN).map((d) => {
+                const h = hotels.get(d.key)!;
+                return (
+                  <li key={d.key + d.check_in} data-move={d.key + d.check_in}>
+                    <div>
+                      <a href={stayHref(h, d.check_in)}>{h.name}</a>
+                      <span className="muted small">
+                        {names.get(h.loc)?.name}, {plural(data.nights, "night")} from {fmtShortDay.format(localDate(d.check_in))}
+                      </span>
+                    </div>
+                    <MapLinks hotel={h} place={names.get(h.loc)} />
+                    <div className="drop-price">
+                      <Delta pct={-d.pct} />
+                      <strong>{inr(d.price)}</strong>
+                      <span className="muted small">
+                        was <s>{inr(d.before)}</s>, seen {ago(d.seen)}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </Reorder>
         )}
         {drops.length > DROPS_SHOWN && (
           <button type="button" className="btn wide" onClick={() => setAll(!all)}>

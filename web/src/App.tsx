@@ -84,13 +84,14 @@ export function App() {
       case "watchlist":
       case "activity":
       case "hotel":
+        if (!HAS_WATCHLIST) return null; // never shown: lets the build leave these pages out
         if (watch === undefined) return <Loading />;
         if (watch === null) return failed;
         if (route.page === "watchlist") return <WatchlistPage data={watch} />;
         if (route.page === "activity") return <ActivityPage data={watch} />;
         return <HotelPage key={entry} data={watch} group={groups.find((g) => g.key === route.key)} item={route.item} date={route.date} />;
       default:
-        if (finder === undefined) return <Loading />;
+        if (finder === undefined) return <Loading form={route.page === "plan"} />;
         if (finder === null) return failed;
         if (route.page === "stays") return <StaysPage key={entry} data={finder} place={route.place} query={route.query} />;
         if (route.page === "stay") return <StayPage key={entry} data={finder} hotelKey={route.key} when={route.when} />;
@@ -118,8 +119,9 @@ export function App() {
             <Logo /> Stayhawk
           </a>
           <nav className="nav" aria-label="Main">{nav(false)}</nav>
+          <div className="top-slot" id="top-slot" />
           <button type="button" className="icon-btn" onClick={() => setTheme(next.value)} aria-label={`Colours: ${THEMES[Math.max(0, current)].label}. Switch to ${next.label}.`} title={`Colours: ${THEMES[Math.max(0, current)].label}`}>
-            <ThemeIcon size={20} />
+            <ThemeIcon key={theme} size={20} />
           </button>
         </div>
       </header>

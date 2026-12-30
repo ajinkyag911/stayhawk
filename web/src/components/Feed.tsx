@@ -1,6 +1,7 @@
 import { priceText, type FeedGroup } from "../lib/data";
 import { ago, fmtDateTime, plural } from "../lib/format";
 import { useKept } from "../lib/history";
+import { Reorder } from "./Motion";
 import { Delta, Tag } from "./ui";
 
 const PREVIEW = 3;
@@ -16,7 +17,7 @@ function Group({ g }: { g: FeedGroup }) {
   ].filter(Boolean);
   const text = (v: number | null | undefined) => priceText(v, g.rate, g.currency);
   return (
-    <li className="feed-group">
+    <li className="feed-group" data-move={`${g.href} ${g.t}`}>
       <div className="feed-head">
         <a href={g.href}>{g.hotel}</a>
         <span className="muted small">{g.sub}</span>
@@ -31,7 +32,7 @@ function Group({ g }: { g: FeedGroup }) {
       )}
       <ul className="feed-items">
         {(open ? g.items : g.items.slice(0, PREVIEW)).map((it, i) => (
-          <li key={i}>
+          <li key={i} className={i >= PREVIEW ? "appear" : undefined}>
             <a href={it.href}>{it.label}</a>
             <span className="feed-prices">
               {it.newLow && <Tag tone="save">Lowest yet</Tag>}
@@ -63,7 +64,7 @@ export function Feed({ groups, limit = 6, step = 10, name = "feed" }: { groups: 
   const [shown, setShown] = useKept(name, limit);
   if (!groups.length) return <p className="muted">No price changes yet.</p>;
   return (
-    <>
+    <Reorder order={`${name} ${shown}`}>
       <ol className="feed">
         {groups.slice(0, shown).map((g) => (
           <Group key={`${g.href}|${g.t}`} g={g} />
@@ -74,6 +75,6 @@ export function Feed({ groups, limit = 6, step = 10, name = "feed" }: { groups: 
           Show older changes
         </button>
       )}
-    </>
+    </Reorder>
   );
 }

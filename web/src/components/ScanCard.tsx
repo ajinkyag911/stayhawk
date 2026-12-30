@@ -3,6 +3,7 @@ import type { Scan, ScanRow } from "../lib/types";
 import { isOtaSource, priceText, scanRows, toInr } from "../lib/data";
 import { ago, basisLabel, fmtDateTime, fmtShortDay, guestsLabel, inr, inrCompact, localDate, median, money, nightsLabel, pctChange, stayRange } from "../lib/format";
 import { cameBack, useKept } from "../lib/history";
+import { useRefresh } from "../lib/motion";
 import { usePref } from "../lib/hooks";
 import { LineChart, PriceCalendar, Sparkline, StepChart, type CalendarDay } from "./Charts";
 import { IconCalendar, IconChevronDown, IconExternal, IconList } from "./Icons";
@@ -32,7 +33,7 @@ function DateDetail({ scan, row, range }: { scan: Scan; row: ScanRow; range: Ran
     .slice(1)
     .reverse();
   return (
-    <div className="date-detail">
+    <div className="date-detail appear" ref={useRefresh<HTMLDivElement>(row.date)}>
       <p className="date-now">
         <span>
           {fmtShortDay.format(localDate(row.date))}, {nightsLabel(scan.nights)}

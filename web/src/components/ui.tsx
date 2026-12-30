@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { clamp, pctText, photo } from "../lib/format";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { pctText, photo } from "../lib/format";
+import { useNudge } from "../lib/motion";
 import { IconChevronDown, IconMinus, IconPlus, IconStar } from "./Icons";
 
 /** A price change. Cheaper is the only thing on this site that is green. */
@@ -29,9 +30,25 @@ export function Fact({ label, children, note }: { label: ReactNode; children: Re
   );
 }
 
+/** A few choices side by side, with the marker sliding to the chosen one. */
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; label: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [spot, setSpot] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => {
+      const on = el.querySelector<HTMLElement>("[aria-pressed=true]");
+      if (on) setSpot((s) => (s?.x === on.offsetLeft && s.w === on.offsetWidth ? s : { x: on.offsetLeft, w: on.offsetWidth }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [value]);
   return (
-    <div className="seg" role="group" aria-label={label}>
+    <div className="seg" role="group" aria-label={label} ref={box}>
+      {spot && <span className="seg-mark" style={{ width: spot.w, transform: `translateX(${spot.x}px)` }} />}
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.label}
@@ -57,6 +74,7 @@ export function Select({ label, value, onChange, children, hideLabel, className 
 
 export function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
   const id = useId();
+  const shown = useNudge<HTMLOutputElement>(value);
   return (
     <div className="field" role="group" aria-labelledby={id}>
       <span className="field-label" id={id}>
@@ -66,7 +84,9 @@ export function Stepper({ label, value, min, max, onChange }: { label: string; v
         <button type="button" aria-label={`Fewer ${label.toLowerCase()}`} disabled={value <= min} onClick={() => onChange(value - 1)}>
           <IconMinus size={16} />
         </button>
-        <output aria-live="polite">{value}</output>
+        <output aria-live="polite" ref={shown}>
+          {value}
+        </output>
         <button type="button" aria-label={`More ${label.toLowerCase()}`} disabled={value >= max} onClick={() => onChange(value + 1)}>
           <IconPlus size={16} />
         </button>
@@ -76,48 +96,6 @@ export function Stepper({ label, value, min, max, onChange }: { label: string; v
 }
 
 const grouped = new Intl.NumberFormat("en-IN");
-
-/** A rupee amount. Takes effect while typing once it is a sensible number, and tidies up on leaving. */
-export function MoneyInput({ value, min, max, onChange, label, hideLabel, className = "" }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string; hideLabel?: boolean; className?: string }) {
-  const [text, setText] = useState(grouped.format(value));
-  const [editing, setEditing] = useState(false);
-  const typed = useRef(false);
-  useEffect(() => {
-    if (!editing) setText(grouped.format(value));
-  }, [value, editing]);
-  return (
-    <label className={`field ${className}`}>
-      <span className={hideLabel ? "sr-only" : "field-label"}>{label}</span>
-      <span className="money">
-        <span aria-hidden="true">₹</span>
-        <input
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          value={text}
-          onFocus={(e) => {
-            setEditing(true);
-            typed.current = false;
-            e.target.select();
-          }}
-          onChange={(e) => {
-            typed.current = true;
-            const digits = e.target.value.replace(/\D/g, "").slice(0, 9);
-            setText(digits && grouped.format(Number(digits)));
-            const n = Number(digits);
-            if (digits && n >= min && n <= max) onChange(n);
-          }}
-          onBlur={() => {
-            setEditing(false);
-            const digits = text.replace(/\D/g, "");
-            if (typed.current && digits) onChange(clamp(Number(digits), min, max));
-          }}
-          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-        />
-      </span>
-    </label>
-  );
-}
 
 export function Check({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
   return (
@@ -142,7 +120,7 @@ export function Rating({ value, count }: { value: number; count?: number }) {
 
 export function SectionHead({ title, sub, action, id }: { title: ReactNode; sub?: ReactNode; action?: ReactNode; id?: string }) {
   return (
-    <div className="section-head">
+    <div className="section-head" data-move={id && `head-${id}`}>
       <div>
         <h2 id={id}>{title}</h2>
         {sub && <p>{sub}</p>}
@@ -161,14 +139,24 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   );
 }
 
-export function Loading({ label = "Loading prices" }: { label?: string }) {
+/** Stands in for a page whose prices are on their way, in roughly the shape it will have. */
+export function Loading({ label = "Loading prices", form }: { label?: string; form?: boolean }) {
   return (
     <div className="page loading" role="status">
       <span className="sr-only">{label}</span>
-      <div className="skeleton" style={{ height: 44, width: "min(420px, 70%)" }} />
-      <div className="skeleton" style={{ height: 72 }} />
-      <div className="skeleton" style={{ height: 150 }} />
-      <div className="skeleton" style={{ height: 150 }} />
+      <div className="skeleton" style={{ height: 56, width: "min(620px, 85%)" }} />
+      {form && <div className="skeleton" style={{ height: 150 }} />}
+      <div>
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="loading-row">
+            <div className="skeleton" />
+            <div>
+              <div className="skeleton" style={{ height: 24, width: "min(260px, 70%)" }} />
+              <div className="skeleton" style={{ height: 16, width: "min(380px, 90%)" }} />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -176,11 +164,18 @@ export function Loading({ label = "Loading prices" }: { label?: string }) {
 /** A hotel photo from TripAdvisor at the size it is shown, or a plain block if it will not load. */
 export function Photo({ src, alt = "", width = 600, eager }: { src: string | null; alt?: string; width?: number; eager?: boolean }) {
   const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
   const url = photo(src, width);
   return (
     <span className="photo">
       {url && !failed && (
-        <img src={url} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+        <img
+          src={url} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" className={ready ? "ready" : undefined}
+          ref={(el) => {
+            if (el?.complete && el.naturalWidth) setReady(true); // already in the cache: no fade
+          }}
+          onLoad={() => setReady(true)} onError={() => setFailed(true)}
+        />
       )}
     </span>
   );

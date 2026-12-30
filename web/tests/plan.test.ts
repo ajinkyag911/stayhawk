@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Costs, FinderData, FinderHotel, Place } from "../src/lib/types";
 import {
-  DEFAULT_TRIP, NO_OVERRIDES, fareEstimate, holdOrder, kilometres, lengthFactor, levelOn, monthsCovered, planPlace, priceOption, rankPlaces, readTrip, roomsFor, suggest,
-  usualRange, visaFor, weatherIn, type Trip,
+  DEFAULT_TRIP, NO_OVERRIDES, cheapestTotals, fareEstimate, holdOrder, kilometres, lengthFactor, levelOn, monthsCovered, planPlace, priceOption, rankPlaces, readTrip, roomsFor, suggest,
+  usualRange, visaFor, weatherIn, type Choice, type Trip,
 } from "../src/lib/plan";
 
 const climate = (hi: number, wet: number) => Array.from({ length: 12 }, () => [hi, hi - 8, wet] as [number, number, number]);
@@ -183,6 +183,22 @@ describe("ranking", () => {
     expect(rankPlaces(data, { ...trip, budget: 1000000 }, NO_OVERRIDES, TODAY, "cost").fits.map((p) => p.option.total)).toEqual(
       [total("phuket"), total("langkawi"), total("london")].sort((a, b) => a - b),
     );
+  });
+  it("marks each place on the slider at the least budget that would include it", () => {
+    // Several hotels a place, so the ones suggested change with the budget.
+    const many = make(data.places, ["phuket", "langkawi", "london"].flatMap((loc, i) => [3000, 4000, 5000, 6500, 9000, 14000].map((p) => hotel(loc, p * (i + 1), i ? {} : { months: { "2027-02": [p * 4, "2027-02-10", 1], "2027-03": [p * 3, null, 0] } }))));
+    const dear = many.hotels.filter((h) => h.loc === "langkawi").pop()!.key;
+    const choices: Record<string, Choice>[] = [{}, { langkawi: { hotel: dear } }, { phuket: { month: "2027-02" } }];
+    for (const picks of choices) {
+      for (const style of ["careful", "comfortable"] as const) {
+        const t = { ...trip, style };
+        const marks = cheapestTotals(many, t, NO_OVERRIDES, TODAY, picks);
+        expect(marks).toHaveLength(3);
+        for (const budget of [...marks, ...marks.map((m) => m - 1), 40000, 90000, 150000, 400000]) {
+          expect(rankPlaces(many, { ...t, budget }, NO_OVERRIDES, TODAY, "match", picks).fits).toHaveLength(marks.filter((m) => m <= budget).length);
+        }
+      }
+    }
   });
   it("keeps to the month asked for", () => {
     expect(planPlace(data, phuket, { ...trip, month: "2027-03" }, NO_OVERRIDES, TODAY)).toMatchObject({ month: "2027-03", option: { date: null, seen: false } });

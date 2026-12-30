@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { useWidth } from "../lib/hooks";
-import { addDays, clamp, fmtDate, fmtMonth, fmtMonthShort, inrCompact, isoDay, localDate } from "../lib/format";
+import { useDraw, useRefresh } from "../lib/motion";
+import { DAY, addDays, clamp, fmtDate, fmtMonth, fmtMonthShort, inrCompact, isoDay, localDate } from "../lib/format";
 import { IconArrowLeft } from "./Icons";
 
 // ---------- scales ----------
@@ -95,6 +96,7 @@ export function LineChart({ points, height = 240, alertBelow, format = inrCompac
     });
     setHover(best);
   };
+  const drawn = useDraw(geom != null, `${points[0]?.time} ${points.length}`);
 
   const hp = hover != null ? points[hover] : null;
   const last = priced[priced.length - 1];
@@ -138,10 +140,10 @@ export function LineChart({ points, height = 240, alertBelow, format = inrCompac
               </text>
             </g>
           )}
-          <path className="line" d={geom.d} />
-          {last && (
-            <circle className="end-dot" cx={geom.sx(last.time)} cy={geom.sy(last.value)} r={4.5} />
-          )}
+          <g ref={drawn}>
+            <path className="line" d={geom.d} />
+            {last && <circle className="end-dot" cx={geom.sx(last.time)} cy={geom.sy(last.value)} r={4.5} />}
+          </g>
           {hp && (
             <g>
               <line className="crosshair" x1={geom.sx(hp.time)} x2={geom.sx(hp.time)} y1={geom.m.t} y2={height - geom.m.b} />
@@ -284,6 +286,8 @@ export interface DateSpan {
 }
 
 const at = (iso: string) => localDate(iso).getTime();
+/** Room for a short month name and the space after it, in pixels. */
+const MONTH = 32;
 
 /** Check-in dates along the bottom, price up the side: a line for the usual price, a shaded range
  *  around it, a dot per checked price, and holidays marked under the axis. */
@@ -317,9 +321,13 @@ export function DateChart({
     const path = (vs: [string, number][]) => vs.map(([d, v], i) => `${i ? "L" : "M"}${sx(at(d)).toFixed(1)},${sy(v).toFixed(1)}`).join("");
     const ranged = band.filter((b) => b.lo != null && b.hi != null);
     const area = ranged.length ? `${path(ranged.map((b) => [b.d, b.hi!]))}${path([...ranged].reverse().map((b) => [b.d, b.lo!])).replace("M", "L")}Z` : "";
-    const months: { t: number; label: string }[] = [];
-    for (let d = localDate(`${days[0].slice(0, 7)}-01`); d.getTime() <= t1; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
-      if (d.getTime() >= t0) months.push({ t: d.getTime(), label: fmtMonthShort.format(d) });
+    // Month names where there is room for them: each month, or every second or third.
+    const each = Math.ceil(MONTH / (sx(t0 + 28 * DAY) - m.l));
+    const months: { t: number; label: string; x: number }[] = [];
+    for (let d = localDate(`${days[0].slice(0, 7)}-01`), i = 0; d.getTime() <= t1; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+      const x = sx(d.getTime());
+      if (d.getTime() < t0 || i++ % each || x + MONTH > width) continue; // the last month may be only days long
+      months.push({ t: d.getTime(), label: fmtMonthShort.format(d), x });
     }
     const spans = events
       .filter((e) => at(e.end) >= t0 && at(e.start) <= t1)
@@ -345,6 +353,8 @@ export function DateChart({
     else if (e.key === "Escape") setHover(null);
   };
   const day = hover != null ? days[hover] : null;
+  const drawn = useDraw(geom != null);
+  const lines = (x: number) => ({ y1: geom!.m.t, y2: height - geom!.m.b, style: { transform: `translateX(${x}px)` } });
   return (
     <div className="chart" ref={ref} style={{ minHeight: height }}>
       {geom && (
@@ -365,19 +375,21 @@ export function DateChart({
             </g>
           ))}
           {geom.months.map((mo) => (
-            <text key={mo.t} className="axis" x={geom.sx(mo.t)} y={height - geom.m.b + 18} textAnchor={geom.sx(mo.t) > width - 40 ? "end" : "start"}>{mo.label}</text>
+            <text key={mo.t} className="axis" x={mo.x} y={height - geom.m.b + 18}>{mo.label}</text>
           ))}
           {geom.spans.length > 0 && <text className="axis" x={0} y={height - geom.m.b + 36}>Events</text>}
           {geom.spans.map((s) => (
             <line key={`${s.name}${s.start}`} className="event" x1={s.x0} x2={Math.max(s.x1, s.x0 + 6)} y1={height - geom.m.b + 32} y2={height - geom.m.b + 32} />
           ))}
-          {geom.area && <path className="band" d={geom.area} />}
-          <path className={points.length ? "usual-line" : "usual-line lead"} d={geom.line} />
-          {selected && days.includes(selected) && <line className="selected-day" x1={geom.sx(at(selected))} x2={geom.sx(at(selected))} y1={geom.m.t} y2={height - geom.m.b} />}
-          {points.map((p) => (
-            <circle key={p.d} className={p.low ? "dot save" : "dot"} cx={geom.sx(at(p.d))} cy={geom.sy(p.value)} r={p.best ? 6 : 4} />
-          ))}
-          {day && <line className="crosshair" x1={geom.sx(at(day))} x2={geom.sx(at(day))} y1={geom.m.t} y2={height - geom.m.b} />}
+          <g ref={drawn}>
+            {geom.area && <path className="band" d={geom.area} />}
+            <path className={points.length ? "usual-line" : "usual-line lead"} d={geom.line} />
+            {selected && days.includes(selected) && <line className="selected-day" {...lines(geom.sx(at(selected)))} />}
+            {points.map((p) => (
+              <circle key={p.d} className={p.low ? "dot save" : "dot"} cx={geom.sx(at(p.d))} cy={geom.sy(p.value)} r={p.best ? 6 : 4} />
+            ))}
+          </g>
+          {day && <line className="crosshair" {...lines(geom.sx(at(day)))} />}
         </svg>
       )}
       {geom && day && (
@@ -444,6 +456,7 @@ export function PriceCalendar({ from, to, days, selected, onPick }: { from: stri
   const unreliable = useMemo(() => [...days.values()].some((d) => d.unreliable), [days]);
   const estimates = useMemo(() => [...days.values()].some((d) => d.price === undefined && d.usual), [days]);
   const tier = useMemo(() => cheapTiers([...days.values()].flatMap((d) => (d.price != null ? [d.price] : []))), [days]);
+  const turned = useRefresh<HTMLDivElement>(start);
   const pick = (d: string) => {
     if (page == null) setPage(start); // stay on the months in view
     onPick(d);
@@ -458,7 +471,7 @@ export function PriceCalendar({ from, to, days, selected, onPick }: { from: stri
           <IconArrowLeft size={18} />
         </button>
       </div>
-      <div className="cal-months" style={{ gridTemplateColumns: `repeat(${show}, minmax(0, 1fr))` }}>
+      <div className="cal-months" ref={turned} style={{ gridTemplateColumns: `repeat(${show}, minmax(0, 1fr))` }}>
         {months.slice(start, start + show).map((m) => {
           const first = localDate(`${m}-01`);
           const lead = (first.getDay() + 6) % 7; // weeks start on Monday
@@ -516,13 +529,13 @@ export function PriceCalendar({ from, to, days, selected, onPick }: { from: stri
 export function RangeBar({ price, lo, hi, save }: { price: number; lo: number; hi: number; save: boolean }) {
   const min = Math.min(price, lo) * 0.88;
   const max = Math.max(price, hi) * 1.12;
-  const x = (v: number) => `${((v - min) / (max - min)) * 100}%`;
+  const x = (v: number) => ({ "--x": (v - min) / (max - min) }) as CSSProperties; // slid into place, so a new day moves it
   return (
     <div className="range" role="img" aria-label={`This price is ${inrCompact(price)}. It usually costs ${inrCompact(lo)} to ${inrCompact(hi)}.`}>
-      <span className="range-band" style={{ left: x(lo), right: `calc(100% - ${x(hi)})` }} />
-      <span className={`range-mark${save ? " save" : ""}`} style={{ left: x(price) }} />
-      <span className="range-end" style={{ left: x(lo) }}>{inrCompact(lo)}</span>
-      <span className="range-end" style={{ left: x(hi) }}>{inrCompact(hi)}</span>
+      <span className="range-band" style={{ ...x(lo), width: `${((hi - lo) / (max - min)) * 100}%` }} />
+      <span className={`range-mark${save ? " save" : ""}`} style={x(price)} />
+      <span className="range-end" style={x(lo)}>{inrCompact(lo)}</span>
+      <span className="range-end" style={x(hi)}>{inrCompact(hi)}</span>
     </div>
   );
 }
