@@ -233,7 +233,7 @@ export function PlanPage({ data, query }: { data: FinderData; query: URLSearchPa
     setPicks(next);
     setOpen(open.includes(id) ? open.filter((x) => x !== id) : [...open, id]);
   };
-  // Choosing a dearer hotel can move the place to another group; keep it in view.
+  // Choosing a hotel can move the place up or down the list, or to another group; keep it in view.
   const follow = useRef<string | null>(null);
   const choose = (p: PlacePlan, hotel: string) => {
     follow.current = p.place.id;
@@ -274,7 +274,7 @@ export function PlanPage({ data, query }: { data: FinderData; query: URLSearchPa
     <div className="page">
       <PlanHead data={data} picks={picks} />
 
-      <Reorder order={[shown, close].map((g) => g.map((p) => p.place.id).join()).join("|")}>
+      <Reorder order={[shown, close].map((g) => g.map((p) => p.place.id).join()).join("|")} hold={() => follow.current}>
         <section aria-labelledby="fits">
           <SectionHead
             id="fits"

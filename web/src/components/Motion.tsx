@@ -63,6 +63,8 @@ type Spots = Map<string, { top: number; bottom: number }>;
 interface ReorderProps {
   /** Changes when the order or the members do, and only then. */
   order: string;
+  /** The item someone is working in, if any. The page scrolls along so that it doesn't move. */
+  hold?: () => string | null;
   className?: string;
   children: ReactNode;
 }
@@ -75,7 +77,7 @@ export class Reorder extends Component<ReorderProps> {
   items = () => [...(this.box.current?.querySelectorAll<HTMLElement>("[data-move]") ?? [])];
 
   getSnapshotBeforeUpdate(prev: ReorderProps): Spots | null {
-    if (prev.order === this.props.order || isStill()) return null;
+    if (prev.order === this.props.order || (isStill() && !this.props.hold?.())) return null;
     const spots: Spots = new Map();
     for (const el of this.items()) {
       const { top, bottom } = el.getBoundingClientRect(); // where it looks to be, even mid-move
@@ -88,6 +90,11 @@ export class Reorder extends Component<ReorderProps> {
     if (!before) return;
     const els = this.items();
     els.forEach(stop);
+    const id = this.props.hold?.();
+    const held = id && els.find((el) => el.dataset.move === id);
+    const spot = id && before.get(id);
+    if (held && spot) window.scrollBy({ top: held.getBoundingClientRect().top - spot.top, behavior: "instant" });
+    if (isStill()) return;
     const now = els.map((el) => el.getBoundingClientRect());
     const inView = (r: { top: number; bottom: number }) => r.bottom > 0 && r.top < window.innerHeight;
     els.forEach((el, i) => {
