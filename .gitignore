@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+.DS_Store
+.env
+.env.*
+
+# Prices and the watchlist live in a private repo and must never be committed here.
+/data/
+/watchlist.json
+# Built site: published to the gh-pages branch, never to main.
+/docs/

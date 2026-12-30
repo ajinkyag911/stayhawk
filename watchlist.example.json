@@ -1,0 +1,27 @@
+{
+  "targets": [
+    {
+      "id": "sample-cheapest-2027-03-06",
+      "name": "Sample Resort · Cheapest on travel sites",
+      "url": "https://www.tripadvisor.com/Hotel_Review-g100001-d200001-Reviews-Sample_Resort.html",
+      "provider": "xotelo",
+      "room": "Cheapest room",
+      "check_in": "2027-03-06",
+      "check_out": "2027-03-10",
+      "adults": 2
+    }
+  ],
+  "scans": [
+    {
+      "id": "sample-cheapest-4n",
+      "name": "Sample Resort · Cheapest on travel sites",
+      "url": "https://www.tripadvisor.com/Hotel_Review-g100001-d200001-Reviews-Sample_Resort.html",
+      "provider": "xotelo",
+      "room": "Cheapest room",
+      "nights": 4,
+      "from": "2027-03-01",
+      "to": "2027-04-30",
+      "adults": 2
+    }
+  ]
+}

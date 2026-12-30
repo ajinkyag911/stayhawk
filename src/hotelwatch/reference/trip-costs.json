@@ -1,0 +1,156 @@
+{
+  "checked": "2026-12-29",
+  "passport": "Indian",
+  "origins": [
+    {"id": "DEL", "city": "Delhi", "lat": 28.57, "lng": 77.1},
+    {"id": "BOM", "city": "Mumbai", "lat": 19.09, "lng": 72.87},
+    {"id": "BLR", "city": "Bengaluru", "lat": 13.2, "lng": 77.71},
+    {"id": "HYD", "city": "Hyderabad", "lat": 17.24, "lng": 78.43},
+    {"id": "MAA", "city": "Chennai", "lat": 12.99, "lng": 80.17},
+    {"id": "CCU", "city": "Kolkata", "lat": 22.65, "lng": 88.45}
+  ],
+  "flights": {
+    "base": 5500,
+    "per_km": 8.5,
+    "months": {
+      "2": 0.85,
+      "3": 0.85,
+      "12": 1.2
+    },
+    "europe_months": {
+      "7": 1.15,
+      "8": 1.15
+    },
+    "error_pct": 20,
+    "note": "Our own estimate of a return economy fare from the distance flown. Against typical fares on about 100 routes from these six cities, half the estimates were within 9% and nine in ten within 22%. Single months vary more."
+  },
+  "hotel_tax_pct": 16.5,
+  "visas": {
+    "IN": {"need": "none", "fee": 0, "text": "No visa needed for Indian citizens."},
+    "TH": {"need": "none", "fee": 0, "text": "Visa-free for up to 30 days. Fill in the free digital arrival card in the 72 hours before you land.", "max_days": 30, "source": "https://newdelhi.thaiembassy.org/en/content/latest-update-on-revision-to-thailand-s-visa-exemp", "official": true},
+    "VN": {"need": "evisa", "fee": 2350, "text": "E-visa, US$25 for a single entry, usually about 3 working days.", "lead_days": 7, "source": "https://nhapcanhvietnam.com/en/vietnam-government-visa-fees-2026/", "official": false},
+    "MY": {"need": "visa", "fee": 3500, "text": "Visa needed from 1 January 2027: RM155 with processing, reported to take 2 to 7 working days. Apply at least two weeks ahead.", "lead_days": 14, "from": "2027-01-01", "source": "https://www.kln.gov.my/web/ind_new-delhi/post/announcement-reinstatement-of-visa-requirements-for-indian-passport-holders-travelling-to-malaysia-effective-1-january-2027", "official": true},
+    "JP": {"need": "visa", "fee": 1300, "text": "Visa needed: ₹500 plus an ₹800 centre fee, at least 5 working days.", "lead_days": 14, "source": "https://www.vfsglobal.com/one-pager/japan/india/delhi/", "official": true},
+    "GB": {"need": "visa", "fee": 16150, "text": "Visitor visa, £135 for six months, usually decided within 3 weeks.", "lead_days": 30, "source": "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa", "official": true},
+    "FR": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true},
+    "IT": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true},
+    "CZ": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true},
+    "GR": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true}
+  },
+  "places": {
+    "goa": {
+      "airport": {"code": "GOI", "name": "Goa Dabolim Airport", "lat": 15.38, "lng": 73.83},
+      "daily": [1100, 2000],
+      "climate": [[31, 21, 0], [32, 21, 0], [32, 23, 0], [32, 26, 0], [32, 27, 5], [29, 25, 25], [27, 25, 29], [27, 25, 24], [28, 24, 18], [30, 24, 10], [32, 23, 2], [32, 22, 1]]
+    },
+    "phuket": {
+      "airport": {"code": "HKT", "name": "Phuket International Airport", "lat": 8.11, "lng": 98.31},
+      "daily": [3000, 5800],
+      "climate": [[30, 25, 4], [31, 25, 2], [32, 26, 5], [31, 26, 12], [30, 26, 21], [30, 26, 16], [29, 26, 15], [29, 26, 16], [29, 25, 18], [29, 25, 22], [29, 25, 17], [29, 24, 8]]
+    },
+    "langkawi": {
+      "airport": {"code": "LGK", "name": "Langkawi International Airport", "lat": 6.33, "lng": 99.73},
+      "daily": [2400, 4400],
+      "climate": [[31, 25, 5], [33, 25, 2], [34, 25, 6], [32, 26, 15], [31, 26, 20], [30, 26, 15], [30, 25, 14], [30, 25, 17], [29, 25, 18], [29, 25, 22], [29, 25, 21], [30, 24, 9]]
+    },
+    "bangkok": {
+      "airport": {"code": "BKK", "name": "Suvarnabhumi Airport, Bangkok", "lat": 13.69, "lng": 100.75},
+      "daily": [2200, 5400],
+      "climate": [[31, 22, 1], [32, 24, 2], [33, 26, 3], [34, 27, 5], [33, 27, 11], [32, 26, 11], [31, 26, 14], [32, 25, 14], [31, 25, 19], [31, 24, 15], [31, 24, 6], [31, 22, 1]]
+    },
+    "pattaya": {
+      "airport": {"code": "BKK", "name": "Suvarnabhumi Airport, Bangkok", "lat": 13.69, "lng": 100.75},
+      "daily": [1900, 5100],
+      "transfer": 750,
+      "climate": [[31, 23, 2], [31, 24, 3], [32, 26, 4], [33, 27, 5], [32, 27, 11], [31, 27, 8], [30, 27, 11], [30, 26, 10], [30, 26, 16], [30, 25, 15], [31, 24, 7], [30, 23, 1]]
+    },
+    "krabi": {
+      "airport": {"code": "KBV", "name": "Krabi International Airport", "lat": 8.1, "lng": 98.98},
+      "daily": [2400, 4600],
+      "climate": [[30, 23, 4], [31, 23, 3], [32, 24, 5], [31, 24, 12], [30, 25, 19], [29, 25, 14], [29, 25, 14], [29, 24, 16], [28, 24, 16], [28, 23, 19], [29, 23, 16], [29, 23, 10]]
+    },
+    "chiang-mai": {
+      "airport": {"code": "CNX", "name": "Chiang Mai International Airport", "lat": 18.77, "lng": 98.96},
+      "daily": [1200, 3200],
+      "climate": [[27, 17, 1], [30, 18, 1], [34, 21, 1], [36, 24, 3], [34, 25, 10], [31, 24, 15], [30, 24, 21], [30, 24, 23], [30, 23, 16], [29, 22, 10], [29, 20, 4], [27, 18, 1]]
+    },
+    "hanoi": {
+      "airport": {"code": "HAN", "name": "Noi Bai International Airport, Hanoi", "lat": 21.22, "lng": 105.81},
+      "daily": [1000, 2900],
+      "climate": [[21, 14, 3], [22, 15, 3], [26, 19, 4], [29, 22, 5], [31, 25, 11], [33, 26, 14], [33, 26, 15], [32, 26, 18], [31, 25, 15], [28, 22, 9], [26, 19, 4], [22, 15, 2]]
+    },
+    "da-nang": {
+      "airport": {"code": "DAD", "name": "Da Nang International Airport", "lat": 16.04, "lng": 108.2},
+      "daily": [1000, 2400],
+      "climate": [[24, 20, 7], [24, 20, 5], [27, 22, 3], [30, 24, 2], [32, 26, 4], [34, 27, 5], [33, 27, 7], [33, 27, 7], [31, 25, 11], [28, 24, 17], [26, 23, 15], [24, 21, 15]]
+    },
+    "ho-chi-minh-city": {
+      "airport": {"code": "SGN", "name": "Tan Son Nhat International Airport, Ho Chi Minh City", "lat": 10.82, "lng": 106.66},
+      "daily": [1100, 2600],
+      "climate": [[32, 23, 2], [33, 23, 1], [35, 25, 1], [34, 26, 4], [33, 26, 16], [31, 25, 19], [31, 25, 22], [31, 25, 22], [31, 25, 25], [30, 24, 20], [31, 24, 10], [31, 23, 5]]
+    },
+    "phu-quoc": {
+      "airport": {"code": "PQC", "name": "Phu Quoc International Airport", "lat": 10.17, "lng": 103.99},
+      "daily": [1800, 3500],
+      "visa_note": "Reported to be visa-free for 30 days if you fly straight there from outside Vietnam, without entering the mainland first.",
+      "climate": [[29, 25, 2], [29, 25, 2], [30, 26, 3], [30, 27, 5], [30, 27, 15], [29, 26, 17], [29, 26, 20], [29, 26, 20], [28, 25, 20], [29, 25, 19], [29, 25, 9], [29, 25, 4]]
+    },
+    "kuala-lumpur": {
+      "airport": {"code": "KUL", "name": "Kuala Lumpur International Airport", "lat": 2.74, "lng": 101.71},
+      "daily": [2100, 4800],
+      "climate": [[30, 23, 14], [31, 23, 8], [31, 23, 13], [31, 24, 20], [31, 24, 20], [31, 24, 13], [31, 24, 11], [30, 23, 14], [30, 23, 16], [30, 23, 16], [30, 23, 23], [30, 23, 19]]
+    },
+    "penang": {
+      "airport": {"code": "PEN", "name": "Penang International Airport", "lat": 5.3, "lng": 100.28},
+      "daily": [1700, 3400],
+      "climate": [[30, 24, 10], [31, 25, 8], [31, 25, 13], [30, 25, 20], [30, 26, 22], [30, 26, 14], [30, 26, 12], [30, 25, 15], [29, 25, 18], [29, 25, 23], [29, 25, 25], [30, 24, 14]]
+    },
+    "tokyo": {
+      "airport": {"code": "NRT", "name": "Narita International Airport", "lat": 35.77, "lng": 140.39},
+      "daily": [2600, 8000],
+      "climate": [[9, 0, 2], [10, 1, 3], [14, 5, 7], [18, 10, 7], [22, 15, 7], [26, 19, 8], [30, 23, 7], [31, 25, 6], [27, 21, 10], [22, 15, 8], [17, 8, 5], [12, 3, 4]]
+    },
+    "osaka": {
+      "airport": {"code": "KIX", "name": "Kansai International Airport", "lat": 34.43, "lng": 135.24},
+      "daily": [2200, 5700],
+      "climate": [[9, 1, 2], [10, 1, 4], [14, 4, 6], [19, 9, 7], [23, 14, 8], [27, 19, 8], [31, 24, 9], [33, 25, 7], [29, 22, 9], [23, 15, 8], [17, 8, 4], [11, 3, 4]]
+    },
+    "kyoto": {
+      "airport": {"code": "KIX", "name": "Kansai International Airport", "lat": 34.43, "lng": 135.24},
+      "daily": [2200, 6600],
+      "transfer": 3100,
+      "climate": [[9, -1, 3], [9, 0, 3], [14, 3, 6], [19, 8, 7], [24, 13, 8], [27, 18, 9], [31, 23, 10], [33, 24, 7], [29, 21, 9], [22, 14, 8], [17, 7, 3], [11, 2, 4]]
+    },
+    "london": {
+      "airport": {"code": "LHR", "name": "Heathrow Airport, London", "lat": 51.47, "lng": -0.45},
+      "daily": [7000, 17800],
+      "climate": [[8, 2, 4], [9, 3, 4], [11, 4, 4], [14, 5, 2], [18, 8, 4], [21, 12, 4], [23, 14, 4], [23, 14, 3], [20, 12, 4], [16, 9, 5], [11, 5, 5], [9, 4, 6]]
+    },
+    "paris": {
+      "airport": {"code": "CDG", "name": "Charles de Gaulle Airport, Paris", "lat": 49.01, "lng": 2.55},
+      "daily": [6500, 13400],
+      "climate": [[7, 2, 6], [10, 3, 4], [13, 4, 5], [16, 6, 3], [20, 10, 5], [24, 14, 6], [26, 15, 4], [26, 15, 3], [22, 13, 4], [17, 10, 5], [11, 5, 5], [9, 3, 6]]
+    },
+    "rome": {
+      "airport": {"code": "FCO", "name": "Rome Fiumicino Airport", "lat": 41.8, "lng": 12.24},
+      "daily": [4700, 10200],
+      "climate": [[13, 4, 4], [15, 5, 5], [17, 7, 6], [20, 9, 4], [23, 13, 5], [30, 18, 2], [33, 21, 2], [33, 21, 2], [27, 17, 5], [23, 13, 6], [17, 9, 8], [14, 6, 6]]
+    },
+    "prague": {
+      "airport": {"code": "PRG", "name": "Vaclav Havel Airport Prague", "lat": 50.1, "lng": 14.26},
+      "daily": [4400, 8200],
+      "climate": [[4, -2, 2], [7, -1, 2], [11, 1, 2], [15, 5, 2], [20, 9, 4], [25, 15, 5], [26, 16, 5], [26, 16, 6], [21, 12, 4], [16, 7, 3], [8, 2, 3], [5, 0, 3]]
+    },
+    "athens": {
+      "airport": {"code": "ATH", "name": "Athens International Airport", "lat": 37.94, "lng": 23.94},
+      "daily": [4900, 11000],
+      "climate": [[13, 6, 5], [14, 7, 3], [16, 8, 3], [21, 11, 2], [25, 16, 2], [31, 21, 2], [34, 24, 0], [33, 23, 1], [29, 20, 1], [24, 15, 1], [19, 12, 5], [14, 8, 5]]
+    }
+  },
+  "sources": [
+    {"what": "Daily spending", "name": "livingcost.org", "url": "https://livingcost.org/", "note": "Worked out from local prices for meals, transport and one sight, rounded to ₹100. Without shopping, tours or shows."},
+    {"what": "Weather", "name": "Open-Meteo", "url": "https://open-meteo.com/", "note": "Ten-year monthly averages, 2016 to 2025, CC BY 4.0."},
+    {"what": "Exchange rates", "name": "Frankfurter", "url": "https://frankfurter.dev/", "note": "29 December 2026."},
+    {"what": "Hotel tax allowance", "name": "StayAPI", "url": "https://stayapi.com/blog/average-cost-hotel-room", "note": "Median gap between prices before and after tax in a sample of 50 cities: 16.5%."}
+  ]
+}

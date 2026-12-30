@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { directionsUrl, flightsUrl, hotelQuery, mapUrl, photosUrl } from "../src/lib/maps";
+import { inrCompact } from "../src/lib/format";
+import { where } from "../src/lib/stays";
+import { parseRoute } from "../src/lib/hooks";
+import { ago, monthName, pctText, stayRange } from "../src/lib/format";
+
+const goa = { name: "Goa", country: "India" };
+
+describe("map links", () => {
+  it("searches for the hotel with its area and country, without repeating words", () => {
+    expect(hotelQuery({ name: "Bloom Hotel - Calangute", area: "Calangute North Goa District Goa" }, goa)).toBe(
+      "Bloom Hotel - Calangute, Goa, India",
+    );
+    expect(hotelQuery({ name: "Hotel Goa", area: "" }, goa)).toBe("Hotel Goa, India");
+    expect(hotelQuery({ name: "Sea View", area: "" }, goa)).toBe("Sea View, Goa, India");
+  });
+  it("escapes names", () => {
+    const url = new URL(mapUrl("Fish & Chips Inn, Pune #2"));
+    expect(url.origin + url.pathname).toBe("https://www.google.com/maps/search/");
+    expect(url.searchParams.get("query")).toBe("Fish & Chips Inn, Pune #2");
+    expect(url.searchParams.get("api")).toBe("1");
+    expect(new URL(photosUrl("A & B")).searchParams.get("q")).toBe("A & B");
+    expect(new URL(directionsUrl("Airport", "A & B")).searchParams.get("destination")).toBe("A & B");
+  });
+  it("asks for flights on the trip's dates", () => {
+    const to = { code: "HKT", name: "Phuket", lat: 0, lng: 0 };
+    expect(new URL(flightsUrl("DEL", to, "2027-02-02", "2027-02-07")).searchParams.get("q")).toBe("Flights from DEL to HKT on 2027-02-02 through 2027-02-07");
+  });
+});
+
+describe("routes", () => {
+  it("reads every kind of address, old ones included", () => {
+    expect(parseRoute("")).toMatchObject({ page: "plan" });
+    expect(parseRoute("#/?budget=50000")).toMatchObject({ page: "plan" });
+    expect(parseRoute("#/stays")).toMatchObject({ page: "stays", place: null });
+    expect(parseRoute("#/deals/goa")).toMatchObject({ page: "stays", place: "goa" });
+    expect(parseRoute("#/stay/g1-d2/2027-03-18")).toEqual({ page: "stay", key: "g1-d2", when: "2027-03-18" });
+    expect(parseRoute("#/stay/g1-d2/2027-03")).toEqual({ page: "stay", key: "g1-d2", when: "2027-03" });
+    expect(parseRoute("#/deal/g1-d2")).toEqual({ page: "stay", key: "g1-d2", when: undefined });
+    expect(parseRoute("#/place/da-nang")).toEqual({ page: "place", id: "da-nang" });
+    expect(parseRoute("#/hotel/Palm%20Beach/x/2027-01-01")).toEqual({ page: "hotel", key: "Palm Beach", item: "x", date: "2027-01-01" });
+    expect(parseRoute("#/hotel/100%")).toMatchObject({ page: "hotel", key: "100%" });
+    expect(parseRoute("#/nope")).toEqual({ page: "missing" });
+  });
+});
+
+describe("words", () => {
+  it("writes dates, changes and ages plainly", () => {
+    expect(stayRange("2027-02-02", "2027-02-07")).toBe("2 to 7 Feb");
+    expect(stayRange("2027-02-26", "2027-03-03")).toBe("26 Feb to 3 Mar");
+    expect(monthName("2027-03")).toBe("March");
+    expect(pctText(-28.31)).toBe("−28%");
+    expect(pctText(3.42)).toBe("+3.4%");
+    expect(ago(new Date(Date.now() - 3 * 3600e3).toISOString())).toBe("3 hours ago");
+    expect(ago(new Date(Date.now() - 86400e3).toISOString())).toBe("1 day ago");
+  });
+});
+
+describe("where a hotel is", () => {
+  const at = (area: string, name: string) => where({ area }, { name });
+  it("keeps the locality and drops districts, regions and repeats", () => {
+    expect(at("Calangute North Goa District Goa", "Goa")).toBe("Calangute, Goa");
+    expect(at("Candolim Bardez North Goa District Go", "Goa")).toBe("Candolim, Goa");
+    expect(at("Karon Beach Karon Phuket", "Phuket")).toBe("Karon Beach, Phuket");
+    expect(at("Karon Phuket", "Phuket")).toBe("Karon, Phuket");
+    expect(at("Hoi An Quang Nam Province", "Da Nang & Hoi An")).toBe("Hoi An");
+    expect(at("Asakusa Taito Tokyo Tokyo Prefecture Ka", "Tokyo")).toBe("Asakusa Taito, Tokyo");
+    expect(at("Kyoto Kyoto Prefecture Kinki", "Kyoto")).toBe("Kyoto");
+    expect(at("Pantai Cenang Langkawi Langkawi District Kedah", "Langkawi")).toBe("Pantai Cenang, Langkawi");
+    expect(at("Ho Chi", "Ho Chi Minh City")).toBe("Ho Chi Minh City");
+    expect(at("Kuala Lumpur Wilayah Persekutuan", "Kuala Lumpur")).toBe("Kuala Lumpur");
+    expect(at("", "Goa")).toBe("Goa");
+    expect(at("London England", "London")).toBe("London");
+    expect(at("Bayan Lepas Penang Island Pen", "Penang")).toBe("Bayan Lepas, Penang");
+    expect(at("Penang Island Penang", "Penang")).toBe("Penang");
+    expect(at("Phu Quoc Island Kien Giang Province", "Phu Quoc")).toBe("Phu Quoc");
+    expect(at("Nong Thale Krabi Town Krabi Province", "Krabi")).toBe("Nong Thale, Krabi");
+    expect(at("Phuoc My Son Tra Peninsula Da Nang", "Da Nang & Hoi An")).toBe("Phuoc My Son Tra Peninsula, Da Nang");
+    expect(at("Da Nang", "Da Nang & Hoi An")).toBe("Da Nang");
+  });
+});
+
+describe("short amounts", () => {
+  it("keeps enough digits to tell lakhs apart", () => {
+    expect([8112, 83400, 99_990, 100_000, 125_000, 150_000].map(inrCompact)).toEqual(["₹8.1K", "₹83.4K", "₹1L", "₹1L", "₹1.25L", "₹1.5L"]);
+    expect([0, 640, 999.6, 10_000, 99_949, 9_994_000, 9_999_000, 12_500_000].map(inrCompact)).toEqual(["₹0", "₹640", "₹1K", "₹10K", "₹99.9K", "₹99.94L", "₹1Cr", "₹1.25Cr"]);
+    expect(inrCompact(null)).toBe("—");
+  });
+});
