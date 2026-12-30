@@ -89,7 +89,7 @@ function PlaceRow({ data, plan, trip, open, onToggle, onChoose, onTyping }: RowP
         </a>
         <div className="place-main">
           <h3>
-            <a href={`#/place/${place.id}`}>{place.name}</a> <span className="muted">{place.country}</span>
+            <a href={`#/place/${place.id}`}>{place.name}</a> {place.country !== place.name && <span className="muted">{place.country}</span>}
           </h3>
           <p>
             {dates(option, month, trip.nights)} <span className="sep" /> {weather.text}, {weather.hi}° by day

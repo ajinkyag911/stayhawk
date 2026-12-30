@@ -7,6 +7,7 @@ import { DAY, ago, inr, plural } from "./format";
 const REGIONS = [
   / (North|South) Goa Dis.*$/, / \S+ Pref.*$/, / Langkawi Dis.*$/, / (Quang Nam|\S+) Prov.*$/, / Wilayah.*$/, /(^| )(Greater )?London England.*$/,
   / Ile.de.France.*$/i, / Lazio.*$/, / Bohemia.*$/, / Attica.*$/, /(^| )Penang Island.*$/, /(^| )Phu Quoc Island.*$/, / Krabi Town.*$/,
+  / Nusa Dua Peninsula.*$/, / (Gianyar|Badung|Karangasem|Tabanan|Buleleng|Klungkung|Bangli|Jembrana)( Reg.*| Bali)?$/,
 ];
 const DISTRICTS = /\b(Kathu|Bardez|Salcette|Canacona|Mueang|Kien Giang)\b/g;
 

@@ -136,7 +136,7 @@ export function PlacePage({ data, id }: { data: FinderData; id: string }) {
                 .slice(0, 8)
                 .map((e) => (
                   <li key={e.name + e.start}>
-                    <strong>{e.name}</strong> <span className="muted">{stayRange(e.start, e.end)}</span>
+                    <strong>{e.name}</strong> <span className="muted">{e.start === e.end ? fmtDate.format(localDate(e.start)) : stayRange(e.start, e.end)}</span>
                     {e.level != null && Math.abs(e.level - 1) >= 0.05 && (
                       <span className="muted">
                         , {Math.round(Math.abs(e.level - 1) * 100)}% {e.level > 1 ? "above" : "below"} typical
