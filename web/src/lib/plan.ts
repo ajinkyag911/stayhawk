@@ -32,7 +32,7 @@ export const NO_OVERRIDES: Overrides = { fare: {}, daily: {} };
 export const LIMITS = { people: [1, 8], nights: [2, 21], budget: [5000, 5000000] } as const;
 
 const PEOPLE_PER_ROOM = 2;
-const EUROPE = new Set(["GB", "FR", "IT", "CZ", "GR"]);
+const EUROPE = new Set(["GB", "FR", "IT", "CZ", "GR", "AT", "NL", "NO", "SE"]);
 export const CLOSE = 1.25; // "a little over" reaches this far past the budget
 
 const round = (v: number, to: number) => Math.round(v / to) * to;
@@ -269,7 +269,7 @@ export function priceTrip(data: FinderData, place: Place, hotel: FinderHotel, tr
       detail: hotelNote(trip.nights, data.nights, seen, rooms, data.costs.hotel_tax_pct, few),
     },
     { id: "spending", label: "Food and getting around", total: daily * trip.people * trip.nights, detail: `${trip.nights} days ${each(trip.people)}` },
-    { id: "entry", label: transfer ? "Visa and airport transfer" : "Visa", total: (visaFee + transfer) * trip.people, detail: each(trip.people) },
+    { id: "entry", label: !transfer ? "Visa" : visaFee ? "Visa and airport transfer" : "Airport transfer", total: (visaFee + transfer) * trip.people, detail: each(trip.people) },
   ];
   // Much of this is estimated, so nothing is shown to the last rupee.
   for (const l of lines) l.total = round(l.total, 100);

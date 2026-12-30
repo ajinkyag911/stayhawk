@@ -23,6 +23,15 @@ def test_every_place_has_costs_and_a_visa_rule() -> None:
             assert low < high and 0 <= wet <= 31
 
 
+def test_every_european_country_gets_the_summer_fares() -> None:
+    plan = (ROOT / "web/src/lib/plan.ts").read_text()
+    line = next(x for x in plan.splitlines() if "EUROPE =" in x)
+    for loc in CONFIG.locations:
+        airport = COSTS["places"][loc.id]["airport"]
+        european = airport["lat"] > 35 and airport["lng"] < 40
+        assert (f'"{loc.country_code}"' in line) == european, loc.id
+
+
 def test_origins_are_distinct_indian_airports() -> None:
     origins = COSTS["origins"]
     assert len({o["id"] for o in origins}) == len(origins) == 7

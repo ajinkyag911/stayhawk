@@ -90,6 +90,9 @@ describe("trip cost", () => {
     const d = make([langkawi], [hotel("langkawi", 5000)]);
     const o = priceOption(d, langkawi, d.hotels[0], trip, "2027-02", NO_OVERRIDES)!;
     expect(o.lines.find((l) => l.id === "entry")!.total).toBe((3500 + 500) * 2);
+    expect(o.lines.find((l) => l.id === "entry")!.label).toBe("Visa and airport transfer");
+    const free = priceOption(d, { ...langkawi, code: "TH" }, d.hotels[0], trip, "2027-02", NO_OVERRIDES)!;
+    expect(free.lines.find((l) => l.id === "entry")).toMatchObject({ label: "Airport transfer", total: 500 * 2 });
   });
   it("warns when only a few sites have the hotel's price", () => {
     const few = hotel("phuket", 5000, { months: { "2027-02": [20000, "2027-02-10", 1, [3, 9]] } });

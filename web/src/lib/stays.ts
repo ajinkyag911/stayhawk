@@ -5,6 +5,7 @@ import { DAY, ago, inr, plural } from "./format";
 
 // TripAdvisor writes a locality with every district and region above it, sometimes cut short.
 const REGIONS = [
+  / North Holland.*$/, / Eastern Norway.*$/, / Cochin.*$/, / (Idukki|Alappuzha) Dis.*$/,
   / (North|South) Goa Dis.*$/, / \S+ Pref.*$/, / Langkawi Dis.*$/, / (Quang Nam|\S+) Prov.*$/, / Wilayah.*$/, /(^| )(Greater )?London England.*$/,
   / Ile.de.France.*$/i, / Lazio.*$/, / Bohemia.*$/, / Attica.*$/, /(^| )Penang Island.*$/, /(^| )Phu Quoc Island.*$/, / Krabi Town.*$/,
   / Nusa Dua Peninsula.*$/, / (Gianyar|Badung|Karangasem|Tabanan|Buleleng|Klungkung|Bangli|Jembrana)( Reg.*| Bali)?$/,
@@ -16,11 +17,12 @@ export function where(h: Pick<FinderHotel, "area">, place?: Pick<Place, "name">)
   let area = h.area;
   for (const r of REGIONS) area = area.replace(r, "");
   area = area.replace(DISTRICTS, "").replace(/\s+/g, " ").trim();
+  area = area.replace("Fort Kochi", "Fort\u00a0Kochi"); // one name, not a fort in Kochi
   if (!place) return area;
   const names = place.name.split(" & ");
   if (names.length > 1 && names.includes(area)) return area; // "Hoi An" says more than the pair
   let town = place.name;
-  for (const n of names) while (area.endsWith(n)) [area, town] = [area.slice(0, -n.length).trim(), n];
+  for (const n of names) while (area === n || area.endsWith(` ${n}`)) [area, town] = [area.slice(0, -n.length).trim(), n];
   const words = area.split(" ");
   if (words.length > 1 && words.indexOf(words[words.length - 1]) < words.length - 1) area = words.slice(0, -1).join(" ");
   if (area.length > 26 || place.name.startsWith(area)) area = "";
