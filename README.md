@@ -72,10 +72,10 @@ finder.json ─► hotelwatch find fetch --out obs
 Prices come from Xotelo's free API over TripAdvisor's rate comparison: the **cheapest room** on
 each travel site, as a stay total in INR; taxes may be extra.
 
-**Which hotels.** The ones people stay in: the most-reviewed hotels of a place until they hold 80% of
-all its reviews, less those under the bar. That is about 60 hotels in Munnar and 460 in Paris, some
-6,000 in all. The lists are read again every four weeks, which also brings in up to ten hotels a
-place whose reviews are growing fast (`catalog.py`).
+**Which hotels.** The ones people stay in: the most-reviewed hotels of a place until they hold 80%
+of all its reviews, less those under the bar. That is about 60 hotels in Munnar and 450 in Paris,
+some 3,700 in all. The lists are read again every four weeks, which also brings in up to ten hotels
+a place whose reviews are growing fast (`catalog.py`).
 
 **Which dates.** Requests are the scarce resource: 2,000 a day, so each goes where it teaches most
 (`sampling.py`). Twelve hotels a place, the comparison group, are priced for the same stays every
