@@ -1,7 +1,7 @@
 # Stayhawk
 
 Plan a holiday on a budget, from India. Give it a total for everyone and it works out where that
-can take you: flights, a well-rated hotel, the visa, food and getting around, in 28 places across
+can take you: flights, a well-rated hotel, the visa, food and getting around, in 29 places across
 Asia and Europe. Behind it is a growing archive of hotel prices, checked daily, that shows which
 dates are cheap, what a hotel normally charges and whether today's price is really low. It also
 watches specific rooms and alerts when they get cheaper. Runs on GitHub Actions; the app is served
@@ -51,7 +51,7 @@ watchlist.json ─┬─► hotelwatch run   (every 6 h) ──► data/history.
 Sites behind bot challenges (Booking.com, for one) are deliberately not supported; this tool
 only talks to engines that answer a plain HTTP client.
 
-## Hotel prices in 28 places
+## Hotel prices in 29 places
 
 `finder.json` names the places, the stay (4 nights, 2 adults) and the bar a hotel must clear:
 TripAdvisor 4.3+ from 200+ reviews, ₹2,000 to ₹15,000 a night, with a few places held for hotels up

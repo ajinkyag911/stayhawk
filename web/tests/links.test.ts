@@ -102,18 +102,16 @@ describe("localities in Bali", () => {
 });
 
 describe("localities in Kerala, Amsterdam and Oslo", () => {
-  const at = (area: string, name = "Kerala") => where({ area }, { name });
+  const at = (area: string, name = "Kochi & Alappuzha") => where({ area }, { name });
   it("drops the district, even when the name was cut short", () => {
-    expect(at("Fort Kochi Kochi Cochin Ernakulam District Kerala")).toBe("Fort Kochi, Kerala");
-    expect(at("Fort Kochi Kochi Cochin Ernakulam")).toBe("Fort Kochi, Kerala");
-    expect(at("Kochi Cochin Ernakulam District Kerala")).toBe("Kochi, Kerala");
-    expect(at("Ernakulam Kochi Cochin Ernakulam District Kerala")).toBe("Ernakulam, Kerala");
-    expect(at("Cherai Beach Vypin Island Kochi Cochin Ernakul")).toBe("Cherai Beach Vypin Island, Kerala");
-    expect(at("Chithirapuram Munnar Idukki District Kerala")).toBe("Chithirapuram Munnar, Kerala");
-    expect(at("Munnar Idukki District Kerala")).toBe("Munnar, Kerala");
-    expect(at("Thiruvananthapuram Trivandrum Thir")).toBe("Thiruvananthapuram, Kerala");
-    expect(at("Kozhikode Kozhikode District Kerala")).toBe("Kozhikode, Kerala");
-    expect(at("Wayanad District Kerala")).toBe("Wayanad, Kerala");
+    expect(at("Fort Kochi Kochi Cochin Ernakulam District Kerala")).toBe("Fort\u00a0Kochi, Kochi");
+    expect(at("Fort Kochi Kochi Cochin Ernakulam")).toBe("Fort\u00a0Kochi, Kochi");
+    expect(at("Kochi Cochin Ernakulam District Kerala")).toBe("Kochi");
+    expect(at("Ernakulam Kochi Cochin Ernakulam District Kerala")).toBe("Ernakulam, Kochi");
+    expect(at("Cherai Beach Vypin Island Kochi Cochin Ernakul")).toBe("Cherai Beach Vypin Island, Kochi");
+    expect(at("Alappuzha Alappuzha District Kerala")).toBe("Alappuzha");
+    expect(at("Chithirapuram Munnar Idukki District Kerala", "Munnar")).toBe("Chithirapuram, Munnar");
+    expect(at("Munnar Idukki District Kerala", "Munnar")).toBe("Munnar");
   });
   it("shows a city hotel under the city's name alone", () => {
     expect(at("Amsterdam North Holland Provin", "Amsterdam")).toBe("Amsterdam");

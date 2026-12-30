@@ -24,7 +24,8 @@
   "other_nights": [2, 7],
   "locations": [
     {"id": "goa", "name": "Goa", "country": "India", "location_key": "g297604", "hotels": 30},
-    {"id": "kerala", "name": "Kerala", "country": "India", "location_key": "g297631", "hotels": 24},
+    {"id": "kochi", "name": "Kochi & Alappuzha", "country": "Kerala, India", "country_code": "IN", "location_key": ["g297633", "g608471"]},
+    {"id": "munnar", "name": "Munnar", "country": "Kerala, India", "country_code": "IN", "location_key": "g303881", "hotels": 12},
     {"id": "phuket", "name": "Phuket", "country": "Thailand", "location_key": "g293920", "hotels": 30},
     {"id": "langkawi", "name": "Langkawi", "country": "Malaysia", "location_key": "g298283", "hotels": 12},
     {"id": "bangkok", "name": "Bangkok", "country": "Thailand", "location_key": "g293916"},

@@ -269,7 +269,7 @@ export function priceTrip(data: FinderData, place: Place, hotel: FinderHotel, tr
       detail: hotelNote(trip.nights, data.nights, seen, rooms, data.costs.hotel_tax_pct, few),
     },
     { id: "spending", label: "Food and getting around", total: daily * trip.people * trip.nights, detail: `${trip.nights} days ${each(trip.people)}` },
-    { id: "entry", label: transfer ? "Visa and airport transfer" : "Visa", total: (visaFee + transfer) * trip.people, detail: each(trip.people) },
+    { id: "entry", label: !transfer ? "Visa" : visaFee ? "Visa and airport transfer" : "Airport transfer", total: (visaFee + transfer) * trip.people, detail: each(trip.people) },
   ];
   // Much of this is estimated, so nothing is shown to the last rupee.
   for (const l of lines) l.total = round(l.total, 100);
