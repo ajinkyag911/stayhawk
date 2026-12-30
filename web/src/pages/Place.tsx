@@ -12,7 +12,7 @@ import { Out } from "../components/MapLinks";
 import { IconCompass, IconFood, IconMap, IconPlane } from "../components/Icons";
 import { Delta, Empty, Fact, Facts, SectionHead } from "../components/ui";
 
-const VISA = { none: "Not needed", evisa: "E-visa", visa: "Needed" };
+const VISA = { none: "Not needed", arrival: "On arrival", evisa: "E-visa", visa: "Needed" };
 
 export function PlacePage({ data, id }: { data: FinderData; id: string }) {
   const place = data.places.find((p) => p.id === id);

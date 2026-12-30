@@ -1,7 +1,7 @@
 """What to price today. Requests are the scarce resource, so each one has a job.
 
 * **Schedule.** Every hotel has its own fixed check-in dates, one in eight, offset by hotel so that
-  together they cover every date. Each is priced 280 to 7 days ahead at fixed distances: weekly in
+  together they cover every date. Each is priced 364 to 7 days ahead at fixed distances: weekly in
   the last eight weeks, fortnightly out to the horizon, monthly beyond. The same stays seen at the
   same distances are what trends and booking-window curves need.
 * **Recheck.** The hotel's cheapest known date, daily: it is the price people act on.

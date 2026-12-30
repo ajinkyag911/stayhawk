@@ -96,7 +96,8 @@ function PlaceRow({ data, plan, trip, open, onToggle, onChoose, onTyping }: RowP
           </p>
           {below != null && below >= 5 && <p className="save">Hotels about {below}% below their typical price</p>}
           {below != null && below <= -10 && <p className="muted">A dear month: hotels about {-below}% above typical</p>}
-          {plan.events.length > 0 && <p className="muted small">During {plan.events.join(" and ")}, so expect crowds</p>}
+          {plan.rough && !option.seen && <p className="muted small">Hotel price guessed from its usual rate</p>}
+          {plan.events.length > 0 && <p className="muted small">During {plan.events.join(" and ")}, so expect crowds or closures</p>}
           {plan.tightVisa && (
             <p className="warn">
               <IconAlert size={16} /> Little time left to get the visa
@@ -252,6 +253,7 @@ export function PlanPage({ data, query }: { data: FinderData; query: URLSearchPa
 
   const { fits, close, over, missing } = ranking;
   const shown = all || fits.length <= DEFAULT_SHOWN + 2 ? fits : fits.filter((p, i) => i < DEFAULT_SHOWN || open.includes(p.place.id) || picks[p.place.id]?.hotel);
+  const guessed = fits.some((p) => p.rough && !p.option.seen);
   const far = close.some((p) => p.option.total > trip.budget * CLOSE);
   const deals = useMemo(() => {
     const seen = new Map<string, number>();
@@ -277,7 +279,7 @@ export function PlanPage({ data, query }: { data: FinderData; query: URLSearchPa
           <SectionHead
             id="fits"
             title={fits.length ? `${plural(fits.length, "place")} within your budget` : "Nothing fits this budget yet"}
-            sub={fits.length ? ORDERED[sort] : close.length || over.length ? "Fewer nights, another month or a slightly higher budget will help. The nearest places are below." : undefined}
+            sub={fits.length ? (guessed ? `Few hotels have prices for ${monthYear(trip.month)} yet, so most of these are guesses from what each one usually charges. High season can cost much more.` : ORDERED[sort]) : close.length || over.length ? "Fewer nights, another month or a slightly higher budget will help. The nearest places are below." : undefined}
             action={
               fits.length > 1 && (
                 <Segmented

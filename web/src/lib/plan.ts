@@ -44,7 +44,7 @@ export function readTrip(raw: Partial<Record<keyof Trip, unknown>>, data?: Finde
   };
   const from = String(raw.from ?? "");
   const month = String(raw.month ?? "");
-  const months = data ? monthsCovered(data) : null;
+  const months = data ? monthsAhead(data) : null;
   return {
     from: !data || data.costs.origins.some((o) => o.id === from) ? from || DEFAULT_TRIP.from : DEFAULT_TRIP.from,
     people: num(raw.people, LIMITS.people, DEFAULT_TRIP.people),
@@ -69,6 +69,16 @@ export function monthsCovered(data: FinderData): string[] {
   return coveredBy.get(data)!;
 }
 
+/** The first month worth offering: nobody plans for one that is all but over. */
+const firstMonth = (data: FinderData) => addDays(data.from, 7).slice(0, 7);
+
+/** The next twelve months, all of which can be planned for. Where hotels have no prices yet, the plan
+ *  says that it is guessing. */
+export function monthsAhead(data: FinderData): string[] {
+  const [y, m] = firstMonth(data).split("-").map(Number);
+  return Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(y, m - 1 + i, 1)).toISOString().slice(0, 7));
+}
+
 function findCovered(data: FinderData): string[] {
   const followed = new Map<string, number>();
   const priced = new Map<string, number>();
@@ -76,7 +86,7 @@ function findCovered(data: FinderData): string[] {
     followed.set(h.loc, (followed.get(h.loc) ?? 0) + 1);
     for (const m of Object.keys(h.months)) priced.set(`${m} ${h.loc}`, (priced.get(`${m} ${h.loc}`) ?? 0) + 1);
   }
-  const soon = addDays(data.from, 7).slice(0, 7); // nobody plans for a month that is all but over
+  const soon = firstMonth(data);
   const out = new Set<string>();
   for (const [key, n] of priced) {
     const [m, loc] = key.split(" ");
@@ -99,12 +109,12 @@ export const fareKey = (from: string, place: Pick<Place, "id">, month: string) =
 /** A return economy fare for one person, estimated from the distance and the month. */
 export function fareEstimate(costs: Costs, from: string, place: Place, month: string): number | null {
   const origin = costs.origins.find((o) => o.id === from);
-  const to = costs.places[place.id]?.airport;
-  if (!origin || !to) return null;
+  const pc = costs.places[place.id];
+  if (!origin || !pc) return null;
   const { base, per_km, months, europe_months } = costs.flights;
   const m = String(Number(month.slice(5)));
   const season = (EUROPE.has(place.code) ? europe_months[m] : undefined) ?? months[m] ?? 1;
-  return round((base + per_km * kilometres(origin, to)) * season, 500);
+  return round((base + per_km * kilometres(origin, pc.airport)) * (pc.fare_factor ?? 1) * season, 500);
 }
 
 /** Price per night for this many nights, against the standard stay the site prices. */
@@ -186,6 +196,8 @@ export interface PlacePlan {
   weather: Weather;
   /** % the month's hotel prices sit below (+) or above (-) the place's typical level. */
   below: number | null;
+  /** Hardly any hotel has a price for this month yet, so theirs are guessed from what they usually charge. */
+  rough: boolean;
   /** Totals for every month we have prices for. */
   months: { month: string; total: number }[];
   tightVisa: boolean;
@@ -264,6 +276,14 @@ export function priceTrip(data: FinderData, place: Place, hotel: FinderHotel, tr
   return { hotel, date, seen, few, room, total: lines.reduce((s, l) => s + l.total, 0), lines };
 }
 
+/** The same for a month without a price: what the hotel usually charges, at that month's level if we
+ *  know it. Holidays can cost far more, so a plan built on these says it is a guess. */
+function guessOption(data: FinderData, place: Place, hotel: FinderHotel, trip: Trip, month: string, over: Overrides): Option | null {
+  if (!hotel.usual) return null;
+  const standard = hotel.usual * data.nights * (place.months[month] ?? 1);
+  return priceTrip(data, place, hotel, trip, month, { standard, date: null, seen: false }, over);
+}
+
 /** The hotels worth suggesting: the careful traveller sees the cheaper end, the comfortable one the
  *  middle, each ordered by rating and price together. The first one that fits the budget leads. */
 export function suggest(options: Option[], trip: Trip): Option[] {
@@ -280,13 +300,18 @@ export function suggest(options: Option[], trip: Trip): Option[] {
     .slice(0, 3);
 }
 
-function planMonth(data: FinderData, place: Place, trip: Trip, month: string, over: Overrides, today: string, hotelKey?: string): Omit<PlacePlan, "months"> | null {
+/** One month in one place. Too few prices to go by means no plan, unless guessing is allowed: that is
+ *  for a month someone asked for, never for picking one on their behalf. */
+function planMonth(data: FinderData, place: Place, trip: Trip, month: string, over: Overrides, today: string, hotelKey?: string, guess = false): Omit<PlacePlan, "months"> | null {
   const pc = data.costs.places[place.id];
   const here = data.hotels.filter((h) => h.loc === place.id);
+  const priced = here.filter((h) => h.months[month]).length;
+  const rough = !enough(priced, here.length);
+  if (!pc || (rough && !guess)) return null;
   const all = here
-    .map((h) => priceOption(data, place, h, trip, month, over))
+    .map((h) => priceOption(data, place, h, trip, month, over) ?? (rough ? guessOption(data, place, h, trip, month, over) : null))
     .filter((o): o is Option => o != null);
-  if (!pc || !enough(all.length, here.length)) return null;
+  if (!all.length) return null;
   let options = suggest(all, trip);
   const wanted = hotelKey ? all.find((o) => o.hotel.key === hotelKey) : undefined;
   if (wanted && !options.includes(wanted)) options = [wanted, ...options.slice(0, 2)];
@@ -308,7 +333,7 @@ function planMonth(data: FinderData, place: Place, trip: Trip, month: string, ov
     .filter((e) => overlaps(e, option.date, month, trip.nights))
     .map((e) => e.name);
   return {
-    place, month, option, options, fits: left >= 0, left, score, weather, tightVisa, events,
+    place, month, option, options, fits: left >= 0, left, score, weather, tightVisa, events, rough,
     below: level == null ? null : Math.round((1 - level) * 100),
   };
 }
@@ -334,7 +359,8 @@ export function planPlace(
   const plans = covered.map((m) => planMonth(data, place, trip, m, over, today, pick.hotel)).filter((p) => p != null);
   const months = plans.map((p) => ({ month: p.month, total: p.option.total }));
   const held = trip.month === "any" ? plans.find((p) => p.month === pick.month) : undefined;
-  const choice = held ? held : trip.month === "any" ? plans.sort((a, b) => Number(b.fits) - Number(a.fits) || b.score - a.score)[0] : plans.find((p) => p.month === trip.month);
+  const asked = () => plans.find((p) => p.month === trip.month) ?? planMonth(data, place, trip, trip.month, over, today, pick.hotel, true);
+  const choice = held ? held : trip.month === "any" ? plans.sort((a, b) => Number(b.fits) - Number(a.fits) || b.score - a.score)[0] : asked();
   return choice ? { ...choice, months } : null;
 }
 
@@ -381,7 +407,7 @@ export function cheapestTotals(data: FinderData, trip: Trip, over: Overrides, to
   const poor = { ...trip, budget: 1 }; // nothing fits, so the cheapest hotels are the ones suggested
   return data.places.flatMap((place) => {
     const pick = picks[place.id] ?? {};
-    const all = (trip.month === "any" ? covered : [trip.month]).map((m) => planMonth(data, place, poor, m, over, today, pick.hotel)).filter((p) => p != null);
+    const all = (trip.month === "any" ? covered : [trip.month]).map((m) => planMonth(data, place, poor, m, over, today, pick.hotel, trip.month !== "any")).filter((p) => p != null);
     const held = trip.month === "any" ? all.filter((p) => p.month === pick.month) : [];
     const totals = (held.length ? held : all).flatMap((p) => (p.option.hotel.key === pick.hotel ? p.option : p.options)).map((o) => o.total);
     return totals.length ? [Math.min(...totals)] : [];

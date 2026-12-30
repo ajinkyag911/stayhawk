@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Costs, FinderData, FinderHotel, Place } from "../src/lib/types";
 import {
-  DEFAULT_TRIP, NO_OVERRIDES, cheapestTotals, fareEstimate, holdOrder, kilometres, lengthFactor, levelOn, monthsCovered, planPlace, priceOption, rankPlaces, readTrip, roomsFor, suggest,
+  DEFAULT_TRIP, NO_OVERRIDES, cheapestTotals, fareEstimate, holdOrder, kilometres, lengthFactor, levelOn, monthsAhead, monthsCovered, planPlace, priceOption, rankPlaces, readTrip, roomsFor, suggest,
   usualRange, visaFor, weatherIn, type Choice, type Trip,
 } from "../src/lib/plan";
 
@@ -59,6 +59,8 @@ describe("fares", () => {
     expect(fareEstimate(costs, "DEL", place("london", "GB"), "2027-07")!).toBeGreaterThan(fareEstimate(costs, "DEL", place("london", "GB"), "2027-05")!);
     expect(fareEstimate(costs, "DEL", phuket, "2027-07")).toBe(usual); // the summer peak is Europe's only
     expect(fareEstimate(costs, "XXX", phuket, "2027-05")).toBeNull();
+    const cheaper = { ...costs, places: { ...costs.places, phuket: { ...costs.places.phuket, fare_factor: 0.5 } } };
+    expect(Math.abs(fareEstimate(cheaper, "DEL", phuket, "2027-05")! - usual / 2)).toBeLessThanOrEqual(500);
   });
 });
 
@@ -202,7 +204,9 @@ describe("ranking", () => {
   });
   it("keeps to the month asked for", () => {
     expect(planPlace(data, phuket, { ...trip, month: "2027-03" }, NO_OVERRIDES, TODAY)).toMatchObject({ month: "2027-03", option: { date: null, seen: false } });
-    expect(planPlace(data, langkawi, { ...trip, month: "2027-03" }, NO_OVERRIDES, TODAY)).toBeNull();
+    // Langkawi has no March price: asked for by name it is a guess, and it is never picked for "any month".
+    expect(planPlace(data, langkawi, { ...trip, month: "2027-03" }, NO_OVERRIDES, TODAY)).toMatchObject({ month: "2027-03", rough: true, option: { date: null, seen: false } });
+    expect(planPlace(data, langkawi, trip, NO_OVERRIDES, TODAY)).toMatchObject({ month: "2027-02", rough: false });
     expect(monthsCovered(data)).toEqual(["2027-02", "2027-03"]);
   });
   it("holds a chosen hotel and its month", () => {
@@ -238,6 +242,29 @@ describe("ranking", () => {
     expect(held.fits.find((p) => p.place.id === "phuket")!.option.total).toBe(now.close[0].option.total);
     expect(held.close).toEqual([]);
   });
+  it("counts the same places on the slider as in the list for a month it has to guess", () => {
+    const t = { ...trip, month: "2027-09" };
+    const marks = cheapestTotals(data, t, NO_OVERRIDES, TODAY);
+    expect(marks).toHaveLength(3);
+    for (const budget of [...marks, ...marks.map((m) => m - 1)]) {
+      expect(rankPlaces(data, { ...t, budget }, NO_OVERRIDES, TODAY).fits).toHaveLength(marks.filter((m) => m <= budget).length);
+    }
+  });
+  it("guesses at the month's level where it is known, and not at all without a usual price", () => {
+    const guess = (months: Record<string, number>, usual: number | null) => {
+      const p = place("phuket", "TH", months);
+      const d = make([p], [hotel("phuket", 5000, { usual, months: {} })]);
+      return planPlace(d, p, { ...trip, month: "2027-09" }, NO_OVERRIDES, TODAY);
+    };
+    expect(guess({}, 5000)!.option.room).toBe(20000);
+    expect(guess({ "2027-09": 0.5 }, 5000)!.option.room).toBe(10000);
+    expect(guess({}, null)).toBeNull();
+  });
+  it("offers twelve months, starting with the next one that isn't all but over", () => {
+    const months = monthsAhead(data);
+    expect(months).toHaveLength(12);
+    expect([months[0], months[11]]).toEqual(["2027-01", "2027-12"]);
+  });
   it("leaves out a month that is all but over", () => {
     const d = make([phuket], [hotel("phuket", 5000, { months: { "2026-12": [20000, "2026-12-30", 1], "2027-02": [20000, "2027-02-10", 1] } })]);
     expect(monthsCovered(d)).toEqual(["2027-02"]);
@@ -270,6 +297,8 @@ describe("trip settings from a link", () => {
       ...DEFAULT_TRIP, people: 1, nights: 21,
     });
     expect(readTrip({}, data)).toEqual(DEFAULT_TRIP);
+    expect(readTrip({ month: "2027-12" }, data).month).toBe("2027-12"); // no prices yet, but it can be asked for
+    expect(readTrip({ month: "2026-12" }, data).month).toBe("any");
   });
 });
 

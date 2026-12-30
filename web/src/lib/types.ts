@@ -237,7 +237,7 @@ export interface WaitingTest {
 }
 
 export interface Visa {
-  need: "none" | "evisa" | "visa";
+  need: "none" | "arrival" | "evisa" | "visa";
   fee: number;
   text: string;
   lead_days?: number;
@@ -253,6 +253,8 @@ export interface PlaceCosts {
   daily: [number, number];
   /** Return trip between airport and town when the town has no airport of its own, per person. */
   transfer?: number;
+  /** What fares here come to against the distance formula, where it is known to be off. */
+  fare_factor?: number;
   visa_note?: string;
   /** January to December: [average high, average low, days with 5 mm of rain or more]. */
   climate: [number, number, number][];
