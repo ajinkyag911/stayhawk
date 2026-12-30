@@ -12,12 +12,16 @@ CONFIG: dict[str, Any] = {
     "adults": 2,
     "horizon_days": 120,
     "far_days": 300,
-    "min_rating": 4.3,
+    "min_rating": 4.0,
     "min_reviews": 200,
-    "types": ["Hotel", "Resort"],
-    "max_nightly_inr": 15000,
-    "hotels_per_location": 4,
-    "catalog_max_age_days": 7,
+    "skip_types": ["Hostel"],
+    "review_share": 0.8,
+    "list_max_age_days": 28,
+    "requests_per_day": 100,
+    "weekly_max_nightly_inr": 27000,
+    "panel_hotels": 3,
+    "shown_rechecks": 3,
+    "audits_per_day": 4,
     "other_nights": [2, 7],
     "locations": [
         {"id": "goa", "name": "Goa", "country": "India", "location_key": "g297604"},
@@ -26,10 +30,12 @@ CONFIG: dict[str, Any] = {
 }
 
 
-def listing(n: int, rating: float, count: int, kind: str = "Hotel") -> dict[str, Any]:
+def listing(
+    n: int, rating: float, count: int, kind: str = "Hotel", area: str = "g297604"
+) -> dict[str, Any]:
     return {
         "name": f"Hotel {n}",
-        "key": f"g297604-d{n}",
+        "key": f"{area}-d{n}",
         "accommodation_type": kind,
         "url": f"https://www.tripadvisor.com/Hotel_Review-g306996-d{n}-Reviews-Hotel_{n}-Calangute_Goa.html",
         "review_summary": {"rating": rating, "count": count},
@@ -41,19 +47,22 @@ def listing(n: int, rating: float, count: int, kind: str = "Hotel") -> dict[str,
 
 
 class FakeXotelo:
-    """``nightly`` maps hotel number to a price, or to a function of (check-in, nights)."""
+    """``nightly`` maps hotel number to a price, or to a function of (check-in, nights). All areas
+    list the same hotels, unless given by area. ``down`` names endpoints and areas that fail."""
 
     def __init__(
         self,
         nightly: dict[int, Any],
-        listings: list[dict[str, Any]] | None = None,
+        listings: list[dict[str, Any]] | dict[str, list[dict[str, Any]]] | None = None,
         fail_on: set[int] | None = None,
         hints: dict[str, list[str]] | None = None,
+        down: set[str] | None = None,
     ) -> None:
         self.nightly = nightly
         self.listings = listings or [listing(n, 4.6, 1000) for n in nightly]
         self.fail_on = fail_on or set()
         self.hints = hints
+        self.down = down or set()
         self.calls: list[tuple[str, dict[str, str]]] = []
 
     def rate_calls(self) -> list[dict[str, str]]:
@@ -64,10 +73,15 @@ class FakeXotelo:
         endpoint = parts.path.rsplit("/", 1)[1]
         q = {k: v[0] for k, v in parse_qs(parts.query).items()}
         self.calls.append((endpoint, q))
+        if endpoint in self.down or q.get("location_key") in self.down:
+            raise HttpError("HTTP 500 from x")
         if endpoint == "list":
             offset = int(q["offset"])
-            page = self.listings[offset : offset + int(q["limit"])]
-            return {"error": None, "result": {"total_count": len(self.listings), "list": page}}
+            area = self.listings
+            if isinstance(area, dict):
+                area = area.get(q["location_key"], [])
+            page = area[offset : offset + int(q["limit"])]
+            return {"error": None, "result": {"total_count": len(area), "list": page}}
         n = int(q["hotel_key"].split("-d")[1])
         if n in self.fail_on:
             raise HttpError("HTTP 500 from x")

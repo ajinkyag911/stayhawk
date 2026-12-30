@@ -1,8 +1,13 @@
 """How a place's prices behave: by date, from week to week, and as a stay gets closer.
 
 Everything about *change* compares the same stay (hotel, check-in, nights) at two times, on the
-travel sites listed both times, and starts from scheduled checks. Rechecks and explored dates are
-picked because they look cheap, so on average they can only go up.
+travel sites listed both times, and uses scheduled checks only (``sweep``). Rechecks and explored
+dates are picked because they look cheap, so on average they can only go up.
+
+Since 31 Dec 2026 only the comparison group has scheduled checks: twelve hotels a place, one
+check-in a month, each priced every fortnight. Before that every hotel had them, weekly for stays in
+the next eight weeks. Both kinds are in the archive for a while, so changes are always over a set
+number of days or worked out per week, whatever the time between two checks.
 """
 
 from __future__ import annotations
@@ -19,9 +24,12 @@ from hotelwatch.pricing import PriceModel, few_sites, like_for_like
 
 MOVED = 0.05  # changes smaller than this are noise
 MIN_HOTELS = 5
-# Days ahead from and to, and the days until the check it is compared with: far stays are checked
-# only every fortnight (sampling.py).
-LEAD_BANDS = ((7, 21, 7), (22, 42, 7), (43, 56, 7), (57, 120, 14))
+MIN_STAYS = 30  # for a point on the index: on a Monday the new week has only a handful
+SWEEP_DAYS = 14  # between two scheduled checks of a stay (sampling.py)
+# A stay that was sold out or skipped once has its next price after four weeks.
+INDEX_GAPS = range(5, 2 * SWEEP_DAYS + 3)
+# Days ahead from and to, and the days until the check it is compared with.
+LEAD_BANDS = ((15, 28, SWEEP_DAYS), (29, 56, SWEEP_DAYS), (57, 120, SWEEP_DAYS))
 MIN_DROP = 0.10
 DROP_OVER_DAYS = 5
 
@@ -91,24 +99,23 @@ def event_effects(
 
 
 def recent_change(logs: Mapping[str, HotelLog], today: date, days: int) -> dict[str, Any] | None:
-    """How much the same stays cost now against about ``days`` ago."""
+    """How much the same stays cost now against about ``days`` before. "Now" is a stay's last
+    scheduled check, up to a fortnight ago: over that time each stay has its turn once."""
     changes = []
-    stays = 0
     for key, log in logs.items():
         for checks in log.stays.values():
-            now = checks[-1]
-            if now.age(today) > 8:
+            swept = [c for c in checks if c.why == "sweep"]
+            if not swept or swept[-1].age(today) > SWEEP_DAYS:
                 continue
-            before = [
-                c for c in checks if c.why == "sweep" and abs((now.day - c.day).days - days) <= 3
-            ]
+            now = swept[-1]
+            before = [c for c in swept if abs((now.day - c.day).days - days) <= 3]
             change = like_for_like(now.sites, before[-1].sites) if before else None
-            if change and now.why == "sweep":
+            if change:
                 changes.append((key, change))
-                stays += 1
     hotels = by_hotel(changes)
     if len(hotels) < MIN_HOTELS:
         return None
+    stays = len(changes)
     return {
         "days": days,
         "pct": round((median(hotels) - 1) * 100, 1),
@@ -120,7 +127,9 @@ def recent_change(logs: Mapping[str, HotelLog], today: date, days: int) -> dict[
 
 
 def weekly_index(logs: Mapping[str, HotelLog]) -> list[dict[str, Any]]:
-    """What the same stays cost from week to week, chained from 100 in the first week."""
+    """What the same stays cost from week to week, chained from 100 in the first week. A change
+    between two checks is spread evenly over the weeks between them, or a fortnight's change would
+    count as one week's and half of it be lost."""
     changes: dict[date, list[tuple[str, float]]] = {}
     first: date | None = None
     for key, log in logs.items():
@@ -129,21 +138,24 @@ def weekly_index(logs: Mapping[str, HotelLog]) -> list[dict[str, Any]]:
             if swept:
                 first = min(first or swept[0].day, swept[0].day)
             for a, b in pairwise(swept):
-                if not 5 <= (b.day - a.day).days <= 16:
+                gap = (b.day - a.day).days
+                change = like_for_like(b.sites, a.sites) if gap in INDEX_GAPS else None
+                if not change:
                     continue
-                change = like_for_like(b.sites, a.sites)
-                if change:
-                    weeks = (b.day - a.day).days / 7
-                    monday = b.day - timedelta(days=b.day.weekday())
-                    changes.setdefault(monday, []).append((key, change ** (1 / weeks)))
+                weeks = round(gap / 7)
+                for n in range(weeks):
+                    week = _monday(b.day - timedelta(weeks=n))
+                    changes.setdefault(week, []).append((key, change ** (1 / weeks)))
     if first is None:
         return []
-    out = [{"week": (first - timedelta(days=first.weekday())).isoformat(), "index": 100.0}]
+    out = [{"week": _monday(first).isoformat(), "index": 100.0}]
     level = 100.0
     for monday in sorted(changes):
         hotels = by_hotel(changes[monday])
-        if len(hotels) < MIN_HOTELS:
+        if len(hotels) < MIN_HOTELS or len(changes[monday]) < MIN_STAYS:
             continue
+        # Medians, though a mean follows small changes better: real prices jump about so much that
+        # an index of twelve hotels was a third steadier with them (Goa, Phuket, Langkawi).
         level *= median(hotels)
         if monday.isoformat() == out[-1]["week"]:
             out[-1]["index"] = round(level, 1)
@@ -152,13 +164,20 @@ def weekly_index(logs: Mapping[str, HotelLog]) -> list[dict[str, Any]]:
     return out if len(out) > 1 else []
 
 
+def _monday(day: date) -> date:
+    return day - timedelta(days=day.weekday())
+
+
 # -- as a stay gets closer ------------------------------------------------------------------------
 
 
-def by_lead(all_logs: Iterable[tuple[str, HotelLog]]) -> list[dict[str, Any]]:
-    """What happened to prices next, by how far ahead the stay was."""
-    moves: dict[tuple[int, int, int], list[tuple[str, float]]] = {b: [] for b in LEAD_BANDS}
-    for key, log in all_logs:
+Moves = dict[tuple[int, int, int], list[tuple[str, float]]]  # band → (hotel, price ratio)
+
+
+def lead_moves(logs: Mapping[str, HotelLog]) -> Moves:
+    """What happened next to the price of each scheduled stay, by how far ahead it was."""
+    moves: Moves = {b: [] for b in LEAD_BANDS}
+    for key, log in logs.items():
         for day, checks in log.stays.items():
             check_in = date.fromisoformat(day)
             swept = [c for c in checks if c.why == "sweep"]
@@ -171,10 +190,19 @@ def by_lead(all_logs: Iterable[tuple[str, HotelLog]]) -> list[dict[str, Any]]:
                 change = like_for_like(due[0].sites, a.sites) if due else None
                 if change:
                     moves[band].append((key, change))
+    return moves
+
+
+def by_lead(places: Iterable[Moves]) -> list[dict[str, Any]]:
+    """How often prices fell and rose next, over all places."""
+    together: Moves = {b: [] for b in LEAD_BANDS}
+    for moves in places:
+        for band, changes in moves.items():
+            together[band] += changes
     out = []
-    for band, changes in moves.items():
-        hotels = by_hotel(changes)
-        if len(hotels) < 30:
+    for band, changes in together.items():
+        hotels = len({key for key, _ in changes})
+        if hotels < 30:
             continue
         n = len(changes)
         out.append(
@@ -185,7 +213,7 @@ def by_lead(all_logs: Iterable[tuple[str, HotelLog]]) -> list[dict[str, Any]]:
                 "down": round(sum(c <= 1 - MOVED for _, c in changes) / n * 100),
                 "up": round(sum(c >= 1 + MOVED for _, c in changes) / n * 100),
                 "pairs": n,
-                "hotels": len(hotels),
+                "hotels": hotels,
             }
         )
     return out
@@ -211,7 +239,7 @@ def _drop(log: HotelLog, day: str, now: Check) -> tuple[float, Check] | None:
     most of a week ago, so a fall doesn't vanish the day after when the new price is checked again,
     and against the stay's typical price until then, taking the smaller fall: a price coming back
     from a brief spike is not a bargain."""
-    earlier = log.stays[day][:-1]
+    earlier = [c for c in log.stays[day][:-1] if c.sites]
     recent = [c for c in earlier if (now.day - c.day).days <= 21]
     if not recent:
         return None

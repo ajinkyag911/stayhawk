@@ -67,10 +67,14 @@ def _positive(value: Any) -> float | None:
     return number if 0 < number < float("inf") else None
 
 
-def listings(fetch: FetchJson, location_key: str, sort: str) -> Iterator[list[dict[str, Any]]]:
+def listings(
+    fetch: FetchJson, location_key: str, sort: str, pacer: Pacer | None = None
+) -> Iterator[list[dict[str, Any]]]:
     """Pages of listings until the place runs out."""
     offset = 0
     while True:
+        if pacer:
+            pacer.wait()
         url = _url("list", location_key=location_key, limit=PAGE_SIZE, offset=offset, sort=sort)
         result = _result(fetch(url), "list")
         items = result.get("list") or []

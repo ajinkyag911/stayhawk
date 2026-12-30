@@ -1,183 +1,203 @@
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
+
+import pytest
 
 from finder_fakes import CONFIG, FakeXotelo, listing
 from hotelwatch import catalog
 from hotelwatch.config import FinderConfig, load_finder_config
-from hotelwatch.pricelog import Check, HotelLog
+from hotelwatch.http import HttpError
 
-TODAY = date(2026, 11, 14)
+NOW = datetime(2026, 12, 30, 4, 13, tzinfo=UTC)
 
 
 def _cfg(**kw: Any) -> FinderConfig:
-    return load_finder_config({**CONFIG, "max_stretch_hotels": 3, **kw})
+    return load_finder_config({**CONFIG, **kw})
 
 
-def _build(cfg: FinderConfig, fake: FakeXotelo, today: date = TODAY, **kw: Any) -> dict[str, Any]:
+def _build(cfg: FinderConfig, listings: list, days: int = 0, **kw: Any) -> dict[str, Any]:
+    now = NOW + timedelta(days=days)
     return catalog.build_catalog(
-        cfg, cfg.location("goa"), fetch=fake, today=today, spacing=0, sleep=lambda s: None, **kw
+        cfg, cfg.location("goa"), FakeXotelo({}, listings=listings), now=now, **kw
     )
 
 
-def _ranked(prices: list[float | None]) -> FakeXotelo:
-    """Hotels 100, 101, … with these nightly prices, best rated first."""
-    return FakeXotelo(
-        {100 + i: p for i, p in enumerate(prices)},
-        [listing(100 + i, 4.9 - i * 0.01, 1000) for i in range(len(prices))],
-    )
+def _numbers(cat: dict[str, Any], flag: str = "key") -> set[int]:
+    return {int(h["key"].split("-d")[1]) for h in cat["hotels"] if h.get(flag)}
 
 
-def _numbers(cat: dict[str, Any]) -> set[int]:
-    return {int(h["key"].split("-d")[1]) for h in cat["hotels"]}
+def test_the_most_reviewed_good_hotels_are_followed() -> None:
+    listings = [
+        listing(1, 4.6, 3000),
+        listing(2, 4.0, 2000),
+        listing(3, 3.9, 2500),  # rated too low, but its reviews count towards the 80%
+        listing(4, 4.9, 1500, "Hostel"),
+        listing(5, 5.0, 900),
+        listing(6, 4.8, 300),  # the others hold 80% of the reviews without it
+        *(listing(n, 4.9, 100) for n in range(10, 15)),
+    ]
+    cat = _build(_cfg(), listings)
+    assert [h["name"] for h in cat["hotels"]] == ["Hotel 1", "Hotel 2"]
+    assert cat["hotels"][0]["since"] == "2026-12-30"
+    assert cat["listed"]["g297604-d6"] == 300 and len(cat["listed"]) == len(listings)
+    assert cat["share"] == round(5000 / 10700, 3)
+    more = _build(_cfg(review_share=0.95), listings)
+    assert _numbers(more) == {1, 2, 5, 6}
 
 
-def _log(nightly: float | None, n: int = 10, today: date = TODAY) -> HotelLog:
-    seen = f"{today}T00:00:00+00:00"
-    sites = {"A": nightly * 4, "B": nightly * 4} if nightly else {}
-    return HotelLog(
-        stays={(today + timedelta(days=9 + i)).isoformat(): [Check(seen, sites)] for i in range(n)}
-    )
-
-
-def test_quality_bar_and_bayesian_rank() -> None:
-    fake = FakeXotelo(
-        {1: 10000, 2: 9000, 3: 6000, 7: 9000},
-        [
-            listing(1, 4.6, 3000),
-            listing(2, 5.0, 210),
-            listing(3, 4.4, 900, "Resort"),
-            listing(4, 4.8, 50),  # too few reviews
-            listing(5, 4.9, 800, "Hostel"),  # wrong type
-            listing(6, 4.1, 5000),  # rating too low
-            listing(7, 4.5, 400),
-        ],
-    )
-    cat = _build(_cfg(), fake)
-    assert {q["sort"] for e, q in fake.calls if e == "list"} == {"best_value", "popularity"}
-    # 4.6 with 3000 reviews beats 5.0 with 210 once the prior pulls the small sample toward 4.0.
-    assert [h["name"] for h in cat["hotels"]] == ["Hotel 1", "Hotel 2", "Hotel 7", "Hotel 3"]
-    assert cat["hotels"][0]["labels"] == ["Beachfront"]
+def test_small_places_keep_to_the_review_bar() -> None:
+    cat = _build(_cfg(review_share=1), [listing(1, 4.5, 250), listing(2, 4.9, 199)])
+    assert _numbers(cat) == {1}
 
 
 def test_several_areas_make_one_place() -> None:
     raw = {**CONFIG["locations"][0], "location_key": ["g1", "g2"]}
     cfg = _cfg(locations=[raw])
-    fake = FakeXotelo({1: 5000})
-    _build(cfg, fake)
-    assert {q["location_key"] for e, q in fake.calls if e == "list"} == {"g1", "g2"}
+    fake = FakeXotelo({}, {"g1": [listing(1, 4.5, 900)], "g2": [listing(2, 4.5, 800)]})
+    cat = catalog.build_catalog(cfg, cfg.location("goa"), fake, now=NOW)
+    assert _numbers(cat) == {1, 2}
+    assert {q["sort"] for _, q in fake.calls} == {"popularity"}
 
 
-def test_prices_outside_the_budget_are_left_out() -> None:
-    prices = [25000, 30000, 16000, 17000, 18000, 19000, None, 1500, 1800, 5000, 6000, 7000, 8000]
-    cat = _build(_cfg(hotels_per_location=10), _ranked(prices))
-    nightly = sorted(h["estimate_nightly"] for h in cat["hotels"])
-    assert nightly == [5000, 6000, 7000, 8000, 16000, 17000, 18000]  # stretch capped at three
+def test_only_the_first_pages_are_read() -> None:
+    fake = FakeXotelo({}, [listing(n, 4.5, 3000 - n) for n in range(1, 1500)])
+    cat = catalog.build_catalog(_cfg(), _cfg().location("goa"), fake, now=NOW)
+    assert len(fake.calls) == catalog.MAX_PAGES
+    assert len(cat["listed"]) == 1000
 
 
-def test_cheap_hotels_are_not_crowded_out() -> None:
-    # Best rated first: ten at the top of the budget, then three cheap and three mid-priced.
-    prices = [14000] * 10 + [3000, 3500, 4000] + [7000, 7500, 8000]
-    cat = _build(_cfg(hotels_per_location=8), _ranked(prices))
-    nightly = [h["estimate_nightly"] for h in cat["hotels"]]
-    assert sum(n <= 5250 for n in nightly) == 2 and sum(5250 < n <= 9150 for n in nightly) == 2
-    assert len(nightly) == 8
+def test_followed_hotels_stay_with_fresh_details() -> None:
+    first = _build(_cfg(), [listing(1, 4.6, 3000), listing(2, 4.5, 2000), listing(3, 4.5, 1900)])
+    assert _numbers(first) == {1, 2, 3}
+    first["hotels"][0]["panel"] = True
+    listings = [
+        listing(1, 4.7, 3100),
+        listing(3, 3.9, 1000),  # no longer good enough
+        listing(4, 4.5, 20000),  # now holds most reviews on its own
+    ]
+    second = _build(_cfg(), listings, days=28, previous=first)
+    assert _numbers(second) == {1, 2, 4}  # 2 is not listed any more but may still have prices
+    one = next(h for h in second["hotels"] if h["key"] == "g297604-d1")
+    assert (one["reviews"], one["rating"], one["panel"]) == (3100, 4.7, True)
+    assert one["since"] == "2026-12-30"
+    assert [h["since"] for h in second["hotels"] if h["key"].endswith("d4")] == ["2027-01-27"]
 
 
-def test_reserved_slots_for_stretch_picks() -> None:
-    prices = [16000, 17000, 18000, 5000, 6000, 7000, 8000, 9000]
-    cat = _build(_cfg(hotels_per_location=4, reserved_stretch_hotels=2), _ranked(prices))
-    assert sorted(h["band"] for h in cat["hotels"]) == ["in_budget"] * 2 + ["stretch"] * 2
+def test_a_catalog_in_the_old_format_is_taken_over() -> None:
+    old = {
+        "fetched_at": "2026-12-28T13:00:32+00:00",
+        "hotels": [
+            {"key": "g297604-d9", "name": "Old", "type": "Hotel", "rating": 4.5, "reviews": 700,
+             "url": "u", "image": None, "lat": 1.0, "lng": 2.0, "band": "in_budget",
+             "estimate_nightly": 9000, "since": "2026-11-20"},
+        ],
+    }  # fmt: skip
+    cat = _build(_cfg(), [listing(1, 4.6, 9000)], previous=old)
+    assert _numbers(cat) == {1, 9}
+    kept = next(h for h in cat["hotels"] if h["key"].endswith("d9"))
+    assert kept["since"] == "2026-11-20" and "band" not in kept and "estimate_nightly" not in kept
 
 
-def test_probing_stops_once_the_list_is_full_and_varied() -> None:
-    fake = _ranked([3000, 7000, 12000] * 30)
-    _build(_cfg(hotels_per_location=6), fake)
-    assert len(fake.rate_calls()) == catalog.PROBE_BATCH
-    fake = _ranked([12000] * 90)  # never varied: gives up at the limit
-    _build(_cfg(hotels_per_location=6, max_probes_per_run=40), fake)
-    assert len(fake.rate_calls()) == 40
+def test_hotels_with_fast_growing_reviews_join() -> None:
+    big = listing(1, 4.6, 50000)
+    first = _build(_cfg(), [big, listing(2, 4.8, 300), listing(3, 4.8, 300), listing(4, 4.8, 150)])
+    assert _numbers(first) == {1}
+    listings = [
+        big,
+        listing(2, 4.8, 400),  # a third more in four weeks
+        listing(3, 4.8, 310),
+        listing(4, 4.8, 199),  # growing, but not enough reviews yet
+        listing(5, 4.8, 5000),  # not on the last list: nobody knows how fast it grows
+    ]
+    second = _build(_cfg(), listings, days=28, previous=first)
+    assert _numbers(second) == {1, 2} and _numbers(second, "riser") == {2}
+    third = _build(_cfg(), [*listings[:4], listing(5, 4.8, 7000)], days=56, previous=second)
+    assert _numbers(third) == {1, 2, 5} and _numbers(third, "riser") == {2, 5}
+    # Two lists a few days apart say nothing about growth.
+    assert _numbers(_build(_cfg(), listings, days=5, previous=first)) == {1}
 
 
-def test_followed_hotels_stay_for_a_year() -> None:
-    cfg = _cfg(hotels_per_location=3)
-    first = _build(cfg, _ranked([5000, 6000, 7000, 8000]))
-    assert _numbers(first) == {100, 101, 102}
-    # Months later one has become far too dear and two have left the listing altogether.
-    later = FakeXotelo({103: 8000}, [listing(100, 4.7, 1500), listing(103, 4.8, 900)])
-    logs = {"g297604-d100": _log(40000, today=date(2027, 5, 1))}
-    second = _build(cfg, later, date(2027, 5, 1), previous=first, logs=logs)
-    assert _numbers(second) == {100, 101, 102}
-    by_key = {h["key"]: h for h in second["hotels"]}
-    assert by_key["g297604-d100"]["band"] == "too_pricey"
-    assert by_key["g297604-d100"]["reviews"] == 1500  # details refreshed
-    # After a year the list is open again.
-    third = _build(cfg, later, date(2027, 11, 20), previous=second)
-    assert _numbers(third) == {100, 103}
+def test_a_place_takes_only_a_few_rising_hotels() -> None:
+    big = listing(0, 4.6, 900000)
+    before = [big, *(listing(n, 4.8, 300) for n in range(1, 31))]
+    after = [big, *(listing(n, 4.8, 400 + n) for n in range(1, 31))]
+    first = _build(_cfg(), before)
+    second = _build(_cfg(), after, days=28, previous=first)
+    assert _numbers(second, "riser") == set(range(21, 31))  # the ten that grew most
+    later = [big, *(listing(n, 4.8, 800 + n) for n in range(1, 31))]
+    assert _numbers(_build(_cfg(), later, days=56, previous=second), "riser") == set(range(21, 31))
 
 
-def test_a_hotel_that_never_has_a_price_makes_room() -> None:
-    cfg = _cfg(hotels_per_location=2)
-    first = _build(cfg, _ranked([5000, 6000, 7000]))
-    logs = {"g297604-d100": _log(None)}
-    second = _build(cfg, _ranked([5000, 6000, 7000]), previous=first, logs=logs)
-    assert _numbers(second) == {101, 102}
-    assert next(h for h in second["hotels"] if h["key"].endswith("101"))["since"] == "2026-11-14"
+def test_an_empty_listing_is_an_error_not_an_empty_place() -> None:
+    fake = FakeXotelo({}, {"g297604": []})
+    with pytest.raises(HttpError, match="no hotels"):
+        catalog.build_catalog(_cfg(), _cfg().location("goa"), fake, now=NOW)
 
 
-def test_a_full_list_is_not_probed_for_variety() -> None:
-    cfg = _cfg(hotels_per_location=2)
-    first = _build(cfg, _ranked([5000, 5100]))
-    again = _ranked([5000, 5100, 9000, 14000])
-    assert _numbers(_build(cfg, again, previous=first)) == {100, 101}
-    assert again.rate_calls() == []
-
-
-def test_running_out_of_time_leaves_the_list_unfinished() -> None:
-    cfg = _cfg(hotels_per_location=2)
-    now = datetime.now(UTC)
-    cut = _build(cfg, _ranked([5000, 6000]), deadline=0.0)
-    assert cut["hotels"] == [] and cut["unfinished"]
-    some = _build(cfg, _ranked([5000]), previous=None)
-    assert not catalog.catalog_is_fresh({**some, "unfinished": True}, 7, now)
-    done = _build(cfg, _ranked([5000, 6000]), previous=cut)
-    assert _numbers(done) == {100, 101} and "unfinished" not in done
-    assert catalog.catalog_is_fresh(done, 7, now)
-
-
-def test_an_empty_listing_keeps_the_hotels() -> None:
-    cfg = _cfg(hotels_per_location=2)
-    first = _build(cfg, _ranked([5000, 6000]))
-    again = _build(cfg, FakeXotelo({}, [listing(1, 1.0, 1)]), previous=first)
-    assert _numbers(again) == {100, 101}
-
-
-def test_recent_probes_are_reused() -> None:
-    cfg = _cfg(hotels_per_location=2)
-    first = _build(cfg, _ranked([25000, 5000, 6000, None]))
-    assert {c["name"] for c in first["candidates"]} == {f"Hotel {n}" for n in range(100, 104)}
-    first["hotels"] = []
-    fake = _ranked([25000, 5000, 6000, None])
-    _build(cfg, fake, previous=first)
-    assert {q["hotel_key"] for q in fake.rate_calls()} == {"g297604-d103"}  # had no price
-    for c in first["candidates"]:
-        c["probed_at"] = (datetime.now(UTC) - timedelta(days=31)).isoformat()
-    fake = _ranked([25000, 5000, 6000, None])
-    _build(cfg, fake, previous=first)
-    assert len({q["hotel_key"] for q in fake.rate_calls()}) == 4
-
-
-def test_probe_dates_are_midweek() -> None:
-    assert catalog.probe_dates(_cfg(), TODAY) == [date(2026, 12, 8), date(2027, 1, 5)]
-    short = _cfg(horizon_days=10)
-    assert catalog.probe_dates(short, TODAY) == [date(2026, 12, 5)]
+def test_a_reply_without_reviews_does_not_empty_the_place() -> None:
+    cfg = _cfg()
+    first = _build(cfg, [listing(n, 4.5, 900) for n in range(1, 7)])
+    first["hotels"][0]["panel"] = True
+    assert _numbers(first) == set(range(1, 6))  # which hold 80% of the reviews
+    odd = [listing(n, 4.5, 900) for n in range(1, 7)]
+    for item in odd[:5]:
+        del item["review_summary"]
+    second = _build(cfg, odd, days=30, previous=first)
+    assert _numbers(second) == set(range(1, 7)) and len(_group(second)) == 1
+    # Ratings that are there but have collapsed are not believed either.
+    with pytest.raises(ValueError, match="3 of 5 hotels fell below"):
+        _build(cfg, [listing(n, 1.0 if n < 4 else 4.5, 900) for n in range(1, 7)], previous=first)
+    few = [listing(n, 1.0 if n < 3 else 4.5, 900) for n in range(1, 7)]
+    assert _numbers(_build(cfg, few, days=30, previous=first)) == {3, 4, 5}
+    # Raising the bar on purpose is something else.
+    assert not _numbers(_build(_cfg(min_rating=4.8), odd[5:], days=30, previous=first))
 
 
 def test_freshness() -> None:
-    now = datetime(2026, 12, 10, tzinfo=UTC)
-    cat = {"hotels": [1], "fetched_at": "2026-12-05T00:00:00+00:00"}
-    assert catalog.catalog_is_fresh(cat, 7, now)
-    assert not catalog.catalog_is_fresh(cat, 3, now)
-    assert not catalog.catalog_is_fresh({"hotels": [], "fetched_at": cat["fetched_at"]}, 7, now)
-    assert not catalog.catalog_is_fresh(None, 7, now)
+    cat = {"hotels": [1], "listed": {"a": 1}, "fetched_at": "2026-12-05T00:00:00+00:00"}
+    assert catalog.is_fresh(cat, 28, NOW)
+    assert not catalog.is_fresh(cat, 25, NOW)
+    assert not catalog.is_fresh({**cat, "hotels": []}, 28, NOW)
+    assert not catalog.is_fresh({k: cat[k] for k in ("hotels", "fetched_at")}, 28, NOW)
+    assert not catalog.is_fresh(None, 28, NOW)
+
+
+def _followed(n: int) -> dict[str, Any]:
+    return {"hotels": [{"key": f"h{i}", "name": f"H{i}", "reviews": 1000 - i} for i in range(n)]}
+
+
+def _group(cat: dict[str, Any]) -> list[str]:
+    return [h["key"] for h in cat["hotels"] if h.get("panel")]
+
+
+def test_the_comparison_group_runs_from_cheap_to_dear() -> None:
+    cat = _followed(12)
+    nightly = {f"h{i}": 1000.0 * (i + 1) for i in range(10)} | {"h10": 40000.0}  # h11 has no price
+    catalog.fill_panel(_cfg(), cat, nightly, {"h2": 5, "h4": 9, "h9": 1, "h10": 99})
+    # One from each third by price: the most checked. The dear one is out of the running.
+    assert _group(cat) == ["h2", "h4", "h9"]
+
+
+def test_the_comparison_group_only_changes_when_prices_stop() -> None:
+    cat = _followed(12)
+    nightly = {f"h{i}": 1000.0 * (i + 1) for i in range(12)}
+    catalog.fill_panel(_cfg(), cat, nightly, {})
+    group = _group(cat)
+    assert len(group) == 3
+    dearer = {k: v * 9 for k, v in nightly.items()}
+    catalog.fill_panel(_cfg(), cat, dearer, {"h11": 999})
+    assert _group(cat) == group
+    catalog.fill_panel(_cfg(), cat, nightly, {}, closed={group[0]})
+    assert (
+        len(_group(cat)) == 3 and group[0] not in _group(cat) and set(group[1:]) < set(_group(cat))
+    )
+
+
+def test_a_small_place_has_a_small_comparison_group() -> None:
+    cat = _followed(2)
+    catalog.fill_panel(_cfg(), cat, {}, {})
+    assert _group(cat) == []
+    catalog.fill_panel(_cfg(), cat, {"h0": 5000.0, "h1": 6000.0}, {})
+    assert _group(cat) == ["h0", "h1"]

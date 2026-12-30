@@ -13,9 +13,11 @@ reads gzipped JSON lines can query it, for example DuckDB::
 Row fields: ``seen`` (UTC time of the check), ``location``, ``key`` (TripAdvisor hotel key),
 ``check_in``, ``nights``, ``adults``, ``currency``, ``price`` (cheapest stay total, null when no
 site listed a rate), ``sites`` (site → stay total), ``taxes`` (only when the source states them) and
-``why``, the reason for the check (``sampling.py``): ``sweep`` for the fixed schedule, ``recheck``
-for the cheapest known date, ``explore`` for a date expected to be cheap, ``length`` for another
-stay length. Averages and trends should use ``sweep`` rows: the others lean towards low prices.
+``why``, the reason for the check (``sampling.py``): ``sweep`` for the comparison group's fixed
+stays, ``scan`` for the round of all hotels, ``recheck`` for a stay shown on the page, ``audit`` for
+a random stay that tests our estimates and ``length`` for another stay length. Until Dec 2026
+``sweep`` was every hotel's fixed schedule and ``explore`` a date expected to be cheap. Trends use
+``sweep`` rows only: the others follow the cheap dates or change from day to day.
 """
 
 from __future__ import annotations
@@ -77,9 +79,9 @@ def write_run(
     return path
 
 
-def first_day(finder_dir: Path) -> date | None:
-    """The day of the earliest run on file, read from the file names."""
-    names = [p.name[:8] for p in archive_dir(finder_dir).glob(f"*/*/*{SUFFIX}")]
+def first_day(finder_dir: Path, location: str = "*") -> date | None:
+    """The day of the earliest run on file, for one place or all, read from the file names."""
+    names = [p.name[:8] for p in archive_dir(finder_dir).glob(f"{location}/*/*{SUFFIX}")]
     return datetime.strptime(min(names), "%Y%m%d").date() if names else None
 
 

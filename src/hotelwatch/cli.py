@@ -5,17 +5,17 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import sys
 import time
 from dataclasses import replace
-from datetime import UTC, datetime
 from pathlib import Path
 
-from hotelwatch import __version__, catalog, clock, collect, site, track, waiting
+from hotelwatch import __version__, clock, collect, scorecard, site, track, waiting
 from hotelwatch.alerts import evaluate, send_ntfy, write_alerts
 from hotelwatch.config import FinderError, read_finder_config
 from hotelwatch.fx import Converter
-from hotelwatch.http import BlockedError, HttpError, fetch_json
+from hotelwatch.http import BlockedError, fetch_json
 from hotelwatch.models import Reading, Watchlist, WatchlistError, load_watchlist
 from hotelwatch.pricelog import HotelLog, load_log
 from hotelwatch.providers import ProviderError, get_provider
@@ -38,6 +38,8 @@ DEFAULTS = {
     "site": Path("docs/data/history.json"),
     "alerts": Path("data/alerts.json"),
 }
+NO_ANSWER = 50  # replies in a run, all without a price: the source is not really working
+MANY_FAILURES = 0.1  # of a run's requests
 
 
 def _nights(n: int) -> str:
@@ -92,10 +94,10 @@ def cmd_validate(args: argparse.Namespace) -> int:
     config, _, _ = _finder_paths(args)
     if config.exists():
         cfg = read_finder_config(config)
-        hotels = sum(loc.hotels for loc in cfg.locations)
         print(
-            f"ok  finder: up to {hotels} hotels in {len(cfg.locations)} places · "
-            f"{_nights(cfg.nights)} · {cfg.horizon_days} days ahead"
+            f"ok  finder: {len(cfg.locations)} places · {cfg.requests_per_day:,} requests a day · "
+            f"{_nights(cfg.nights)} · up to {cfg.far_days} days ahead · hotels rated "
+            f"{cfg.min_rating} or better by {cfg.min_reviews} or more"
         )
     return 0
 
@@ -234,41 +236,57 @@ def cmd_build(args: argparse.Namespace) -> int:
 
 
 def cmd_find_fetch(args: argparse.Namespace) -> int:
-    start = time.monotonic()
-    deadline = start + args.max_minutes * 60 if args.max_minutes is not None else None
+    deadline = time.monotonic() + args.max_minutes * 60
     config, data_dir, _ = _finder_paths(args)
-    today = clock.today()
     cfg = read_finder_config(config)
-    loc = cfg.location(args.location)
-    logs = load_log(data_dir, loc.id, today=today, nights=cfg.nights, adults=cfg.adults)
-    followed = collect.read_json(collect.catalog_path(data_dir, loc.id))
-    if args.refresh_catalog or not catalog.catalog_is_fresh(
-        followed, cfg.catalog_max_age_days, datetime.now(UTC)
-    ):
-        try:
-            followed = catalog.build_catalog(
-                cfg, loc, fetch=fetch_json, previous=followed, logs=logs, today=today,
-                max_hotels=args.max_hotels, workers=args.workers, spacing=args.spacing,
-                # Half the time at most: the prices are what the run is for.
-                deadline=start + args.max_minutes * 30 if args.max_minutes is not None else None,
-            )  # fmt: skip
-        except (HttpError, OSError) as exc:
-            if not followed:
-                log.error("%s: could not list hotels: %s", loc.id, exc)
-                return 1
-            log.warning("%s: catalog refresh failed, using the stored one: %s", loc.id, exc)
-    run = collect.fetch_location(
-        cfg, loc, followed, today=today, logs=logs, fetch=fetch_json,
-        hints=collect.read_json(collect.hints_path(data_dir, loc.id), {}),
+    if only := [loc_id for loc_id in re.split(r"[,\s]+", args.only) if loc_id]:
+        cfg = cfg.only(only)
+    today = clock.today()
+    runs = collect.fetch_all(
+        cfg, collect.read_stored(cfg, data_dir, today), today=today, fetch=fetch_json,
         workers=args.workers, spacing=args.spacing, deadline=deadline,
+        refresh_lists=args.refresh_lists,
     )  # fmt: skip
-    if args.dry_run:
-        print(json.dumps(run, indent=1, ensure_ascii=False)[:5000])
-    else:
-        collect.write_json(args.out, run)
-        log.info("wrote %s", args.out)
-    # A run that got no answer at all is a job failure; partial failures are tolerated.
-    return 1 if not run["observations"] and (run["failures"] or run["skipped"]) else 0
+    for loc_id, run in runs.items():
+        collect.write_json(args.out / f"{loc_id}.json", run)
+
+    def total(what: str) -> int:
+        return sum(run[what] for run in runs.values())
+
+    checks = [o for run in runs.values() for o in run["observations"]]
+    priced = sum(1 for o in checks if o["p"] is not None)
+    log.info(
+        "wrote %d place(s) to %s: %d prices from %d requests, %d failed, %d skipped",
+        len(runs), args.out, priced, total("requests"), total("failures"), total("skipped"),
+    )  # fmt: skip
+    # Many replies without a single price are no answer either.
+    trouble = not runs or total("failures") or total("skipped") or len(checks) >= NO_ANSWER
+    nothing = bool(trouble and not priced)
+    problems = []
+    bad = [
+        loc.id
+        for loc in cfg.locations
+        if not (run := runs.get(loc.id))
+        or (not run["observations"] and (run["failures"] or run["skipped"]))
+    ]
+    if nothing:
+        problems.append("no prices at all")
+    elif bad:
+        problems.append(f"no prices for {', '.join(bad)}")
+    if total("failures") > total("requests") * MANY_FAILURES:
+        problems.append(f"{total('failures')} of {total('requests')} requests failed")
+    if total("skipped") > len(checks):
+        problems.append("more prices were skipped than asked for")
+    for problem in problems:
+        print(f"::warning::deal finder: {problem}; will catch up on the next runs")
+    # What came in is worth filing whatever else went wrong, so the workflow reads this file at the
+    # end and fails only then. A run with nothing to file fails here.
+    note = args.out / "problems.txt"
+    note.unlink(missing_ok=True)
+    if problems:
+        args.out.mkdir(parents=True, exist_ok=True)
+        note.write_text("".join(f"{p}\n" for p in problems))
+    return int(nothing and not any(run["listed"] for run in runs.values()))
 
 
 def cmd_find_merge(args: argparse.Namespace) -> int:
@@ -285,7 +303,11 @@ def cmd_find_merge(args: argparse.Namespace) -> int:
         if run["location"] not in known:  # taken out of finder.json while the run was going
             log.warning("%s: skipping %s, not a place we follow", run["location"], path)
             continue
-        n = collect.merge_run(data_dir, run)
+        try:
+            n = collect.merge_run(data_dir, run)
+        except ValueError as exc:  # its prices are stored by now; the other places go on
+            log.error("%s: could not file all of %s: %s", run["location"], path, exc)
+            continue
         log.info("%s: filed %d check(s) from %s", run["location"], n, path)
         total += n
     today = clock.today()
@@ -300,9 +322,15 @@ def cmd_find_merge(args: argparse.Namespace) -> int:
     scored = waiting.update(data_dir, load_all, today)
     if scored:
         log.info("scored %d more window(s) of the waiting test", scored)
-    site.write_site(cfg, data_dir, out, today)
+    collect.write_json(collect.shown_path(data_dir), site.write_site(cfg, data_dir, out, today))
     log.info("wrote the page data to %s", out)
     return 0 if total or not args.files else 1
+
+
+def cmd_find_check(args: argparse.Namespace) -> int:
+    config, data_dir, _ = _finder_paths(args)
+    print(scorecard.text(scorecard.measure(read_finder_config(config), data_dir, clock.today())))
+    return 0
 
 
 def cmd_track(args: argparse.Namespace) -> int:
@@ -396,23 +424,30 @@ def build_parser() -> argparse.ArgumentParser:
 
     find = sub.add_parser("find", help="deal finder: discover and price hotels in set places")
     find_sub = find.add_subparsers(dest="find_command", required=True)
-    fetch = find_sub.add_parser("fetch", help="price one place's hotels for today's dates")
-    fetch.add_argument("--location", required=True)
-    fetch.add_argument("--out", type=Path, default=Path("obs.json"))
-    fetch.add_argument("--max-hotels", type=int, help="hotels to follow (default: config)")
-    fetch.add_argument("--workers", type=int, default=2)
-    fetch.add_argument("--spacing", type=float, default=0.5, help="seconds between requests")
+    fetch = find_sub.add_parser("fetch", help="price hotels in all places with today's requests")
     fetch.add_argument(
-        "--max-minutes", type=float, help="stop pricing after this long and keep what there is"
+        "--only", default="", metavar="IDS",
+        help="place ids, separated by commas; they get their share of the day's requests",
+    )  # fmt: skip
+    fetch.add_argument(
+        "--out", type=Path, default=Path("obs"), help="folder for one file a place (default: obs)"
     )
     fetch.add_argument(
-        "--refresh-catalog", action="store_true", help="re-pick hotels even if the catalog is fresh"
+        "--max-minutes", type=float, default=45, help="stop then and keep what there is"
     )
-    fetch.add_argument("--dry-run", action="store_true", help="print instead of writing --out")
+    fetch.add_argument(
+        "--refresh-lists", action="store_true", help="read all hotel lists again, however new"
+    )
+    fetch.add_argument("--workers", type=int, default=collect.WORKERS)
+    fetch.add_argument(
+        "--spacing", type=float, default=collect.SPACING, help="seconds between requests"
+    )
     fetch.set_defaults(func=cmd_find_fetch)
     merge = find_sub.add_parser("merge", help="file the prices from fetch and rebuild the page")
     merge.add_argument("files", nargs="*", type=Path)
     merge.set_defaults(func=cmd_find_merge)
+    check = find_sub.add_parser("check", help="is the scan good enough yet: coverage and accuracy")
+    check.set_defaults(func=cmd_find_check)
 
     track = sub.add_parser("track", help="add a hotel from a 'Track:' GitHub issue event")
     track.add_argument("--event", type=Path, required=True, help="path to the event JSON")

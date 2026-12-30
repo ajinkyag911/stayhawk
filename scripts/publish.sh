@@ -3,7 +3,8 @@
 #
 # usage: scripts/publish.sh <checkout of gh-pages> <folder to publish> app|data
 #   app   replaces everything except data/
-#   data  replaces data/ only, with finder.json and places/ from the folder
+#   data  replaces data/ only, with finder.json, places/ and, if there is one, details.json from the
+#         folder
 #
 # The app and the data are published by different repos, possibly at the same time. A push only goes
 # through if the branch is still as we found it; otherwise we start again from the new one.
@@ -18,7 +19,10 @@ git config user.name "hotelwatch[bot]"
 git config user.email "hotelwatch[bot]@users.noreply.github.com"
 
 for attempt in 1 2 3 4 5; do
-  git fetch --quiet --depth 1 origin gh-pages
+  if ! git fetch --quiet --depth 1 origin gh-pages; then
+    sleep $((attempt * 3))
+    continue
+  fi
   git reset --quiet --hard FETCH_HEAD
   was=$(git rev-parse HEAD)
   case $part in
@@ -32,6 +36,8 @@ for attempt in 1 2 3 4 5; do
       rm -rf data
       mkdir data
       cp -R "$from/finder.json" "$from/places" data/
+      # Without it, finder.json is in the first format, which has everything.
+      if [ -f "$from/details.json" ]; then cp "$from/details.json" data/; fi
       ;;
     *)
       echo "unknown part: $part" >&2
