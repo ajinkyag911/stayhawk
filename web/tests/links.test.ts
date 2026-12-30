@@ -100,3 +100,23 @@ describe("localities in Bali", () => {
     expect(at("Bali")).toBe("Bali");
   });
 });
+
+describe("localities in Kerala, Amsterdam and Oslo", () => {
+  const at = (area: string, name = "Kerala") => where({ area }, { name });
+  it("drops the district, even when the name was cut short", () => {
+    expect(at("Fort Kochi Kochi Cochin Ernakulam District Kerala")).toBe("Fort Kochi, Kerala");
+    expect(at("Fort Kochi Kochi Cochin Ernakulam")).toBe("Fort Kochi, Kerala");
+    expect(at("Kochi Cochin Ernakulam District Kerala")).toBe("Kochi, Kerala");
+    expect(at("Ernakulam Kochi Cochin Ernakulam District Kerala")).toBe("Ernakulam, Kerala");
+    expect(at("Cherai Beach Vypin Island Kochi Cochin Ernakul")).toBe("Cherai Beach Vypin Island, Kerala");
+    expect(at("Chithirapuram Munnar Idukki District Kerala")).toBe("Chithirapuram Munnar, Kerala");
+    expect(at("Munnar Idukki District Kerala")).toBe("Munnar, Kerala");
+    expect(at("Thiruvananthapuram Trivandrum Thir")).toBe("Thiruvananthapuram, Kerala");
+    expect(at("Kozhikode Kozhikode District Kerala")).toBe("Kozhikode, Kerala");
+    expect(at("Wayanad District Kerala")).toBe("Wayanad, Kerala");
+  });
+  it("shows a city hotel under the city's name alone", () => {
+    expect(at("Amsterdam North Holland Provin", "Amsterdam")).toBe("Amsterdam");
+    expect(at("Oslo Eastern Norway", "Oslo")).toBe("Oslo");
+  });
+});

@@ -32,7 +32,7 @@ export const NO_OVERRIDES: Overrides = { fare: {}, daily: {} };
 export const LIMITS = { people: [1, 8], nights: [2, 21], budget: [5000, 5000000] } as const;
 
 const PEOPLE_PER_ROOM = 2;
-const EUROPE = new Set(["GB", "FR", "IT", "CZ", "GR"]);
+const EUROPE = new Set(["GB", "FR", "IT", "CZ", "GR", "AT", "NL", "NO", "SE"]);
 export const CLOSE = 1.25; // "a little over" reaches this far past the budget
 
 const round = (v: number, to: number) => Math.round(v / to) * to;

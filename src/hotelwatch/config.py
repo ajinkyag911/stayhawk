@@ -12,10 +12,11 @@ from typing import Any
 GEO_RE = re.compile(r"^g\d+$")
 # Guest country sent to booking engines. Other countries need "country_code" in finder.json.
 COUNTRY_CODES = {
-    "czechia": "CZ", "france": "FR", "germany": "DE", "greece": "GR", "india": "IN",
-    "indonesia": "ID", "italy": "IT", "japan": "JP", "malaysia": "MY", "netherlands": "NL",
-    "portugal": "PT", "singapore": "SG", "spain": "ES", "sri lanka": "LK", "switzerland": "CH",
-    "thailand": "TH", "united kingdom": "GB", "vietnam": "VN",
+    "austria": "AT", "czechia": "CZ", "france": "FR", "germany": "DE", "greece": "GR",
+    "india": "IN", "indonesia": "ID", "italy": "IT", "japan": "JP", "malaysia": "MY",
+    "netherlands": "NL", "norway": "NO", "portugal": "PT", "singapore": "SG", "spain": "ES",
+    "sri lanka": "LK", "sweden": "SE", "switzerland": "CH", "thailand": "TH",
+    "united kingdom": "GB", "vietnam": "VN",
 }  # fmt: skip
 
 

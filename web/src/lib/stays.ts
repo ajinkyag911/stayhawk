@@ -5,6 +5,8 @@ import { DAY, ago, inr, plural } from "./format";
 
 // TripAdvisor writes a locality with every district and region above it, sometimes cut short.
 const REGIONS = [
+  / North Holland.*$/, / Eastern Norway.*$/, / Kochi Cochin.*$/, / (Cochin|Trivandrum) .*$/, / District Kerala$/,
+  / (Ernakulam|Idukki|Thiruvananthapuram|Kottayam|Wayanad|Kozhikode|Kasaragod|Alappuzha|Thrissur|Palakkad|Kannur|Kollam)( Dis.*)?$/,
   / (North|South) Goa Dis.*$/, / \S+ Pref.*$/, / Langkawi Dis.*$/, / (Quang Nam|\S+) Prov.*$/, / Wilayah.*$/, /(^| )(Greater )?London England.*$/,
   / Ile.de.France.*$/i, / Lazio.*$/, / Bohemia.*$/, / Attica.*$/, /(^| )Penang Island.*$/, /(^| )Phu Quoc Island.*$/, / Krabi Town.*$/,
   / Nusa Dua Peninsula.*$/, / (Gianyar|Badung|Karangasem|Tabanan|Buleleng|Klungkung|Bangli|Jembrana)( Reg.*| Bali)?$/,

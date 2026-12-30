@@ -23,7 +23,7 @@
       "8": 1.15
     },
     "error_pct": 20,
-    "note": "Our own estimate of a return economy fare from the distance flown. Against typical fares on about 130 routes from these seven cities, half the estimates were within 9% and nine in ten within 22%. Single months vary more."
+    "note": "Our own estimate of a return economy fare from the distance flown. Against typical fares on about 150 routes from these seven cities, half the estimates were within 9% and nine in ten within 22%. Single months vary more."
   },
   "hotel_tax_pct": 16.5,
   "visas": {
@@ -38,13 +38,23 @@
     "FR": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true},
     "IT": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true},
     "CZ": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true},
-    "GR": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true}
+    "GR": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true},
+    "AT": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true},
+    "NL": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true},
+    "NO": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true},
+    "SE": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true}
   },
   "places": {
     "goa": {
       "airport": {"code": "GOI", "name": "Goa Dabolim Airport", "lat": 15.38, "lng": 73.83},
       "daily": [1100, 2000],
       "climate": [[31, 21, 0], [32, 21, 0], [32, 23, 0], [32, 26, 0], [32, 27, 5], [29, 25, 25], [27, 25, 29], [27, 25, 24], [28, 24, 18], [30, 24, 10], [32, 23, 2], [32, 22, 1]]
+    },
+    "kerala": {
+      "airport": {"code": "COK", "name": "Cochin International Airport", "lat": 10.15, "lng": 76.4},
+      "fare_factor": 0.94,
+      "daily": [800, 1400],
+      "climate": [[30, 24, 2], [31, 24, 1], [31, 25, 4], [31, 26, 10], [30, 25, 22], [28, 25, 26], [28, 24, 24], [27, 24, 19], [28, 24, 18], [28, 24, 16], [29, 24, 10], [30, 24, 3]]
     },
     "phuket": {
       "airport": {"code": "HKT", "name": "Phuket International Airport", "lat": 8.11, "lng": 98.31},
@@ -108,8 +118,18 @@
       "daily": [1700, 3400],
       "climate": [[30, 24, 10], [31, 25, 8], [31, 25, 13], [30, 25, 20], [30, 26, 22], [30, 26, 14], [30, 26, 12], [30, 25, 15], [29, 25, 18], [29, 25, 23], [29, 25, 25], [30, 24, 14]]
     },
-    "singapore": {"airport": {"code": "SIN", "name": "Singapore Changi Airport", "lat": 1.36, "lng": 103.99}, "fare_factor": 0.86, "daily": [4600, 10600], "climate": [[29, 24, 13], [30, 25, 5], [30, 25, 10], [30, 25, 15], [30, 26, 17], [29, 26, 14], [29, 26, 10], [29, 26, 12], [29, 26, 12], [29, 25, 14], [29, 25, 20], [29, 24, 17]]},
-    "bali": {"airport": {"code": "DPS", "name": "Ngurah Rai International Airport, Bali", "lat": -8.75, "lng": 115.17}, "fare_factor": 0.87, "daily": [1600, 3600], "climate": [[29, 25, 18], [29, 24, 17], [30, 24, 15], [30, 25, 8], [29, 25, 7], [28, 24, 7], [27, 24, 4], [28, 23, 2], [28, 23, 4], [29, 24, 6], [30, 24, 11], [30, 25, 16]]},
+    "singapore": {
+      "airport": {"code": "SIN", "name": "Singapore Changi Airport", "lat": 1.36, "lng": 103.99},
+      "fare_factor": 0.86,
+      "daily": [4600, 10600],
+      "climate": [[29, 24, 13], [30, 25, 5], [30, 25, 10], [30, 25, 15], [30, 26, 17], [29, 26, 14], [29, 26, 10], [29, 26, 12], [29, 26, 12], [29, 25, 14], [29, 25, 20], [29, 24, 17]]
+    },
+    "bali": {
+      "airport": {"code": "DPS", "name": "Ngurah Rai International Airport, Bali", "lat": -8.75, "lng": 115.17},
+      "fare_factor": 0.87,
+      "daily": [1600, 3600],
+      "climate": [[29, 25, 18], [29, 24, 17], [30, 24, 15], [30, 25, 8], [29, 25, 7], [28, 24, 7], [27, 24, 4], [28, 23, 2], [28, 23, 4], [29, 24, 6], [30, 24, 11], [30, 25, 16]]
+    },
     "tokyo": {
       "airport": {"code": "NRT", "name": "Narita International Airport", "lat": 35.77, "lng": 140.39},
       "daily": [2600, 8000],
@@ -150,6 +170,30 @@
       "airport": {"code": "ATH", "name": "Athens International Airport", "lat": 37.94, "lng": 23.94},
       "daily": [4900, 11000],
       "climate": [[13, 6, 5], [14, 7, 3], [16, 8, 3], [21, 11, 2], [25, 16, 2], [31, 21, 2], [34, 24, 0], [33, 23, 1], [29, 20, 1], [24, 15, 1], [19, 12, 5], [14, 8, 5]]
+    },
+    "vienna": {
+      "airport": {"code": "VIE", "name": "Vienna International Airport", "lat": 48.11, "lng": 16.57},
+      "fare_factor": 1.06,
+      "daily": [6600, 14200],
+      "climate": [[4, -2, 2], [8, 0, 2], [12, 2, 2], [16, 6, 3], [20, 10, 5], [26, 16, 4], [27, 17, 5], [27, 17, 4], [22, 13, 5], [16, 8, 4], [9, 3, 3], [5, 0, 3]]
+    },
+    "amsterdam": {
+      "airport": {"code": "AMS", "name": "Amsterdam Schiphol Airport", "lat": 52.31, "lng": 4.76},
+      "fare_factor": 0.91,
+      "daily": [6800, 15300],
+      "climate": [[7, 2, 6], [8, 2, 6], [10, 3, 5], [13, 5, 4], [17, 9, 4], [21, 13, 5], [22, 14, 6], [22, 14, 6], [19, 12, 6], [15, 9, 7], [10, 5, 6], [8, 3, 5]]
+    },
+    "oslo": {
+      "airport": {"code": "OSL", "name": "Oslo Airport Gardermoen", "lat": 60.19, "lng": 11.1},
+      "fare_factor": 1.1,
+      "daily": [7100, 16000],
+      "climate": [[0, -6, 4], [2, -5, 4], [6, -2, 4], [11, 2, 3], [17, 7, 5], [21, 12, 6], [22, 14, 6], [20, 13, 6], [17, 10, 6], [10, 5, 6], [5, 1, 5], [1, -3, 5]]
+    },
+    "stockholm": {
+      "airport": {"code": "ARN", "name": "Stockholm Arlanda Airport", "lat": 59.65, "lng": 17.92},
+      "fare_factor": 1.08,
+      "daily": [5900, 13300],
+      "climate": [[1, -4, 4], [2, -4, 2], [5, -2, 3], [10, 1, 2], [16, 6, 3], [21, 11, 4], [22, 13, 4], [21, 13, 5], [17, 10, 4], [11, 5, 5], [5, 1, 3], [2, -2, 3]]
     }
   },
   "sources": [
