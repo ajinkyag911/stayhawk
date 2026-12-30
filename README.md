@@ -1,7 +1,7 @@
 # Stayhawk
 
 Plan a holiday on a budget, from India. Give it a total for everyone and it works out where that
-can take you: flights, a well-rated hotel, the visa, food and getting around, in 21 places across
+can take you: flights, a well-rated hotel, the visa, food and getting around, in 23 places across
 Asia and Europe. Behind it is a growing archive of hotel prices, checked daily, that shows which
 dates are cheap, what a hotel normally charges and whether today's price is really low. It also
 watches specific rooms and alerts when they get cheaper. Runs on GitHub Actions; the app is served
@@ -51,7 +51,7 @@ watchlist.json ─┬─► hotelwatch run   (every 6 h) ──► data/history.
 Sites behind bot challenges (Booking.com, for one) are deliberately not supported; this tool
 only talks to engines that answer a plain HTTP client.
 
-## Hotel prices in 21 places
+## Hotel prices in 23 places
 
 `finder.json` names the places, the stay (4 nights, 2 adults) and the bar a hotel must clear:
 TripAdvisor 4.3+ from 200+ reviews, ₹2,000 to ₹15,000 a night, with a few places held for hotels up
@@ -74,9 +74,9 @@ picked for a spread from cheap to upmarket. A hotel stays on the list for a year
 if it gets dearer, so trends always compare the same hotels (`catalog.py`).
 
 **Which dates.** Requests are the scarce resource, so each has a job (`sampling.py`): a fixed
-schedule of check-ins, one in eight, priced from 280 to 7 days ahead; a daily recheck of the
+schedule of check-ins, one in eight, priced from 364 to 7 days ahead; a daily recheck of the
 hotel's cheapest date; one date a day that looks cheap but hasn't been priced lately; and, weekly,
-the same dates for 2 and 7 nights. That is about 1,450 requests a day for some 300 hotels. A run
+the same dates for 2 and 7 nights. That is about 1,650 requests a day for some 360 hotels. A run
 that is slow, or finds the API down, stops early and keeps what it has; missed dates are caught up
 over the following days.
 
@@ -127,20 +127,23 @@ where why = 'sweep' group by all order by all;
 ```
 
 **Add a place.** Add it to `locations` in `finder.json` with its TripAdvisor `location_key` (or a
-list of them), and a two-letter `country_code` if the country isn't in `COUNTRY_CODES`. The workflow
-picks it up. For the planner, add its airport, daily costs and weather to
+list of them), and a two-letter `country_code` if the country isn't in `COUNTRY_CODES`. The next daily
+run picks it up. For the planner, add its airport, daily costs and weather to
 `src/hotelwatch/reference/trip-costs.json`, and its holidays to `events.json`.
 
 ## Trip planner
 
 Hotel prices are real checks where we have them, and otherwise the hotel's usual price for that
-month; the page says which. We only price 4-night stays, so on a longer trip the further nights are
+month; the page says which. Any of the next twelve months can be chosen. Where hardly any hotel in a
+place has a price for that month yet, the page says it is guessing from what they usually charge; it
+never picks such a month itself. We only price 4-night stays, so on a longer trip the further nights are
 counted at the hotel's usual price on those dates, less any long-stay discount we have measured.
 The rest are estimates, and visitors can type in their own fare and daily spending:
 
 * **Flights** are our own estimate from distance, not live fares: ₹5,500 plus ₹8.50 for each
-  kilometre between the two cities, for a return ticket, adjusted for busy months. Against about 100
-  typical fares the median error was 9%, and one in ten was more than 22% out; a single month's fare
+  kilometre between the two cities, for a return ticket, adjusted for busy months. Bali and
+  Singapore are cheaper to reach than their distance suggests, so they are scaled down. Against about
+  130 typical fares the median error was 9%, and one in ten was more than 22% out; a single month's fare
   can be further off. The page links to live fares.
 * **Hotel taxes** add 16.5%, because most sites quote before tax.
 * **Visas** are for Indian passports, with a link to the official page for each country.

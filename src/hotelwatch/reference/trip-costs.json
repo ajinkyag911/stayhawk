@@ -7,7 +7,8 @@
     {"id": "BLR", "city": "Bengaluru", "lat": 13.2, "lng": 77.71},
     {"id": "HYD", "city": "Hyderabad", "lat": 17.24, "lng": 78.43},
     {"id": "MAA", "city": "Chennai", "lat": 12.99, "lng": 80.17},
-    {"id": "CCU", "city": "Kolkata", "lat": 22.65, "lng": 88.45}
+    {"id": "CCU", "city": "Kolkata", "lat": 22.65, "lng": 88.45},
+    {"id": "PNQ", "city": "Pune", "lat": 18.58, "lng": 73.92}
   ],
   "flights": {
     "base": 5500,
@@ -22,7 +23,7 @@
       "8": 1.15
     },
     "error_pct": 20,
-    "note": "Our own estimate of a return economy fare from the distance flown. Against typical fares on about 100 routes from these six cities, half the estimates were within 9% and nine in ten within 22%. Single months vary more."
+    "note": "Our own estimate of a return economy fare from the distance flown. Against typical fares on about 130 routes from these seven cities, half the estimates were within 9% and nine in ten within 22%. Single months vary more."
   },
   "hotel_tax_pct": 16.5,
   "visas": {
@@ -30,6 +31,8 @@
     "TH": {"need": "none", "fee": 0, "text": "Visa-free for up to 30 days. Fill in the free digital arrival card in the 72 hours before you land.", "max_days": 30, "source": "https://newdelhi.thaiembassy.org/en/content/latest-update-on-revision-to-thailand-s-visa-exemp", "official": true},
     "VN": {"need": "evisa", "fee": 2350, "text": "E-visa, US$25 for a single entry, usually about 3 working days.", "lead_days": 7, "source": "https://nhapcanhvietnam.com/en/vietnam-government-visa-fees-2026/", "official": false},
     "MY": {"need": "visa", "fee": 3500, "text": "Visa needed from 1 January 2027: RM155 with processing, reported to take 2 to 7 working days. Apply at least two weeks ahead.", "lead_days": 14, "from": "2027-01-01", "source": "https://www.kln.gov.my/web/ind_new-delhi/post/announcement-reinstatement-of-visa-requirements-for-indian-passport-holders-travelling-to-malaysia-effective-1-january-2027", "official": true},
+    "SG": {"need": "visa", "fee": 3400, "text": "Visa needed, through an authorised agent: ₹2,100 plus a ₹1,300 service charge, usually 3 to 5 working days. Apply within the 30 days before you arrive.", "lead_days": 14, "source": "https://mumbai.mfa.gov.sg/consular-services/visa-information/", "official": true},
+    "ID": {"need": "arrival", "fee": 3300, "text": "Visa on arrival: Rp 500,000 for 30 days, plus Bali's tourist levy of Rp 150,000. Bring a return ticket and a passport valid for six more months.", "max_days": 30, "source": "https://www.imigrasi.go.id/wna/daftar-visa-indonesia/B1?lang=en-US", "official": true},
     "JP": {"need": "visa", "fee": 1300, "text": "Visa needed: ₹500 plus an ₹800 centre fee, at least 5 working days.", "lead_days": 14, "source": "https://www.vfsglobal.com/one-pager/japan/india/delhi/", "official": true},
     "GB": {"need": "visa", "fee": 16150, "text": "Visitor visa, £135 for six months, usually decided within 3 weeks.", "lead_days": 30, "source": "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa", "official": true},
     "FR": {"need": "visa", "fee": 9000, "text": "Schengen visa, €90 plus the visa centre's own fee. Decisions take 15 to 45 days and appointments can be weeks away.", "lead_days": 60, "source": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy/applying-schengen-visa_en", "official": true},
@@ -105,6 +108,8 @@
       "daily": [1700, 3400],
       "climate": [[30, 24, 10], [31, 25, 8], [31, 25, 13], [30, 25, 20], [30, 26, 22], [30, 26, 14], [30, 26, 12], [30, 25, 15], [29, 25, 18], [29, 25, 23], [29, 25, 25], [30, 24, 14]]
     },
+    "singapore": {"airport": {"code": "SIN", "name": "Singapore Changi Airport", "lat": 1.36, "lng": 103.99}, "fare_factor": 0.86, "daily": [4600, 10600], "climate": [[29, 24, 13], [30, 25, 5], [30, 25, 10], [30, 25, 15], [30, 26, 17], [29, 26, 14], [29, 26, 10], [29, 26, 12], [29, 26, 12], [29, 25, 14], [29, 25, 20], [29, 24, 17]]},
+    "bali": {"airport": {"code": "DPS", "name": "Ngurah Rai International Airport, Bali", "lat": -8.75, "lng": 115.17}, "fare_factor": 0.87, "daily": [1600, 3600], "climate": [[29, 25, 18], [29, 24, 17], [30, 24, 15], [30, 25, 8], [29, 25, 7], [28, 24, 7], [27, 24, 4], [28, 23, 2], [28, 23, 4], [29, 24, 6], [30, 24, 11], [30, 25, 16]]},
     "tokyo": {
       "airport": {"code": "NRT", "name": "Narita International Airport", "lat": 35.77, "lng": 140.39},
       "daily": [2600, 8000],

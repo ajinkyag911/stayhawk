@@ -4,7 +4,7 @@ import type { FinderData } from "../lib/types";
 import { monthYear, plural, todayIso } from "../lib/format";
 import { BUDGET_STEPS } from "../lib/money";
 import { isStill } from "../lib/motion";
-import { LIMITS, cheapestTotals, monthsCovered, type Choice, type Style } from "../lib/plan";
+import { LIMITS, cheapestTotals, monthsAhead, type Choice, type Style } from "../lib/plan";
 import { useTrip } from "../lib/trip";
 import { BudgetSlider, MoneyInput } from "./Money";
 import { Amount } from "./Motion";
@@ -19,7 +19,7 @@ export function PlanHead({ data, picks }: { data: FinderData; picks: Record<stri
   // The least each place could cost, for the slider. The list comes first; this may follow a moment later.
   const asked = useDeferredValue(useMemo(() => ({ trip, overrides, picks }), [trip.from, trip.people, trip.nights, trip.month, trip.style, overrides, picks]));
   const marks = useMemo(() => cheapestTotals(data, asked.trip, asked.overrides, todayIso(), asked.picks), [data, asked]);
-  const months = useMemo(() => monthsCovered(data), [data]);
+  const months = useMemo(() => monthsAhead(data), [data]);
   const [open, setOpen] = useState(false); // on phones the rest of the form folds away under one line
   const [live, setLive] = useState<number | null>(null);
   const budget = live ?? trip.budget;

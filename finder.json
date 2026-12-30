@@ -2,7 +2,7 @@
   "nights": 4,
   "adults": 2,
   "horizon_days": 120,
-  "far_days": 300,
+  "far_days": 365,
   "min_rating": 4.3,
   "min_reviews": 200,
   "types": [
@@ -36,6 +36,8 @@
     {"id": "phu-quoc", "name": "Phu Quoc", "country": "Vietnam", "location_key": "g469418"},
     {"id": "kuala-lumpur", "name": "Kuala Lumpur", "country": "Malaysia", "location_key": "g298570"},
     {"id": "penang", "name": "Penang", "country": "Malaysia", "location_key": "g660694"},
+    {"id": "singapore", "name": "Singapore", "country": "Singapore", "location_key": "g294265"},
+    {"id": "bali", "name": "Bali", "country": "Indonesia", "location_key": "g294226", "hotels": 24},
     {"id": "tokyo", "name": "Tokyo", "country": "Japan", "location_key": "g298184"},
     {"id": "osaka", "name": "Osaka", "country": "Japan", "location_key": "g298566"},
     {"id": "kyoto", "name": "Kyoto", "country": "Japan", "location_key": "g298564"},

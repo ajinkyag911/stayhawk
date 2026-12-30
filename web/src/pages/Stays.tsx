@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { FinderData } from "../lib/types";
 import { monthYear, plural } from "../lib/format";
 import { replaceHash, useKept } from "../lib/history";
-import { monthsCovered } from "../lib/plan";
+import { monthsAhead, monthsCovered } from "../lib/plan";
 import { NO_FILTER, filterHash, filterStays, readFilter, type StayFilter } from "../lib/stays";
 import { HotelRow } from "../components/HotelCard";
 import { IconFilter } from "../components/Icons";
@@ -18,7 +18,7 @@ const stickAt = (mark: HTMLElement) => parseFloat(getComputedStyle(mark.nextElem
 export function StaysPage({ data, place, query }: { data: FinderData; place: string | null; query: URLSearchParams }) {
   const [shown, setShown] = useKept("shown", STEP);
   const [more, setMore] = useState(false); // on phones only place and month show at first
-  const months = useMemo(() => monthsCovered(data), [data]);
+  const months = useMemo(() => monthsAhead(data), [data]);
   const here = data.places.find((p) => p.id === place);
   const filter = useMemo(() => readFilter(query, here?.id ?? null, months), [query, here, months]);
   const rows = useMemo(() => filterStays(data.hotels, filter, data.nights), [data, filter]);
@@ -47,6 +47,7 @@ export function StaysPage({ data, place, query }: { data: FinderData; place: str
     replaceHash(filterHash({ ...filter, ...change }));
   };
   const extra = [filter.max != null, filter.rating > 0].filter(Boolean).length; // set, but folded away on phones
+  const early = filter.month !== "any" && !monthsCovered(data).includes(filter.month); // most hotels have no price that far off
   const filtered = filter.month !== "any" || filter.max != null || filter.rating > 0 || filter.belowUsual;
 
   return (
@@ -114,6 +115,7 @@ export function StaysPage({ data, place, query }: { data: FinderData; place: str
       <div className="results-head">
         <p className="count" role="status">
           {plural(rows.length, "hotel")}
+          {early && rows.length > 0 && ` for ${monthYear(filter.month)} so far, with more added every day`}
           {filtered && (
             <button type="button" className="link" onClick={() => set({ ...NO_FILTER, place: filter.place, sort: filter.sort })}>
               Clear filters
@@ -125,7 +127,7 @@ export function StaysPage({ data, place, query }: { data: FinderData; place: str
         </Check>
       </div>
       {rows.length === 0 ? (
-        <Empty title="No hotel matches">{here && here.priced === 0 ? `We have no prices for ${here.name} yet.` : "Try a higher price, another month or a lower rating."}</Empty>
+        <Empty title="No hotel matches">{here && here.priced === 0 ? `We have no prices for ${here.name} yet.` : early ? `Few hotels have prices for ${monthYear(filter.month)} yet. We check more dates every day.` : "Try a higher price, another month or a lower rating."}</Empty>
       ) : (
         <Reorder order={rows.slice(0, shown).map((r) => r.hotel.key).join()} className="hotel-list">
           <ul>

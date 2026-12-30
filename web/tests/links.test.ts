@@ -88,3 +88,15 @@ describe("short amounts", () => {
     expect(inrCompact(null)).toBe("—");
   });
 });
+
+describe("localities in Bali", () => {
+  const at = (area: string) => where({ area }, { name: "Bali" });
+  it("drops the regency and keeps the town", () => {
+    expect(at("Ubud Gianyar Regency Bali")).toBe("Ubud, Bali");
+    expect(at("Tanjung Benoa Nusa Dua Peninsula Bali")).toBe("Tanjung Benoa, Bali");
+    expect(at("Sidemen Karangasem Bali")).toBe("Sidemen, Bali");
+    expect(at("Puhu Payangan Gianyar Regency Bali")).toBe("Puhu Payangan, Bali");
+    expect(at("Seminyak Bali")).toBe("Seminyak, Bali");
+    expect(at("Bali")).toBe("Bali");
+  });
+});
